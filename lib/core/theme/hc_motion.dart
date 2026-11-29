@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+
+/// Motion tokens + reduced-motion handling for the whole module.
+///
+/// Motion is reduced when EITHER the OS accessibility setting asks for it
+/// (MediaQuery.disableAnimations) OR the user turned on "Reduce motion" in
+/// Hidden Cairo settings (provided through [ReduceMotionScope]).
+abstract final class HcMotion {
+  static const Duration fast = Duration(milliseconds: 160);
+  static const Duration medium = Duration(milliseconds: 280);
+  static const Duration slow = Duration(milliseconds: 520);
+
+  static const Curve enter = Curves.easeOutCubic;
+  static const Curve exit = Curves.easeInCubic;
+  static const Curve emphasized = Curves.easeInOutCubicEmphasized;
+
+  static bool reduced(BuildContext context) {
+    final os = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return os || ReduceMotionScope.of(context);
+  }
+
+  /// Returns [d] or Duration.zero when motion is reduced.
+  static Duration of(BuildContext context, Duration d) =>
+      reduced(context) ? Duration.zero : d;
+}
+
+class ReduceMotionScope extends InheritedWidget {
+  const ReduceMotionScope({
+    super.key,
+    required this.reduce,
+    required super.child,
+  });
+
+  final bool reduce;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ReduceMotionScope>()?.reduce ??
+      false;
+
+  @override
+  bool updateShouldNotify(ReduceMotionScope oldWidget) =>
+      reduce != oldWidget.reduce;
+}
+
+/// Fades + lifts its child into place once, staggered by [index].
+/// Used for "smooth appearance of profile information".
+class HcEntrance extends StatefulWidget {
+  const HcEntrance({super.key, required this.child, this.index = 0});
+
+  final Widget child;
+  final int index;
+
+  @override
+  State<HcEntrance> createState() => _HcEntranceState();
+}
+
+class _HcEntranceState extends State<HcEntrance>
+    with SingleTickerProviderStateMixin {
+  static const int _staggerMs = 60;
+  late final int _delayMs = (_staggerMs * widget.index).clamp(0, 600);
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: HcMotion.slow + Duration(milliseconds: _delayMs),
+  );
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: _c,
+    // Stagger via an Interval instead of a timer: no pending timers, and the
+    // whole entrance is one controller.
+    curve: Interval(_delayMs / (_delayMs + HcMotion.slow.inMilliseconds), 1,
+        curve: HcMotion.enter),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (HcMotion.reduced(context)) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final curved = _curved;
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, 0.08), end: Offset.zero)
+            .animate(curved),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Page transition used for every route in the module: a short fade with a
+/// slight upward drift. Collapses to an instant switch under reduced motion.
+class HcPageRoute<T> extends PageRouteBuilder<T> {
+  HcPageRoute({required WidgetBuilder builder, super.settings})
+      : super(
+          transitionDuration: HcMotion.medium,
+          reverseTransitionDuration: HcMotion.fast,
+          pageBuilder: (context, _, __) => builder(context),
+          transitionsBuilder: (context, animation, _, child) {
+            if (HcMotion.reduced(context)) return child;
+            final a = CurvedAnimation(parent: animation, curve: HcMotion.enter);
+            return FadeTransition(
+              opacity: a,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.03),
+                  end: Offset.zero,
+                ).animate(a),
+                child: child,
+              ),
+            );
+          },
+        );
+}

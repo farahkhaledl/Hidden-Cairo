@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/supabase_config.dart';
 import '../core/errors/app_exception.dart';
+import 'secure_session_storage.dart';
 
 /// Single entry point for the Supabase client.
 ///
@@ -22,6 +23,13 @@ class SupabaseService {
       await Supabase.initialize(
         url: SupabaseConfig.url,
         anonKey: SupabaseConfig.publishableKey,
+        authOptions: FlutterAuthClientOptions(
+          // PKCE: deep-link callbacks carry a one-time code, not tokens.
+          authFlowType: AuthFlowType.pkce,
+          // Session tokens in Keychain/Keystore, not plain SharedPreferences.
+          localStorage: SecureSessionStorage(),
+        ),
+        debug: false, // never log auth traffic/tokens
       );
       _initialized = true;
     } catch (e) {

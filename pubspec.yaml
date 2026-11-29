@@ -1,0 +1,49 @@
+name: hidden_cairo
+description: Hidden Cairo – explore Cairo's hidden history through quests, discoveries and challenges.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.7.0
+  flutter: '>=3.29.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Backend (auth, database, storage). Already used by SupabaseService.
+  supabase_flutter: ^2.10.0
+
+  # Member 1 – profile photo from camera/gallery (downscaled on device).
+  image_picker: ^1.1.2
+
+  # Member 1 – keeps the Supabase session in Keychain/Keystore instead of
+  # plain SharedPreferences.
+  flutter_secure_storage: ^9.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+
+  # Bundled (offline, no runtime font download). SIL Open Font License –
+  # licence texts are in assets/fonts/.
+  fonts:
+    - family: CormorantGaramond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+    - family: Cinzel
+      fonts:
+        - asset: assets/fonts/Cinzel-Variable.ttf
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Variable.ttf
