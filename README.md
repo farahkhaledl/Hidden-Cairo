@@ -47,12 +47,3 @@ with results returned as `Model`s and errors as `AppException`s.
    ```bash
    flutter run --dart-define-from-file=.env
    ```
-
-## Modules
-
-| Member | Module | Docs |
-|---|---|---|
-| 1 | Authentication & User Profile | [docs/member1-auth-profile.md](docs/member1-auth-profile.md) – setup, how to get the current user, protected routes, profile extension slots |
-
-Shared design system (from the Hidden Cairo visual reference): `lib/core/theme/` and
-`lib/core/widgets/`.
