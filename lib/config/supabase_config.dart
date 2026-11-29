@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../core/errors/app_exception.dart';
 
 /// Centralized Supabase configuration.
@@ -12,7 +14,8 @@ abstract final class SupabaseConfig {
 
   static bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
 
-  /// Throws a [ConfigException] if required values are missing.
+  /// Throws a [ConfigException] if required values are missing, or if a
+  /// secret / service-role key was supplied by mistake.
   static void validate() {
     if (!isConfigured) {
       throw const ConfigException(
@@ -20,6 +23,28 @@ abstract final class SupabaseConfig {
         'SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY, then run with '
         '--dart-define-from-file=.env',
       );
+    }
+    if (isSecretKey(publishableKey)) {
+      throw const ConfigException(
+        'A secret/service-role key was supplied to the app. '
+        'Use the publishable (anon) key only.',
+      );
+    }
+  }
+
+  /// Detects new-style secret keys (`sb_secret_…`) and legacy JWT keys whose
+  /// `role` claim is `service_role`.
+  static bool isSecretKey(String key) {
+    if (key.startsWith('sb_secret_')) return true;
+    final parts = key.split('.');
+    if (parts.length != 3) return false;
+    try {
+      final payload =
+          utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+      final claims = jsonDecode(payload);
+      return claims is Map && claims['role'] == 'service_role';
+    } catch (_) {
+      return false;
     }
   }
 }
