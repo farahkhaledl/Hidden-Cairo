@@ -4,7 +4,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 -- Two users. The sign-up trigger must create their profiles.
 insert into auth.users (id, email, aud, role, raw_user_meta_data)
@@ -41,6 +41,10 @@ reset role;
 select is((select full_name from public.profiles where id = '22222222-2222-4222-8222-222222222222'),
           null, 'cannot modify another user''s profile');
 set local role authenticated;
+
+select is((select display_name from public.get_public_profiles(
+             array['11111111-1111-4111-8111-111111111111']::uuid[])),
+          'Explorer', 'public profile without username never exposes any part of full_name');
 
 select lives_ok($$ update public.profiles set full_name = 'Alice B', username = 'alice_b'
                    where id = '11111111-1111-4111-8111-111111111111' $$,

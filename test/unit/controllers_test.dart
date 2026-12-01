@@ -92,6 +92,19 @@ void main() {
       expect(auth.userId, isNull);
     });
 
+    test('auth stream error (e.g. expired link) keeps a valid session signed in', () async {
+      await auth.signIn(testEmail, testPassword);
+      service.emitError(AuthFailure(AuthFailureKind.sessionExpired));
+      await pumpEventQueue();
+      expect(auth.status, AuthStatus.signedIn);
+
+      // Without a session the same error signs the app out.
+      await service.signOut();
+      service.emitError(AuthFailure(AuthFailureKind.sessionExpired));
+      await pumpEventQueue();
+      expect(auth.status, AuthStatus.signedOut);
+    });
+
     test('changePassword verifies the current password first', () async {
       await auth.signIn(testEmail, testPassword);
       await expectLater(
@@ -115,10 +128,43 @@ void main() {
       expect(service.deleteCalls, 0);
       expect(cleaned, isFalse);
 
-      await auth.deleteAccount(testPassword, cleanup: () async => cleaned = true);
+      final result = await auth.deleteAccount(testPassword, cleanup: () async => cleaned = true);
       expect(cleaned, isTrue);
+      expect(result.filesRemoved, isTrue);
       expect(service.deleteCalls, 1);
       expect(auth.status, AuthStatus.signedOut);
+    });
+
+    test('deleteAccount: failed file cleanup is reported, account still deleted', () async {
+      await auth.signIn(testEmail, testPassword);
+      final result = await auth.deleteAccount(
+        testPassword,
+        cleanup: () async => throw AuthFailure(AuthFailureKind.network),
+      );
+      expect(result.filesRemoved, isFalse);
+      expect(service.deleteCalls, 1);
+      expect(auth.status, AuthStatus.signedOut);
+    });
+
+    test('deleteAccount: if the delete RPC fails the user stays signed in', () async {
+      await auth.signIn(testEmail, testPassword);
+      service.failDeleteWith = AuthFailure(AuthFailureKind.network);
+      await expectLater(auth.deleteAccount(testPassword), throwsA(isA<AuthFailure>()));
+      expect(auth.status, AuthStatus.signedIn);
+      expect(auth.userId, testUserId);
+    });
+
+    test('completePasswordReset is rejected outside a recovery session', () async {
+      // Signed out: e.g. /reset-password opened directly.
+      await expectLater(auth.completePasswordReset('NewSphinx2027'),
+          throwsA(isA<AuthFailure>().having((f) => f.kind, 'kind', AuthFailureKind.sessionExpired)));
+      expect(service.lastPasswordSet, isNull);
+
+      // Normal signed-in session: must use changePassword instead.
+      await auth.signIn(testEmail, testPassword);
+      await expectLater(auth.completePasswordReset('NewSphinx2027'), throwsA(isA<AuthFailure>()));
+      expect(service.lastPasswordSet, isNull);
+      expect(auth.status, AuthStatus.signedIn);
     });
 
     test('pending route is handed over once', () {
@@ -212,6 +258,14 @@ void main() {
       expect(storage.objects, isEmpty);
       expect(pc.profile!.hasAvatar, isFalse);
       expect(pc.avatarOp, AvatarOp.none);
+    });
+
+    test('deleteOwnFiles clears the photo reference before removing files', () async {
+      await pc.uploadAvatar(fakePng());
+      await pc.deleteOwnFiles();
+      expect(repo.row['avatar_path'], isNull);
+      expect(pc.profile!.hasAvatar, isFalse);
+      expect(storage.objects, isEmpty);
     });
 
     test('removeAvatar clears path and file', () async {

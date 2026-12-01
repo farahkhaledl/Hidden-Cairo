@@ -182,9 +182,19 @@ class ProfileController extends ChangeNotifier {
   }
 
   /// Deletes every object in the user's avatar folder (account deletion).
+  ///
+  /// The profile's photo reference is cleared first, so if account deletion
+  /// fails afterwards the (still existing) profile never points at a file
+  /// that was already removed. Throws if anything fails; the caller decides
+  /// how to report it.
   Future<void> deleteOwnFiles() async {
     final id = _auth.user?.id;
     if (id == null) return;
+    if (_profile?.hasAvatar ?? false) {
+      await _repo.setAvatarPath(id, null);
+      _profile = _profile?.copyWith(clearAvatar: true);
+      notifyListeners();
+    }
     final files = await _storage.listOwn(id);
     await _storage.remove(files);
   }

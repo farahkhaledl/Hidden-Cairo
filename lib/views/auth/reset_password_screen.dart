@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../controllers/auth_controller.dart';
 import '../../controllers/auth_scope.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/hc_theme.dart';
@@ -72,7 +73,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       showBack: true,
-      onBack: () => AuthScope.read(context).auth.cancelPasswordReset(),
+      onBack: () {
+        final auth = AuthScope.read(context).auth;
+        if (auth.status == AuthStatus.passwordRecovery) {
+          auth.cancelPasswordReset(); // leave the recovery session
+        } else {
+          Navigator.of(context).maybePop(); // opened directly: just go back
+        }
+      },
       title: 'Set a new password',
       subtitle: 'Choose a strong password you haven’t used before.',
       child: HcShake(

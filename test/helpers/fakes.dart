@@ -60,6 +60,9 @@ class FakeAuthService implements AuthService {
     _events.add(AuthEvent(type, user ?? _user));
   }
 
+  /// Simulates an auth-stream error (e.g. an expired email link).
+  void emitError(Object error) => _events.addError(error);
+
   @override
   AuthUser? get currentUser => _user;
 
@@ -120,10 +123,15 @@ class FakeAuthService implements AuthService {
     _user = null;
   }
 
+  /// Makes only the delete RPC fail (password verification still passes).
+  AuthFailure? failDeleteWith;
+
   @override
   Future<void> deleteAccount() async {
     deleteCalls++;
     await _step();
+    final f = failDeleteWith;
+    if (f != null) throw f;
     _user = null;
   }
 

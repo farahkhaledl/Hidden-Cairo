@@ -99,7 +99,7 @@ class SupabaseAuthService implements AuthService {
           email: email,
           password: password,
           emailRedirectTo: AuthConfig.authRedirect,
-          // Read by the handle_new_user trigger to seed public.profiles.
+          // Read by the hc_member1_handle_new_user trigger to seed public.profiles.
           data: {'full_name': fullName},
         );
         // With email-enumeration protection, an existing address returns a
@@ -153,8 +153,16 @@ class SupabaseAuthService implements AuthService {
   }
 
   @override
-  Future<void> deleteAccount() => _guard(() async {
-        await _client.rpc('delete_own_account');
-        await _auth.signOut(scope: SignOutScope.local);
-      });
+  Future<void> deleteAccount() async {
+    // Only the RPC decides success. Once it has deleted the user, a failure
+    // while clearing the local session must not be reported as "account not
+    // deleted", so local sign-out is best-effort and outside the guard.
+    await _guard(() => _client.rpc('delete_own_account'));
+    try {
+      await _auth.signOut(scope: SignOutScope.local);
+    } catch (_) {
+      // Session is invalid server-side anyway; AuthController marks the app
+      // signed out regardless.
+    }
+  }
 }

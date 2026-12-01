@@ -5,6 +5,7 @@ import '../../controllers/auth_scope.dart';
 import '../../core/theme/hc_colors.dart';
 import '../../core/theme/hc_motion.dart';
 import '../../core/widgets/cairo_backdrop.dart';
+import '../../core/widgets/hc_surfaces.dart';
 import '../../core/widgets/pyramid_emblem_3d.dart';
 import 'login_screen.dart';
 import 'reset_password_screen.dart';
@@ -42,6 +43,12 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   void _onAuth() {
+    final linkError = _auth!.takeLinkError();
+    if (linkError != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) HcFeedback.error(context, linkError.message);
+      });
+    }
     final s = _auth!.status;
     if (s == _last) return;
     _last = s;

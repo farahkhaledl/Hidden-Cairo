@@ -54,7 +54,7 @@ create unique index if not exists profiles_username_key
 -- ---------------------------------------------------------------------
 -- 2. updated_at maintenance
 -- ---------------------------------------------------------------------
-create or replace function public.set_updated_at()
+create or replace function public.hc_member1_set_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -68,14 +68,14 @@ $$;
 drop trigger if exists profiles_set_updated_at on public.profiles;
 create trigger profiles_set_updated_at
   before update on public.profiles
-  for each row execute function public.set_updated_at();
+  for each row execute function public.hc_member1_set_updated_at();
 
 -- ---------------------------------------------------------------------
 -- 3. Create a profile for every new auth user
 --    full_name comes from signUp(data: {'full_name': ...}); it is
 --    sanitised here so a bad value can never make sign-up fail.
 -- ---------------------------------------------------------------------
-create or replace function public.handle_new_user()
+create or replace function public.hc_member1_handle_new_user()
 returns trigger
 language plpgsql
 security definer
@@ -99,7 +99,7 @@ $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
-  for each row execute function public.handle_new_user();
+  for each row execute function public.hc_member1_handle_new_user();
 
 -- Backfill users that existed before this migration.
 insert into public.profiles (id)
@@ -171,7 +171,9 @@ security definer
 set search_path = ''
 as $$
   select p.id,
-         coalesce('@' || p.username, split_part(p.full_name, ' ', 1), 'Explorer') as display_name,
+         -- @username when set, otherwise a neutral label; never any part
+         -- of full_name.
+         coalesce('@' || p.username, 'Explorer') as display_name,
          p.avatar_path
   from public.profiles p
   where (select auth.uid()) is not null
@@ -205,7 +207,7 @@ $$;
 revoke all on function public.is_username_available(text) from public, anon;
 revoke all on function public.get_public_profiles(uuid[]) from public, anon;
 revoke all on function public.delete_own_account() from public, anon;
-revoke all on function public.handle_new_user() from public, anon, authenticated;
+revoke all on function public.hc_member1_handle_new_user() from public, anon, authenticated;
 grant execute on function public.is_username_available(text) to authenticated;
 grant execute on function public.get_public_profiles(uuid[]) to authenticated;
 grant execute on function public.delete_own_account() to authenticated;
@@ -213,6 +215,13 @@ grant execute on function public.delete_own_account() to authenticated;
 -- ---------------------------------------------------------------------
 -- 8. Storage: private "avatars" bucket
 --    Server-side limits (2 MB, image types) back up client validation.
+--
+--    PRE-MIGRATION TEAM CHECK: if a bucket with id 'avatars' already exists,
+--    the upsert below forces it private with a 2 MB / image-only limit, and
+--    the policies below replace any policies with the same names
+--    (avatars_select, avatars_insert_own, avatars_delete_own). Confirm with
+--    the team that no other feature uses an 'avatars' bucket or those
+--    policy names before applying.
 -- ---------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('avatars', 'avatars', false, 2097152, array['image/jpeg', 'image/png', 'image/webp'])

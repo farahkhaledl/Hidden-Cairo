@@ -58,17 +58,28 @@ class _DeleteAccountFormState extends State<_DeleteAccountForm> {
       _error = null;
     });
     final scope = AuthScope.read(context);
+    // The app-level messenger outlives this sheet, which AuthGate closes as
+    // soon as the account is gone.
+    final messenger = ScaffoldMessenger.of(context);
     try {
-      await scope.auth.deleteAccount(
+      final result = await scope.auth.deleteAccount(
         _password.text,
         cleanup: scope.profile.deleteOwnFiles,
       );
       // AuthGate clears the stack (including this sheet) and shows Login.
+      messenger.showSnackBar(SnackBar(
+        content: Text(result.filesRemoved
+            ? 'Your account has been deleted.'
+            : 'Your account has been deleted, but some profile-photo files '
+                'could not be removed automatically. Contact the Hidden Cairo '
+                'team if you want them erased.'),
+        duration: const Duration(seconds: 6),
+      ));
     } on AuthFailure catch (f) {
       if (!mounted) return;
       setState(() => _error = f.kind == AuthFailureKind.invalidCredentials
           ? 'Incorrect password. Your account was not deleted.'
-          : f.message);
+          : '${f.message} Your account was not deleted.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

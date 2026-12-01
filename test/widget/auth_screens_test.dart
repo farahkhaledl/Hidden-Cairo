@@ -240,6 +240,39 @@ void main() {
       expect(find.text('HOME'), findsOneWidget);
     });
 
+    testWidgets('opening /reset-password directly shows Forgot Password, not the reset form', (t) async {
+      usePhoneSize(t);
+      h = TestHarness();
+      await t.pumpWidget(h.app());
+      await t.pumpAndSettle();
+
+      t.state<NavigatorState>(find.byType(Navigator).first).pushNamed('/reset-password');
+      await t.pumpAndSettle();
+      expect(find.byType(ForgotPasswordScreen), findsOneWidget);
+      expect(find.text('Set a new password'), findsNothing);
+    });
+
+    testWidgets('invalid/expired email link while signed out: Login + one explanatory message', (t) async {
+      usePhoneSize(t);
+      h = TestHarness();
+      await t.pumpWidget(h.app());
+      await t.pumpAndSettle();
+      const msg = 'That link is invalid or has expired. Please request a new one.';
+
+      h.auth.emitError(AuthFailure(AuthFailureKind.sessionExpired));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('login_email')), findsOneWidget);
+      expect(find.text(msg), findsOneWidget);
+
+      // Consumed once: after the snackbar closes, later auth changes don't repeat it.
+      expect(h.authController.takeLinkError(), isNull);
+      await t.pump(const Duration(seconds: 10));
+      await t.pumpAndSettle();
+      h.auth.emit(AuthEventType.signedOut);
+      await t.pumpAndSettle();
+      expect(find.text(msg), findsNothing);
+    });
+
     testWidgets('protected route while signed out → Login, then lands on it after login', (t) async {
       usePhoneSize(t);
       h = TestHarness();

@@ -246,6 +246,7 @@ void main() {
       await t.pumpAndSettle();
       expect(h.auth.deleteCalls, 1);
       expect(find.byKey(const Key('login_email')), findsOneWidget);
+      expect(find.text('Your account has been deleted.'), findsOneWidget);
     });
   });
 }

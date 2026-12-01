@@ -18,6 +18,15 @@ enum AuthStatus {
   passwordRecovery,
 }
 
+/// Outcome of [AuthController.deleteAccount].
+class AccountDeletionResult {
+  const AccountDeletionResult({required this.filesRemoved});
+
+  /// False when the account was deleted but some of the user's profile-photo
+  /// files could not be removed from storage.
+  final bool filesRemoved;
+}
+
 /// A protected route someone tried to open while signed out; reopened after
 /// login.
 class PendingRoute {
@@ -59,9 +68,27 @@ class AuthController extends ChangeNotifier {
     final existing = _service.currentUser;
     _apply(existing == null ? AuthStatus.signedOut : AuthStatus.signedIn, existing);
     _sub = _service.events.listen(_onEvent, onError: (Object _) {
-      // e.g. refresh token revoked/expired → treat as signed out.
+      // Errors arrive here for a revoked/expired refresh token and also for
+      // an invalid or expired email link (reset/confirm). Only sign out if
+      // Supabase really has no session; a bad link must not log out a user
+      // whose session is still valid.
+      if (_service.currentUser != null) return;
+      _linkError = AuthFailure(
+        AuthFailureKind.sessionExpired,
+        message: 'That link is invalid or has expired. Please request a new one.',
+      );
       _apply(AuthStatus.signedOut, null);
+      notifyListeners(); // even if the status was already signedOut
     });
+  }
+
+  AuthFailure? _linkError;
+
+  /// One-time error from a failed email link; returns it once, then null.
+  AuthFailure? takeLinkError() {
+    final e = _linkError;
+    _linkError = null;
+    return e;
   }
 
   void _onEvent(AuthEvent e) {
@@ -144,8 +171,21 @@ class AuthController extends ChangeNotifier {
       'reset', () => _service.sendPasswordReset(Validators.normaliseEmail(email)));
 
   /// Finishes the reset-link flow.
+  ///
+  /// Only allowed while Supabase has put the app in [AuthStatus.passwordRecovery]
+  /// (the user opened a genuine reset link). Opening `/reset-password`
+  /// directly, or calling this from a normal session, is rejected; signed-in
+  /// users change their password through [changePassword], which re-checks
+  /// the current password.
   Future<void> completePasswordReset(String newPassword) =>
       _once('completeReset', () async {
+        if (_status != AuthStatus.passwordRecovery) {
+          throw AuthFailure(
+            AuthFailureKind.sessionExpired,
+            message: 'This password reset link is no longer valid. '
+                'Please request a new one.',
+          );
+        }
         await _service.updatePassword(newPassword);
         _apply(AuthStatus.signedIn, _service.currentUser);
       });
@@ -178,21 +218,33 @@ class AuthController extends ChangeNotifier {
       });
 
   /// Deletes the account after re-entering the password.
-  /// [cleanup] runs after verification and before deletion (e.g. removing
-  /// the user's storage objects, which the database cannot cascade).
-  Future<void> deleteAccount(String password, {Future<void> Function()? cleanup}) =>
+  ///
+  /// [cleanup] runs after verification and before deletion (removing the
+  /// user's storage objects, which the database cannot cascade).
+  ///
+  /// Partial failures are reported, never hidden:
+  ///  * wrong password → throws, nothing is touched;
+  ///  * cleanup fails → the account is still deleted (a user who asked to be
+  ///    deleted must not stay registered because of a storage hiccup), and
+  ///    the result says `filesRemoved: false` so the UI can tell them;
+  ///  * the delete RPC fails → throws, and the user stays signed in with an
+  ///    intact account.
+  Future<AccountDeletionResult> deleteAccount(String password,
+          {Future<void> Function()? cleanup}) =>
       _once('delete', () async {
         await _service.verifyPassword(password);
+        var filesRemoved = true;
         if (cleanup != null) {
           try {
             await cleanup();
           } catch (_) {
-            // Orphaned files are unreachable by others (folder policy) and
-            // must not block account deletion.
+            // Not logged: errors here can contain storage paths (user ids).
+            filesRemoved = false;
           }
         }
         await _service.deleteAccount();
         _apply(AuthStatus.signedOut, null);
+        return AccountDeletionResult(filesRemoved: filesRemoved);
       });
 
   // ---- Route guard support -------------------------------------------
