@@ -14,4 +14,14 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';
   static const String settings = '/settings';
+
+  // Member 5 — Gamification & Social
+  static const String explorerDashboard = '/gamification/dashboard';
+  static const String xpLevelProgress = '/gamification/xp';
+  static const String achievements = '/gamification/achievements';
+  static const String badges = '/gamification/badges';
+  static const String leaderboard = '/gamification/leaderboard';
+  static const String dailyChallenges = '/gamification/challenges';
+  static const String streaks = '/gamification/streaks';
+  static const String notifications = '/gamification/notifications';
 }
