@@ -11,7 +11,8 @@ import 'services/auth_service.dart';
 import 'services/avatar_storage_service.dart';
 import 'views/auth/auth_gate.dart';
 import 'views/auth/auth_routes.dart';
-import 'views/auth/signed_in_placeholder.dart';
+import 'views/explore/explore_routes.dart';
+import 'views/explore/explore_shell.dart';
 
 /// Root widget: theme, auth/profile state, and the guarded route table.
 ///
@@ -36,6 +37,7 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
   void initState() {
     super.initState();
     if (!AppRouter.isRegistered(AppRoutes.login)) registerAuthRoutes();
+    if (!AppRouter.isRegistered(AppRoutes.explore)) registerExploreRoutes();
 
     _auth = widget.authController ?? (AuthController(SupabaseAuthService())..start());
     _profile = widget.profileController ??
@@ -64,7 +66,7 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
         theme: HcTheme.dark(),
         darkTheme: HcTheme.dark(),
         themeMode: ThemeMode.dark,
-        home: AuthGate(signedInBuilder: (_) => const SignedInPlaceholder()),
+        home: AuthGate(signedInBuilder: (_) => const ExploreShell()),
         onGenerateRoute: (settings) => AppRouter.onGenerateRoute(
           settings,
           auth: _auth,

@@ -4,6 +4,9 @@ analyzer:
   errors:
     unused_import: error
     unused_local_variable: warning
+  exclude:
+    - build/**
+    - web/**
 
 linter:
   rules:

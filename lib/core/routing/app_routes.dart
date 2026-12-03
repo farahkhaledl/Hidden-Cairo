@@ -14,4 +14,12 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String editProfile = '/profile/edit';
   static const String settings = '/settings';
+
+  // Member 2 — Exploration & Map
+  static const String explore = '/explore';
+  static const String categories = '/categories';
+  static const String nearby = '/nearby';
+  static const String filter = '/filter';
+  static const String search = '/search';
+  static const String locationDetails = '/location';
 }
