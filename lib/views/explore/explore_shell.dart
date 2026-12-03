@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/hc_colors.dart';
 import '../../core/theme/hc_typography.dart';
 import '../profile/profile_screen.dart';
-import 'categories_screen.dart';
 import 'explore_map_screen.dart';
-import 'search_locations_screen.dart';
 
 /// Signed-in application shell whose primary Home tab is [ExploreMapScreen].
 class ExploreShell extends StatefulWidget {
@@ -18,7 +16,7 @@ class ExploreShell extends StatefulWidget {
 }
 
 class _ExploreShellState extends State<ExploreShell> {
-  late int _index = widget.initialIndex;
+  late int _index = widget.initialIndex.clamp(0, 1);
 
   void _selectTab(int index) {
     if (_index != index) setState(() => _index = index);
@@ -30,14 +28,9 @@ class _ExploreShellState extends State<ExploreShell> {
       backgroundColor: HcColors.night,
       body: IndexedStack(
         index: _index,
-        children: [
-          ExploreMapScreen(
-            onOpenCategories: () => _selectTab(1),
-            onOpenSearch: () => _selectTab(2),
-          ),
-          const CategoriesScreen(embedded: true),
-          const SearchLocationsScreen(embedded: true),
-          const ProfileScreen(embedded: true),
+        children: const [
+          ExploreMapScreen(),
+          ProfileScreen(embedded: true),
         ],
       ),
       bottomNavigationBar: Container(
@@ -68,16 +61,6 @@ class _ExploreShellState extends State<ExploreShell> {
               icon: Icon(Icons.explore_outlined, color: HcColors.sandMuted),
               selectedIcon: Icon(Icons.explore_rounded, color: HcColors.goldLight),
               label: 'Explore',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined, color: HcColors.sandMuted),
-              selectedIcon: Icon(Icons.grid_view_rounded, color: HcColors.goldLight),
-              label: 'Categories',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.search_rounded, color: HcColors.sandMuted),
-              selectedIcon: Icon(Icons.search_rounded, color: HcColors.goldLight),
-              label: 'Search',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded, color: HcColors.sandMuted),

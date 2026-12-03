@@ -25,8 +25,6 @@ void main() {
 
     // Bottom navigation tabs
     expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Categories'), findsOneWidget);
-    expect(find.text('Search'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
   });
 
@@ -86,9 +84,10 @@ void main() {
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 400));
 
-    // Switch to Categories tab
-    await tester.tap(find.text('Categories'));
-    await tester.pump(const Duration(milliseconds: 200));
+    // Open Categories from map pill
+    await tester.tap(find.text('Explore Categories'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Explore Categories'), findsWidgets);
 
     // Select a category and open a location
@@ -97,9 +96,13 @@ void main() {
     expect(find.text('Sultan Hassan Mosque'), findsOneWidget);
     expect(find.text('Saladin Citadel'), findsNothing);
 
-    // Switch to Search tab
-    await tester.tap(find.text('Search'));
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // Open Search from map header shortcut
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Search Landmarks'), findsOneWidget);
 
     // Search by keyword & verify empty + clear
@@ -115,6 +118,9 @@ void main() {
     await tester.tap(find.text('Clear Search'));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('7 LANDMARKS'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pump(const Duration(milliseconds: 400));
 
     // Switch to Profile tab
     await tester.tap(find.text('Profile'));

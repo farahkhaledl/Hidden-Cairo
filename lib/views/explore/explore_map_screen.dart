@@ -101,10 +101,6 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     Navigator.of(context).pushNamed(AppRoutes.nearby);
   }
 
-  void _openFilterPage() {
-    Navigator.of(context).pushNamed(AppRoutes.filter);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -227,7 +223,6 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       activeCategory: _activeFilter,
                       onCategoriesTap: _openCategories,
                       onNearbyTap: _openNearbyLocations,
-                      onFilterPageTap: _openFilterPage,
                       onClearFilter: _activeFilter == null
                           ? null
                           : () => setState(() => _activeFilter = null),
@@ -387,14 +382,12 @@ class _QuickAccessRow extends StatelessWidget {
     required this.activeCategory,
     required this.onCategoriesTap,
     required this.onNearbyTap,
-    required this.onFilterPageTap,
     required this.onClearFilter,
   });
 
   final LocationCategory? activeCategory;
   final VoidCallback onCategoriesTap;
   final VoidCallback onNearbyTap;
-  final VoidCallback onFilterPageTap;
   final VoidCallback? onClearFilter;
 
   @override
@@ -412,11 +405,6 @@ class _QuickAccessRow extends StatelessWidget {
           icon: Icons.near_me_outlined,
           label: 'Nearby Locations',
           onTap: onNearbyTap,
-        ),
-        _ActionPill(
-          icon: Icons.filter_alt_outlined,
-          label: 'Filter',
-          onTap: onFilterPageTap,
         ),
         if (activeCategory != null && onClearFilter != null)
           _ActionPill(
