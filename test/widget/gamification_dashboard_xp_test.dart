@@ -32,7 +32,7 @@ void main() {
       expect(find.text('Achievements'), findsOneWidget);
       expect(find.text('Badges'), findsWidgets);
       expect(find.text('Leaderboard'), findsOneWidget);
-      expect(find.text('Daily Challenges'), findsOneWidget);
+      expect(find.text('Monthly Challenges'), findsOneWidget);
       expect(find.text('Streaks'), findsOneWidget);
       expect(find.byTooltip('Notifications'), findsOneWidget);
     });
@@ -113,7 +113,7 @@ void main() {
       expect(find.text('Achievements'), findsOneWidget);
       expect(find.text('Badges'), findsOneWidget);
       expect(find.text('Leaderboard'), findsOneWidget);
-      expect(find.text('Daily Challenges'), findsOneWidget);
+      expect(find.text('Monthly Challenges'), findsOneWidget);
       expect(find.text('Streaks'), findsOneWidget);
       expect(find.text('Notifications'), findsOneWidget);
 

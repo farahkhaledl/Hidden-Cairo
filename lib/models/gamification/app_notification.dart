@@ -4,7 +4,7 @@ enum NotificationType {
   achievementUnlocked('achievement_unlocked', 'Achievement'),
   badgeEarned('badge_earned', 'New Badge'),
   streakMilestone('streak_milestone', 'Streak'),
-  dailyChallenge('daily_challenge', 'Daily Challenge'),
+  monthlyChallenge('monthly_challenge', 'Monthly Challenge'),
   system('system', 'Hidden Cairo');
 
   const NotificationType(this.dbValue, this.label);
@@ -14,6 +14,7 @@ enum NotificationType {
 
   static NotificationType fromDb(Object? raw) {
     if (raw is! String) return NotificationType.system;
+    if (raw == 'daily_challenge') return NotificationType.monthlyChallenge;
     for (final t in values) {
       if (t.dbValue == raw) return t;
     }

@@ -1,23 +1,18 @@
 -- =====================================================================
--- Hidden Cairo – Member 5: Gamification & Social
+-- Hidden Cairo – Member 5: Gamification & Social (7-Landmark Edition)
 --
 -- Creates:
 --   * public.user_gamification (1:1 with auth.users, XP/level/streak/pin)
 --   * public.xp_transactions (immutable XP audit log)
 --   * public.achievements & public.user_achievements
 --   * public.badges & public.user_badges
---   * public.daily_challenges & public.user_daily_challenges
+--   * public.monthly_challenges & public.user_monthly_challenges
 --   * public.notifications
 --   * SECURITY DEFINER RPCs:
 --       award_xp, record_daily_checkin, increment_achievement_progress,
---       advance_daily_challenge, claim_daily_challenge, pin_badge,
+--       advance_monthly_challenge, claim_monthly_challenge, pin_badge,
 --       get_leaderboard, create_notification
---   * Starter Cairo-themed catalog seed (achievements, badges, challenges)
---
--- Integrates cleanly with Member 1's migration:
---   * All user rows cascade on auth.users deletion (delete_own_account).
---   * get_leaderboard exposes ONLY @username (or 'Explorer') + avatar_path,
---     matching Member 1's privacy rules in get_public_profiles.
+--   * Curated Cairo catalog seeded for the 7 Historic Cairo landmarks
 --
 -- Idempotent: safe to re-run in the Supabase SQL Editor.
 -- =====================================================================
@@ -144,7 +139,7 @@ create table if not exists public.user_badges (
   primary key (user_id, badge_id)
 );
 
-create table if not exists public.daily_challenges (
+create table if not exists public.monthly_challenges (
   id             uuid primary key default gen_random_uuid(),
   code           text not null,
   title          text not null,
@@ -152,17 +147,17 @@ create table if not exists public.daily_challenges (
   challenge_type text not null
                    check (challenge_type in (
                      'discover_landmarks', 'complete_quests', 'submit_photos',
-                     'unlock_stories', 'daily_checkin'
+                     'unlock_stories', 'save_favorites', 'daily_checkin'
                    )),
   target_value   integer not null check (target_value >= 1),
-  xp_reward      integer not null default 25 check (xp_reward >= 0),
-  active_date    date not null default current_date,
-  unique (code, active_date)
+  xp_reward      integer not null default 100 check (xp_reward >= 0),
+  active_month   date not null default (date_trunc('month', current_date)::date),
+  unique (code, active_month)
 );
 
-create table if not exists public.user_daily_challenges (
+create table if not exists public.user_monthly_challenges (
   user_id      uuid not null references auth.users (id) on delete cascade,
-  challenge_id uuid not null references public.daily_challenges (id) on delete cascade,
+  challenge_id uuid not null references public.monthly_challenges (id) on delete cascade,
   progress     integer not null default 0 check (progress >= 0),
   completed_at timestamptz,
   claimed_at   timestamptz,
@@ -175,7 +170,7 @@ create table if not exists public.notifications (
   type       text not null default 'system'
                check (type in (
                  'level_up', 'achievement_unlocked', 'badge_earned',
-                 'streak_milestone', 'daily_challenge', 'system'
+                 'streak_milestone', 'monthly_challenge', 'daily_challenge', 'system'
                )),
   title      text not null,
   body       text not null default '',
@@ -218,42 +213,37 @@ on conflict (user_id) do nothing;
 -- ---------------------------------------------------------------------
 alter table public.achievements enable row level security;
 alter table public.badges enable row level security;
-alter table public.daily_challenges enable row level security;
+alter table public.monthly_challenges enable row level security;
 alter table public.user_gamification enable row level security;
 alter table public.xp_transactions enable row level security;
 alter table public.user_achievements enable row level security;
 alter table public.user_badges enable row level security;
-alter table public.user_daily_challenges enable row level security;
+alter table public.user_monthly_challenges enable row level security;
 alter table public.notifications enable row level security;
 
--- Revoke broad defaults
 revoke all on public.achievements from anon, authenticated;
 revoke all on public.badges from anon, authenticated;
-revoke all on public.daily_challenges from anon, authenticated;
+revoke all on public.monthly_challenges from anon, authenticated;
 revoke all on public.user_gamification from anon, authenticated;
 revoke all on public.xp_transactions from anon, authenticated;
 revoke all on public.user_achievements from anon, authenticated;
 revoke all on public.user_badges from anon, authenticated;
-revoke all on public.user_daily_challenges from anon, authenticated;
+revoke all on public.user_monthly_challenges from anon, authenticated;
 revoke all on public.notifications from anon, authenticated;
 
--- Read-only catalog access for authenticated users
 grant select on public.achievements to authenticated;
 grant select on public.badges to authenticated;
-grant select on public.daily_challenges to authenticated;
+grant select on public.monthly_challenges to authenticated;
 
--- Own-row read access (mutations go through SECURITY DEFINER RPCs)
 grant select on public.user_gamification to authenticated;
 grant select on public.xp_transactions to authenticated;
 grant select on public.user_achievements to authenticated;
 grant select on public.user_badges to authenticated;
-grant select on public.user_daily_challenges to authenticated;
+grant select on public.user_monthly_challenges to authenticated;
 
--- Notifications: users may read, mark read, or dismiss their own
 grant select, delete on public.notifications to authenticated;
 grant update (is_read) on public.notifications to authenticated;
 
--- Policies: catalogs
 drop policy if exists achievements_select_auth on public.achievements;
 create policy achievements_select_auth
   on public.achievements for select to authenticated using (true);
@@ -262,11 +252,10 @@ drop policy if exists badges_select_auth on public.badges;
 create policy badges_select_auth
   on public.badges for select to authenticated using (true);
 
-drop policy if exists daily_challenges_select_auth on public.daily_challenges;
-create policy daily_challenges_select_auth
-  on public.daily_challenges for select to authenticated using (true);
+drop policy if exists monthly_challenges_select_auth on public.monthly_challenges;
+create policy monthly_challenges_select_auth
+  on public.monthly_challenges for select to authenticated using (true);
 
--- Policies: own user rows
 drop policy if exists user_gamification_select_own on public.user_gamification;
 create policy user_gamification_select_own
   on public.user_gamification for select to authenticated
@@ -287,9 +276,9 @@ create policy user_badges_select_own
   on public.user_badges for select to authenticated
   using ((select auth.uid()) = user_id);
 
-drop policy if exists user_daily_challenges_select_own on public.user_daily_challenges;
-create policy user_daily_challenges_select_own
-  on public.user_daily_challenges for select to authenticated
+drop policy if exists user_monthly_challenges_select_own on public.user_monthly_challenges;
+create policy user_monthly_challenges_select_own
+  on public.user_monthly_challenges for select to authenticated
   using ((select auth.uid()) = user_id);
 
 drop policy if exists notifications_select_own on public.notifications;
@@ -311,8 +300,6 @@ create policy notifications_delete_own
 -- ---------------------------------------------------------------------
 -- 5. SECURITY DEFINER RPCs
 -- ---------------------------------------------------------------------
-
--- 5a. Award XP atomically (idempotent when p_reference_id is provided)
 create or replace function public.award_xp(
   p_amount       integer,
   p_source       text,
@@ -349,7 +336,6 @@ begin
     return v_row;
   end if;
 
-  -- Idempotency check for duplicate client retries
   if p_reference_id is not null and exists (
     select 1 from public.xp_transactions t
     where t.user_id = v_uid
@@ -397,7 +383,6 @@ begin
 end;
 $$;
 
--- 5b. Record daily check-in and evaluate streak + milestone bonus
 create or replace function public.record_daily_checkin()
 returns public.user_gamification
 language plpgsql
@@ -448,6 +433,8 @@ begin
     'Daily Explorer Check-In'
   );
 
+  perform public.increment_achievement_progress('week_wanderer', 1);
+
   if v_new_streak in (3, 7, 14, 30, 60, 100) then
     perform public.award_xp(
       v_new_streak * 10,
@@ -470,7 +457,6 @@ begin
 end;
 $$;
 
--- 5c. Increment achievement progress; auto-unlock achievement & linked badge
 create or replace function public.increment_achievement_progress(
   p_code  text,
   p_delta integer default 1
@@ -540,7 +526,6 @@ begin
       jsonb_build_object('achievement_code', v_ach.code, 'xp_reward', v_ach.xp_reward)
     );
 
-    -- Award any badge linked to this achievement
     for v_badge in
       select * from public.badges where achievement_id = v_ach.id
     loop
@@ -563,8 +548,7 @@ begin
 end;
 $$;
 
--- 5d. Advance daily challenges matching an action type
-create or replace function public.advance_daily_challenge(
+create or replace function public.advance_monthly_challenge(
   p_challenge_type text,
   p_delta          integer default 1
 )
@@ -575,7 +559,8 @@ set search_path = ''
 as $$
 declare
   v_uid   uuid := (select auth.uid());
-  v_ch    public.daily_challenges;
+  v_month date := date_trunc('month', current_date)::date;
+  v_ch    public.monthly_challenges;
   v_prog  integer;
   v_done  timestamptz;
 begin
@@ -587,16 +572,16 @@ begin
   end if;
 
   for v_ch in
-    select * from public.daily_challenges
+    select * from public.monthly_challenges
     where challenge_type = p_challenge_type
-      and active_date = current_date
+      and active_month = v_month
   loop
-    insert into public.user_daily_challenges (user_id, challenge_id, progress)
+    insert into public.user_monthly_challenges (user_id, challenge_id, progress)
     values (v_uid, v_ch.id, 0)
     on conflict (user_id, challenge_id) do nothing;
 
     select progress, completed_at into v_prog, v_done
-    from public.user_daily_challenges
+    from public.user_monthly_challenges
     where user_id = v_uid and challenge_id = v_ch.id
     for update;
 
@@ -606,22 +591,21 @@ begin
       insert into public.notifications (user_id, type, title, body, payload)
       values (
         v_uid,
-        'daily_challenge',
-        'Daily Challenge Complete!',
+        'monthly_challenge',
+        'Monthly Challenge Complete!',
         'Claim your +' || v_ch.xp_reward || ' XP reward for ' || v_ch.title || '.',
         jsonb_build_object('challenge_id', v_ch.id)
       );
     end if;
 
-    update public.user_daily_challenges
+    update public.user_monthly_challenges
     set progress = v_prog, completed_at = v_done
     where user_id = v_uid and challenge_id = v_ch.id;
   end loop;
 end;
 $$;
 
--- 5e. Claim a completed daily challenge reward (exactly once)
-create or replace function public.claim_daily_challenge(p_challenge_id uuid)
+create or replace function public.claim_monthly_challenge(p_challenge_id uuid)
 returns public.user_gamification
 language plpgsql
 security definer
@@ -629,49 +613,48 @@ set search_path = ''
 as $$
 declare
   v_uid  uuid := (select auth.uid());
-  v_ch   public.daily_challenges;
-  v_udc  public.user_daily_challenges;
+  v_ch   public.monthly_challenges;
+  v_umc  public.user_monthly_challenges;
   v_row  public.user_gamification;
 begin
   if v_uid is null then
     raise exception 'not authenticated' using errcode = '42501';
   end if;
 
-  select * into v_ch from public.daily_challenges where id = p_challenge_id;
+  select * into v_ch from public.monthly_challenges where id = p_challenge_id;
   if not found then
     raise exception 'challenge not found' using errcode = 'P0002';
   end if;
 
-  select * into v_udc
-  from public.user_daily_challenges
+  select * into v_umc
+  from public.user_monthly_challenges
   where user_id = v_uid and challenge_id = p_challenge_id
   for update;
 
-  if not found or (v_udc.completed_at is null and v_udc.progress < v_ch.target_value) then
+  if not found or (v_umc.completed_at is null and v_umc.progress < v_ch.target_value) then
     raise exception 'challenge not completed' using errcode = 'P0001';
   end if;
 
-  if v_udc.claimed_at is not null then
+  if v_umc.claimed_at is not null then
     raise exception 'challenge already claimed' using errcode = 'P0001';
   end if;
 
-  update public.user_daily_challenges
+  update public.user_monthly_challenges
   set claimed_at = now(),
       completed_at = coalesce(completed_at, now())
   where user_id = v_uid and challenge_id = p_challenge_id;
 
   v_row := public.award_xp(
     v_ch.xp_reward,
-    'daily_challenge',
-    'daily_challenge:' || v_ch.id::text,
-    'Completed daily challenge: ' || v_ch.title
+    'monthly_challenge',
+    'monthly_challenge:' || v_ch.id::text,
+    'Completed monthly challenge: ' || v_ch.title
   );
 
   return v_row;
 end;
 $$;
 
--- 5f. Pin an earned badge to the explorer's profile
 create or replace function public.pin_badge(p_badge_id uuid)
 returns void
 language plpgsql
@@ -700,7 +683,6 @@ begin
 end;
 $$;
 
--- 5g. Leaderboard RPC (privacy-safe: exposes @username / 'Explorer' + avatar_path only)
 create or replace function public.get_leaderboard(
   p_period text default 'all_time',
   p_limit  integer default 50
@@ -752,7 +734,6 @@ as $$
   limit least(greatest(coalesce(p_limit, 50), 1), 100);
 $$;
 
--- 5h. Create a notification for the signed-in user
 create or replace function public.create_notification(
   p_type    text,
   p_title   text,
@@ -775,7 +756,7 @@ begin
   values (
     v_uid,
     case
-      when p_type in ('level_up','achievement_unlocked','badge_earned','streak_milestone','daily_challenge','system')
+      when p_type in ('level_up','achievement_unlocked','badge_earned','streak_milestone','monthly_challenge','system')
       then p_type else 'system'
     end,
     left(coalesce(nullif(btrim(p_title), ''), 'Notification'), 140),
@@ -787,13 +768,12 @@ begin
 end;
 $$;
 
--- Lock down RPC execution to authenticated users only
 revoke all on function public.hc_member5_handle_new_user() from public, anon, authenticated;
 revoke all on function public.award_xp(integer, text, text, text) from public, anon;
 revoke all on function public.record_daily_checkin() from public, anon;
 revoke all on function public.increment_achievement_progress(text, integer) from public, anon;
-revoke all on function public.advance_daily_challenge(text, integer) from public, anon;
-revoke all on function public.claim_daily_challenge(uuid) from public, anon;
+revoke all on function public.advance_monthly_challenge(text, integer) from public, anon;
+revoke all on function public.claim_monthly_challenge(uuid) from public, anon;
 revoke all on function public.pin_badge(uuid) from public, anon;
 revoke all on function public.get_leaderboard(text, integer) from public, anon;
 revoke all on function public.create_notification(text, text, text, jsonb) from public, anon;
@@ -801,39 +781,59 @@ revoke all on function public.create_notification(text, text, text, jsonb) from 
 grant execute on function public.award_xp(integer, text, text, text) to authenticated;
 grant execute on function public.record_daily_checkin() to authenticated;
 grant execute on function public.increment_achievement_progress(text, integer) to authenticated;
-grant execute on function public.advance_daily_challenge(text, integer) to authenticated;
-grant execute on function public.claim_daily_challenge(uuid) to authenticated;
+grant execute on function public.advance_monthly_challenge(text, integer) to authenticated;
+grant execute on function public.claim_monthly_challenge(uuid) to authenticated;
 grant execute on function public.pin_badge(uuid) to authenticated;
 grant execute on function public.get_leaderboard(text, integer) to authenticated;
 grant execute on function public.create_notification(text, text, text, jsonb) to authenticated;
 
 -- ---------------------------------------------------------------------
--- 6. Starter Cairo-themed catalog seed (idempotent)
+-- 6. Curated 7-Landmark Cairo Catalog Seed (idempotent)
 -- ---------------------------------------------------------------------
 insert into public.achievements (code, title, description, category, icon_key, target_value, xp_reward, sort_order)
 values
-  ('first_footsteps',  'First Footsteps',    'Discover 3 hidden historical landmarks in Cairo.', 'exploration', 'compass', 3, 100, 1),
-  ('quest_seeker',     'Quest Seeker',       'Complete 2 cultural quests across Old Cairo.',     'quests',      'key',     2, 150, 2),
-  ('lens_of_cairo',    'Lens of Cairo',      'Submit 3 verified photo challenges.',              'photos',      'camera',  3, 120, 3),
-  ('story_keeper',     'Story Keeper',       'Unlock 4 historical stories in your journal.',     'exploration', 'scroll',  4, 120, 4),
-  ('week_wanderer',    'Seven Nights',       'Keep an active exploration streak for 7 days.',    'streaks',     'flame',   7, 200, 5),
-  ('social_trailhead', 'Cairo Vanguard',     'Reach Level 5 and climb the explorer ranks.',      'social',      'crown',   5, 250, 6)
-on conflict (code) do nothing;
+  ('first_footsteps',    'First Footsteps',          'Check in at your first Historic Cairo landmark on the map.', 'exploration', 'compass', 1, 50,  1),
+  ('trail_of_three',     'Trail of Three',           'Discover 3 of the 7 featured Historic Cairo landmarks.',     'exploration', 'compass', 3, 120, 2),
+  ('sacred_sanctuaries', 'Five Pillars of Heritage', 'Discover 5 Historic Cairo landmarks across the city.',       'exploration', 'scroll',  5, 180, 3),
+  ('conqueror_of_seven', 'Conqueror of the Seven',   'Discover all 7 featured landmarks on the Cairo map.',        'exploration', 'crown',   7, 350, 4),
+  ('chronicles_scholar', 'Chronicles Scholar',       'Solve 3 Historical Riddles at Cairo landmarks.',             'quests',      'key',     3, 150, 5),
+  ('grand_historian',    'Grand Historian',          'Solve all 7 Historical Landmark Riddles across Old Cairo.',  'quests',      'scroll',  7, 300, 6),
+  ('cairo_curator',      'Cairo Curator',            'Save 3 favorite landmarks to your Explorer''s Atlas.',       'social',      'medal',   3, 100, 7),
+  ('lens_of_cairo',      'Lens of Cairo',            'Submit 3 verified photo challenges in Old Cairo.',           'photos',      'camera',  3, 120, 8),
+  ('week_wanderer',      'Seven Nights',             'Keep an active exploration streak for 7 consecutive days.',  'streaks',     'flame',   7, 200, 9)
+on conflict (code) do update
+  set title = excluded.title,
+      description = excluded.description,
+      target_value = excluded.target_value,
+      xp_reward = excluded.xp_reward,
+      sort_order = excluded.sort_order;
 
 insert into public.badges (code, title, description, tier, icon_key, achievement_id, sort_order)
 values
-  ('muizz_walker',   'Al-Muizz Walker',    'Awarded for uncovering your first Cairo landmarks.',  'bronze', 'compass', (select id from public.achievements where code = 'first_footsteps'), 1),
-  ('citadel_solver', 'Citadel Solver',     'Master of Old Cairo riddles and quests.',             'silver', 'key',     (select id from public.achievements where code = 'quest_seeker'), 2),
-  ('sphinx_eye',     'Eye of the Sphinx',  'Captured Cairo''s hidden architectural wonders.',     'gold',   'camera',  (select id from public.achievements where code = 'lens_of_cairo'), 3),
-  ('nile_scribe',    'Nile Scribe',        'Preserved forgotten stories of Islamic Cairo.',       'silver', 'scroll',  (select id from public.achievements where code = 'story_keeper'), 4),
-  ('eternal_flame',  'Eternal Flame',      'Maintained a 7-day exploration streak.',              'gold',   'flame',   (select id from public.achievements where code = 'week_wanderer'), 5),
-  ('cairo_keeper',   'Keeper of Cairo',    'An elite explorer celebrated on the leaderboard.',    'royal',  'crown',   (select id from public.achievements where code = 'social_trailhead'), 6)
-on conflict (code) do nothing;
+  ('bab_zuweila_sentry', 'Gatekeeper of Zuweila',   'Stepped through the gates of your first Cairo landmark.',           'bronze', 'compass', (select id from public.achievements where code = 'first_footsteps'),    1),
+  ('muizz_wanderer',     'Al-Muizz Wanderer',       'Uncovered 3 historic landmarks along Cairo''s heritage spine.',      'silver', 'compass', (select id from public.achievements where code = 'trail_of_three'),     2),
+  ('mamluk_mason',       'Master of Minarets',      'Explored 5 architectural wonders of Historic Cairo.',               'gold',   'scroll',  (select id from public.achievements where code = 'sacred_sanctuaries'), 3),
+  ('keeper_of_cairo',    'Keeper of Hidden Cairo',  'Conquered all 7 featured landmarks on the Cairo map.',              'royal',  'crown',   (select id from public.achievements where code = 'conqueror_of_seven'), 4),
+  ('azhar_scholar',      'Scholar of Al-Azhar',     'Solved 3 historical riddles with wisdom and precision.',            'silver', 'key',     (select id from public.achievements where code = 'chronicles_scholar'), 5),
+  ('citadel_strategist', 'Saladin''s Strategist',   'Mastered all 7 historical riddles across Old Cairo.',               'gold',   'scroll',  (select id from public.achievements where code = 'grand_historian'),    6),
+  ('tulun_guardian',     'Guardian of Ibn Tulun',   'Curated 3 treasured Cairo landmarks in your collection.',           'bronze', 'medal',   (select id from public.achievements where code = 'cairo_curator'),      7),
+  ('sphinx_eye',         'Eye of the Sphinx',       'Captured Cairo''s hidden architectural details.',                   'gold',   'camera',  (select id from public.achievements where code = 'lens_of_cairo'),      8),
+  ('eternal_flame',      'Eternal Flame',           'Maintained a 7-day Cairo exploration streak.',                      'royal',  'flame',   (select id from public.achievements where code = 'week_wanderer'),      9)
+on conflict (code) do update
+  set title = excluded.title,
+      description = excluded.description,
+      tier = excluded.tier,
+      achievement_id = excluded.achievement_id,
+      sort_order = excluded.sort_order;
 
-insert into public.daily_challenges (code, title, description, challenge_type, target_value, xp_reward, active_date)
+insert into public.monthly_challenges (code, title, description, challenge_type, target_value, xp_reward, active_month)
 values
-  ('daily_discover_2', 'Alleyway Discovery', 'Discover 2 historical landmarks today.',   'discover_landmarks', 2, 60,  current_date),
-  ('daily_quest_1',    'Riddle of the Day',  'Complete 1 cultural quest today.',         'complete_quests',    1, 100, current_date),
-  ('daily_photo_1',    'Golden Hour Shot',   'Submit 1 photo challenge today.',          'submit_photos',      1, 50,  current_date)
-on conflict (code, active_date) do nothing;
-
+  ('monthly_discover_4',  'Fatimid & Mamluk Expedition', 'Discover 4 of the 7 Historic Cairo landmarks this month.',   'discover_landmarks', 4, 200, date_trunc('month', current_date)::date),
+  ('monthly_riddles_3',   'Whispers of the Minarets',    'Solve 3 Historical Landmark Riddles this month.',            'complete_quests',    3, 180, date_trunc('month', current_date)::date),
+  ('monthly_conquer_7',   'Grand Tour of the Seven',     'Check in at all 7 featured Cairo landmarks this month.',     'discover_landmarks', 7, 400, date_trunc('month', current_date)::date),
+  ('monthly_favorites_3', 'Explorer''s Atlas',           'Save 3 favorite landmarks to your Cairo list this month.',   'save_favorites',     3, 120, date_trunc('month', current_date)::date)
+on conflict (code, active_month) do update
+  set title = excluded.title,
+      description = excluded.description,
+      target_value = excluded.target_value,
+      xp_reward = excluded.xp_reward;

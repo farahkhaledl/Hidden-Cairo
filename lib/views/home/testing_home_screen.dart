@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/auth_scope.dart';
 import '../../controllers/gamification_scope.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/routing/app_routes.dart';
 import '../../core/theme/hc_colors.dart';
+import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/cairo_backdrop.dart';
@@ -14,6 +16,7 @@ import '../../core/widgets/winged_avatar.dart';
 import '../../models/gamification/app_notification.dart';
 import '../../models/gamification/gamification_event.dart';
 import '../../repositories/sandbox_gamification_store.dart';
+import '../gamification/widgets/gamification_icons.dart';
 
 /// Descriptor for a button on [TestingHomeScreen].
 class TestPageItem {
@@ -76,10 +79,10 @@ class TestingHomeScreen extends StatefulWidget {
       routeName: AppRoutes.leaderboard,
     ),
     TestPageItem(
-      title: 'Daily Challenges',
+      title: 'Monthly Challenges',
       subtitle: 'Today’s missions & 1-tap XP claim',
       icon: Icons.task_alt_rounded,
-      routeName: AppRoutes.dailyChallenges,
+      routeName: AppRoutes.monthlyChallenges,
     ),
     TestPageItem(
       title: 'Streaks',
@@ -103,11 +106,12 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
   int _simCounter = 0;
 
   void _openItem(BuildContext context, TestPageItem item) {
+    HapticFeedback.selectionClick();
     if (item.routeName != null) {
       Navigator.of(context).pushNamed(item.routeName!);
     } else if (item.builder != null) {
       Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: item.builder!),
+        HcPageRoute<void>(builder: item.builder!),
       );
     }
   }
@@ -116,18 +120,15 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
     String successMessage,
     Future<void> Function() action,
   ) async {
+    HapticFeedback.lightImpact();
     try {
       await action();
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(successMessage)),
-        );
+        HcFeedback.success(context, successMessage);
       }
     } on AppException catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
+        HcFeedback.error(context, e.message);
       }
     }
   }
@@ -140,8 +141,17 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
     final holder = scope?.dataModeHolder;
     final unread = context.unreadNotificationCount;
 
+    final canPop = Navigator.of(context).canPop();
+
     return Scaffold(
       backgroundColor: HcColors.night,
+      extendBodyBehindAppBar: true,
+      appBar: canPop
+          ? AppBar(
+              leading: GamificationVisuals.maybeBackButton(context),
+              title: const Text('Testing Hub'),
+            )
+          : null,
       body: Stack(
         children: [
           const Positioned.fill(child: CairoBackdrop(skylineHeight: .26)),
@@ -182,6 +192,7 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                       if (scope != null && holder != null) ...[
                         HcCard(
                           translucent: true,
+          blur: false,
                           padding: const EdgeInsets.symmetric(
                             horizontal: HcSpace.md,
                             vertical: HcSpace.sm,
@@ -282,6 +293,7 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                         const HcSectionLabel('Manual Test Simulator'),
                         HcCard(
                           translucent: true,
+          blur: false,
                           padding: const EdgeInsets.all(HcSpace.md),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -448,6 +460,7 @@ class _TestPageButton extends StatelessWidget {
         onTap: onPressed,
         child: HcCard(
           translucent: true,
+          blur: false,
           padding: const EdgeInsets.symmetric(
             horizontal: HcSpace.md,
             vertical: HcSpace.sm + 4,

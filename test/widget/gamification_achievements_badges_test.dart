@@ -22,19 +22,19 @@ void main() {
 
       expect(find.text('Achievements'), findsOneWidget);
       expect(find.text('First Footsteps'), findsOneWidget);
-      expect(find.text('Quest Seeker'), findsOneWidget);
+      expect(find.text('Trail of Three'), findsOneWidget);
 
       // Filter to Unlocked only (First Footsteps is unlocked in demo seed)
       await tester.tap(find.text('Unlocked').first);
       await tester.pumpAndSettle();
       expect(find.text('First Footsteps'), findsOneWidget);
-      expect(find.text('Quest Seeker'), findsNothing);
+      expect(find.text('Trail of Three'), findsNothing);
 
       // Filter to In Progress
       await tester.tap(find.text('In Progress'));
       await tester.pumpAndSettle();
       expect(find.text('First Footsteps'), findsNothing);
-      expect(find.text('Quest Seeker'), findsOneWidget);
+      expect(find.text('Trail of Three'), findsOneWidget);
     });
   });
 
@@ -55,18 +55,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Badges'), findsOneWidget);
-      expect(find.text('Al-Muizz Walker'), findsOneWidget);
-      expect(find.text('Citadel Solver'), findsOneWidget);
+      expect(find.text('Gatekeeper of Zuweila'), findsOneWidget);
+      expect(find.text('Al-Muizz Wanderer'), findsOneWidget);
 
       // Tap earned badge to open detail sheet and pin it
-      await tester.tap(find.text('Al-Muizz Walker'));
+      await tester.tap(find.text('Gatekeeper of Zuweila'));
       await tester.pumpAndSettle();
 
       expect(find.text('Pin to Profile'), findsOneWidget);
       await tester.tap(find.text('Pin to Profile'));
       await tester.pumpAndSettle();
 
-      expect(h.gamificationController.pinnedBadge?.badge.code, 'muizz_walker');
+      expect(h.gamificationController.pinnedBadge?.badge.code, 'bab_zuweila_sentry');
     });
   });
 }

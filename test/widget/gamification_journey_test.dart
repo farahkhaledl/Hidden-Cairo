@@ -72,11 +72,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Badges'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Al-Muizz Walker'));
+      await tester.tap(find.text('Gatekeeper of Zuweila'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Pin to Profile'));
       await tester.pumpAndSettle();
-      expect(h.gamificationController.pinnedBadge?.badge.code, 'muizz_walker');
+      expect(h.gamificationController.pinnedBadge?.badge.code, 'bab_zuweila_sentry');
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -93,15 +93,15 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      // 7. Open Daily Challenges and claim completed Quest challenge
+      // 7. Open Monthly Challenges and claim completed Quest challenge
       await tester.scrollUntilVisible(
-        find.text('Daily Challenges'),
+        find.text('Monthly Challenges'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(find.text('Daily Challenges'));
+      await tester.tap(find.text('Monthly Challenges'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Claim +100 XP'));
+      await tester.tap(find.text('Claim +180 XP'));
       await tester.pumpAndSettle();
       expect(find.text('Claimed'), findsOneWidget);
       await tester.pageBack();

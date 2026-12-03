@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/gamification_scope.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/hc_colors.dart';
+import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/cairo_backdrop.dart';
@@ -79,14 +81,22 @@ class BadgesScreen extends StatelessWidget {
                       ? HcButtonVariant.outline
                       : HcButtonVariant.gold,
                   onPressed: () async {
+                    HapticFeedback.mediumImpact();
+                    final wasPinned = item.isPinned;
                     try {
-                      await g.pinBadge(item.isPinned ? null : badge.id);
+                      await g.pinBadge(wasPinned ? null : badge.id);
                       if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                      if (context.mounted) {
+                        HcFeedback.success(
+                          context,
+                          wasPinned
+                              ? '${badge.title} unpinned from profile.'
+                              : '${badge.title} pinned to your profile!',
+                        );
+                      }
                     } on AppException catch (e) {
                       if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(e.message)),
-                        );
+                        HcFeedback.error(context, e.message);
                       }
                     }
                   },
@@ -112,7 +122,10 @@ class BadgesScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: HcColors.night,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Badges')),
+      appBar: AppBar(
+        leading: GamificationVisuals.maybeBackButton(context),
+        title: const Text('Badges'),
+      ),
       body: Stack(
         children: [
           const Positioned.fill(child: CairoBackdrop(skylineHeight: .24)),
@@ -126,6 +139,7 @@ class BadgesScreen extends StatelessWidget {
                 children: [
                   HcCard(
                     translucent: true,
+          blur: false,
                     padding: const EdgeInsets.all(HcSpace.md),
                     child: Row(
                       children: [
@@ -167,9 +181,12 @@ class BadgesScreen extends StatelessWidget {
                       mainAxisSpacing: HcSpace.sm,
                       childAspectRatio: 0.92,
                     ),
-                    itemBuilder: (context, index) => BadgeTile(
-                      userBadge: badges[index],
-                      onTap: () => _openBadgeSheet(context, badges[index]),
+                    itemBuilder: (context, index) => HcEntrance(
+                      index: index,
+                      child: BadgeTile(
+                        userBadge: badges[index],
+                        onTap: () => _openBadgeSheet(context, badges[index]),
+                      ),
                     ),
                   ),
                 ],

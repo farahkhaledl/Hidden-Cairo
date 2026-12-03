@@ -17,7 +17,10 @@ void registerGamificationProfileExtensions() {
     id: 'gamification.level',
     order: 10,
     builder: (context, profile) {
-      final scope = GamificationScope.maybeOf(context);
+      final scope = GamificationScope.maybeOf(
+        context,
+        aspect: GamificationAspect.gamification,
+      );
       if (scope == null) return const SizedBox.shrink();
       final g = scope.gamification;
       return LevelProgressCard(
@@ -34,7 +37,10 @@ void registerGamificationProfileExtensions() {
     id: 'gamification.stats',
     order: 10,
     builder: (context, profile) {
-      final scope = GamificationScope.maybeOf(context);
+      final scope = GamificationScope.maybeOf(
+        context,
+        aspect: GamificationAspect.gamification,
+      );
       if (scope == null) return const SizedBox.shrink();
       final g = scope.gamification;
       return Row(
@@ -89,6 +95,7 @@ class _ProfileStatBox extends StatelessWidget {
         onTap: onTap,
         child: HcCard(
           translucent: true,
+          blur: false,
           padding: const EdgeInsets.symmetric(
             horizontal: HcSpace.sm,
             vertical: HcSpace.md,

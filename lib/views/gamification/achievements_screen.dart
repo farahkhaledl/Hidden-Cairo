@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/gamification_scope.dart';
 import '../../core/theme/hc_colors.dart';
+import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/cairo_backdrop.dart';
 import '../../core/widgets/hc_surfaces.dart';
 import '../../models/gamification/achievement.dart';
 import 'widgets/achievement_card.dart';
+import 'widgets/gamification_icons.dart';
 
 enum _AchievementFilter { all, unlocked, inProgress }
 
@@ -46,7 +49,10 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     return Scaffold(
       backgroundColor: HcColors.night,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Achievements')),
+      appBar: AppBar(
+        leading: GamificationVisuals.maybeBackButton(context),
+        title: const Text('Achievements'),
+      ),
       body: Stack(
         children: [
           const Positioned.fill(child: CairoBackdrop(skylineHeight: .24)),
@@ -60,6 +66,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 children: [
                   HcCard(
                     translucent: true,
+          blur: false,
                     padding: const EdgeInsets.all(HcSpace.md),
                     child: Row(
                       children: [
@@ -95,24 +102,32 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                       _FilterPill(
                         label: 'All',
                         selected: _filter == _AchievementFilter.all,
-                        onTap: () =>
-                            setState(() => _filter = _AchievementFilter.all),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _filter = _AchievementFilter.all);
+                        },
                       ),
                       const SizedBox(width: HcSpace.sm),
                       _FilterPill(
                         label: 'Unlocked',
                         selected: _filter == _AchievementFilter.unlocked,
-                        onTap: () => setState(
-                          () => _filter = _AchievementFilter.unlocked,
-                        ),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(
+                            () => _filter = _AchievementFilter.unlocked,
+                          );
+                        },
                       ),
                       const SizedBox(width: HcSpace.sm),
                       _FilterPill(
                         label: 'In Progress',
                         selected: _filter == _AchievementFilter.inProgress,
-                        onTap: () => setState(
-                          () => _filter = _AchievementFilter.inProgress,
-                        ),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(
+                            () => _filter = _AchievementFilter.inProgress,
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -126,14 +141,20 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                         _CategoryChip(
                           label: 'All Categories',
                           selected: _category == null,
-                          onTap: () => setState(() => _category = null),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _category = null);
+                          },
                         ),
                         for (final c in AchievementCategory.values) ...[
                           const SizedBox(width: HcSpace.xs + 2),
                           _CategoryChip(
                             label: c.label,
                             selected: _category == c,
-                            onTap: () => setState(() => _category = c),
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _category = c);
+                            },
                           ),
                         ],
                       ],
@@ -141,21 +162,31 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   ),
                   const SizedBox(height: HcSpace.md),
 
-                  if (filtered.isEmpty)
-                    HcCard(
-                      translucent: true,
-                      padding: const EdgeInsets.all(HcSpace.lg),
-                      child: Text(
-                        'No achievements match this filter yet.',
-                        textAlign: TextAlign.center,
-                        style: HcText.body,
-                      ),
-                    )
-                  else
-                    for (final item in filtered) ...[
-                      AchievementCard(item: item),
-                      const SizedBox(height: HcSpace.sm),
-                    ],
+                  AnimatedSwitcher(
+                    duration: HcMotion.of(context, HcMotion.fast),
+                    switchInCurve: HcMotion.enter,
+                    child: filtered.isEmpty
+                        ? HcCard(
+                            key: const ValueKey('empty'),
+                            translucent: true,
+          blur: false,
+                            padding: const EdgeInsets.all(HcSpace.lg),
+                            child: Text(
+                              'No achievements match this filter yet.',
+                              textAlign: TextAlign.center,
+                              style: HcText.body,
+                            ),
+                          )
+                        : Column(
+                            key: ValueKey('${_filter.name}:${_category?.name}'),
+                            children: [
+                              for (final item in filtered) ...[
+                                AchievementCard(item: item),
+                                const SizedBox(height: HcSpace.sm),
+                              ],
+                            ],
+                          ),
+                  ),
                 ],
               ),
             ),

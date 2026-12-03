@@ -3,10 +3,11 @@ import '../../services/xp_calculator.dart';
 /// Origin of an XP award in Hidden Cairo.
 enum XpSource {
   landmarkDiscovery('landmark_discovery', 'Landmark Discovered'),
-  questCompletion('quest_completion', 'Quest Completed'),
+  questCompletion('quest_completion', 'Riddle / Quest Completed'),
   photoChallenge('photo_challenge', 'Photo Challenge'),
   storyUnlock('story_unlock', 'Story Unlocked'),
-  dailyChallenge('daily_challenge', 'Daily Challenge'),
+  favoriteSaved('favorite_saved', 'Landmark Saved'),
+  monthlyChallenge('monthly_challenge', 'Monthly Challenge'),
   dailyCheckIn('daily_checkin', 'Daily Check-In'),
   achievementBonus('achievement_bonus', 'Achievement Unlocked'),
   streakBonus('streak_bonus', 'Streak Milestone'),

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/gamification_scope.dart';
 import '../../core/theme/hc_colors.dart';
+import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_typography.dart';
 import '../gamification/explorer_dashboard_screen.dart';
 import '../profile/profile_screen.dart';
@@ -18,29 +20,78 @@ class ExploreShell extends StatefulWidget {
   State<ExploreShell> createState() => _ExploreShellState();
 }
 
-class _ExploreShellState extends State<ExploreShell> {
+class _ExploreShellState extends State<ExploreShell>
+    with SingleTickerProviderStateMixin {
   late int _index = widget.initialIndex.clamp(0, 2);
+  int _direction = 1;
 
-  void _selectTab(int index) {
-    if (_index != index) setState(() => _index = index);
+  late final AnimationController _tabAnim = AnimationController(
+    vsync: this,
+    duration: HcMotion.fast,
+    value: 1.0,
+  );
+
+  void _selectTab(int next) {
+    if (_index == next) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      _direction = next > _index ? 1 : -1;
+      _index = next;
+    });
+    if (HcMotion.reduced(context)) {
+      _tabAnim.value = 1.0;
+    } else {
+      _tabAnim.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabAnim.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasGamification = GamificationScope.maybeOf(context) != null;
+    final gamScope = GamificationScope.maybeOf(
+      context,
+      aspect: GamificationAspect.gamification,
+    );
+    final unread = context.unreadNotificationCount;
+    final attentionCount =
+        unread + (gamScope?.gamification.claimableChallengesCount ?? 0);
+
+    final curved = CurvedAnimation(parent: _tabAnim, curve: HcMotion.enter);
 
     return Scaffold(
       backgroundColor: HcColors.night,
-      body: IndexedStack(
-        index: _index,
-        children: [
-          const ExploreMapScreen(),
-          if (hasGamification)
-            const ExplorerDashboardScreen()
-          else
-            const SizedBox.shrink(),
-          const ProfileScreen(embedded: true),
-        ],
+      body: FadeTransition(
+        opacity: Tween<double>(begin: 0.72, end: 1.0).animate(curved),
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: Offset(0.025 * _direction, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: IndexedStack(
+            index: _index,
+            children: [
+              TickerMode(
+                enabled: _index == 0,
+                child: const ExploreMapScreen(),
+              ),
+              TickerMode(
+                enabled: _index == 1,
+                child: gamScope != null
+                    ? const ExplorerDashboardScreen()
+                    : const SizedBox.shrink(),
+              ),
+              TickerMode(
+                enabled: _index == 2,
+                child: const ProfileScreen(embedded: true),
+              ),
+            ],
+          ),
+        ),
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -54,6 +105,7 @@ class _ExploreShellState extends State<ExploreShell> {
           onDestinationSelected: _selectTab,
           backgroundColor: HcColors.plumDeep,
           surfaceTintColor: Colors.transparent,
+          animationDuration: HcMotion.medium,
           indicatorColor: HcColors.gold.withValues(alpha: 0.18),
           labelTextStyle: WidgetStateProperty.resolveWith(
             (states) => HcText.caption.copyWith(
@@ -65,26 +117,72 @@ class _ExploreShellState extends State<ExploreShell> {
                   : FontWeight.w500,
             ),
           ),
-          destinations: const [
-            NavigationDestination(
+          destinations: [
+            const NavigationDestination(
               icon: Icon(Icons.explore_outlined, color: HcColors.sandMuted),
-              selectedIcon: Icon(Icons.explore_rounded, color: HcColors.goldLight),
+              selectedIcon:
+                  Icon(Icons.explore_rounded, color: HcColors.goldLight),
               label: 'Explore',
             ),
             NavigationDestination(
-              icon: Icon(Icons.emoji_events_outlined, color: HcColors.sandMuted),
-              selectedIcon:
-                  Icon(Icons.emoji_events_rounded, color: HcColors.goldLight),
+              icon: _NavIconWithDot(
+                icon: Icons.emoji_events_outlined,
+                color: HcColors.sandMuted,
+                showDot: attentionCount > 0,
+              ),
+              selectedIcon: _NavIconWithDot(
+                icon: Icons.emoji_events_rounded,
+                color: HcColors.goldLight,
+                showDot: attentionCount > 0,
+              ),
               label: 'Dashboard',
             ),
-            NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded, color: HcColors.sandMuted),
-              selectedIcon: Icon(Icons.person_rounded, color: HcColors.goldLight),
+            const NavigationDestination(
+              icon:
+                  Icon(Icons.person_outline_rounded, color: HcColors.sandMuted),
+              selectedIcon:
+                  Icon(Icons.person_rounded, color: HcColors.goldLight),
               label: 'Profile',
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _NavIconWithDot extends StatelessWidget {
+  const _NavIconWithDot({
+    required this.icon,
+    required this.color,
+    required this.showDot,
+  });
+
+  final IconData icon;
+  final Color color;
+  final bool showDot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Icon(icon, color: color),
+        if (showDot)
+          Positioned(
+            right: -3,
+            top: -2,
+            child: Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: HcColors.gold,
+                border: Border.all(color: HcColors.plumDeep, width: 1.5),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

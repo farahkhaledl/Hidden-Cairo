@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hidden_cairo/models/gamification/gamification_event.dart';
 import 'package:hidden_cairo/models/gamification/leaderboard_entry.dart';
 import 'package:hidden_cairo/repositories/sandbox_gamification_store.dart';
-import 'package:hidden_cairo/views/gamification/daily_challenges_screen.dart';
+import 'package:hidden_cairo/views/gamification/monthly_challenges_screen.dart';
 import 'package:hidden_cairo/views/gamification/leaderboard_screen.dart';
 import 'package:hidden_cairo/views/gamification/notifications_screen.dart';
 import 'package:hidden_cairo/views/gamification/streaks_screen.dart';
@@ -34,7 +34,7 @@ void main() {
     });
   });
 
-  group('DailyChallengesScreen', () {
+  group('MonthlyChallengesScreen', () {
     testWidgets('displays challenges and claims XP reward for completed challenge',
         (tester) async {
       usePhoneSize(tester);
@@ -50,18 +50,18 @@ void main() {
         ),
       );
 
-      await tester.pumpWidget(h.mount(const DailyChallengesScreen()));
+      await tester.pumpWidget(h.mount(const MonthlyChallengesScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Daily Challenges'), findsOneWidget);
-      expect(find.text('Riddle of the Day'), findsOneWidget);
-      expect(find.text('Claim +100 XP'), findsOneWidget);
+      expect(find.text('Monthly Challenges'), findsOneWidget);
+      expect(find.text('Whispers of the Minarets'), findsOneWidget);
+      expect(find.text('Claim +180 XP'), findsOneWidget);
 
       final xpBefore = h.gamificationController.summary!.totalXp;
-      await tester.tap(find.text('Claim +100 XP'));
+      await tester.tap(find.text('Claim +180 XP'));
       await tester.pumpAndSettle();
 
-      expect(h.gamificationController.summary!.totalXp, xpBefore + 100);
+      expect(h.gamificationController.summary!.totalXp, xpBefore + 180);
       expect(find.text('Claimed'), findsOneWidget);
     });
   });
@@ -107,7 +107,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Notifications'), findsOneWidget);
-      expect(find.text('Badge Earned: Al-Muizz Walker'), findsOneWidget);
+      expect(find.text('Badge Earned: Gatekeeper of Zuweila'), findsOneWidget);
       expect(find.text('Mark all read'), findsOneWidget);
 
       await tester.tap(find.text('Mark all read'));

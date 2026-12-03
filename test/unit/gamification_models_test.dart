@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hidden_cairo/models/gamification/achievement.dart';
 import 'package:hidden_cairo/models/gamification/app_notification.dart';
 import 'package:hidden_cairo/models/gamification/badge.dart';
-import 'package:hidden_cairo/models/gamification/daily_challenge.dart';
+import 'package:hidden_cairo/models/gamification/monthly_challenge.dart';
 import 'package:hidden_cairo/models/gamification/gamification_event.dart';
 import 'package:hidden_cairo/models/gamification/leaderboard_entry.dart';
 import 'package:hidden_cairo/models/gamification/streak_info.dart';
@@ -139,20 +139,20 @@ void main() {
     });
   });
 
-  group('DailyChallenge & UserDailyChallenge', () {
+  group('MonthlyChallenge & UserMonthlyChallenge', () {
     test('canClaim is true only when completed and not yet claimed', () {
-      final challenge = DailyChallenge.fromMap({
+      final challenge = MonthlyChallenge.fromMap({
         'id': 'dc-1',
-        'code': 'daily_discover_2',
+        'code': 'monthly_discover_4',
         'title': 'Neighborhood Stroll',
         'description': 'Discover 2 landmarks today.',
         'challenge_type': 'discover_landmarks',
         'target_value': 2,
         'xp_reward': 60,
-        'active_date': '2026-12-03',
+        'active_month': '2026-12-01',
       });
 
-      final inProgress = UserDailyChallenge(challenge: challenge, progress: 1);
+      final inProgress = UserMonthlyChallenge(challenge: challenge, progress: 1);
       expect(inProgress.isCompleted, isFalse);
       expect(inProgress.canClaim, isFalse);
 
@@ -210,7 +210,7 @@ void main() {
         landmarkId: 'lm-1',
         landmarkName: 'Al-Muizz Street',
       );
-      expect(landmark.xpAmount, 50);
+      expect(landmark.xpAmount, 75);
       expect(landmark.source, XpSource.landmarkDiscovery);
 
       final quest = GamificationEvent.questCompleted(

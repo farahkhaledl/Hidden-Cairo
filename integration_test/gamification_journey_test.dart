@@ -95,13 +95,13 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      // 7. Open Daily Challenges and claim completed Quest challenge
+      // 7. Open Monthly Challenges and claim completed Quest challenge
       await tester.scrollUntilVisible(
-        find.text('Daily Challenges'),
+        find.text('Monthly Challenges'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(find.text('Daily Challenges'));
+      await tester.tap(find.text('Monthly Challenges'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Claim +100 XP'));
       await tester.pumpAndSettle();

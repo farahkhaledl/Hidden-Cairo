@@ -1,14 +1,15 @@
-import 'daily_challenge.dart';
+import 'monthly_challenge.dart';
 import 'xp_progress.dart';
 
 /// High-level cross-module events that Members 2, 3, and 4 emit into Member 5's
 /// `GamificationController.trackEvent(...)`.
 ///
-/// Using these events lets other modules trigger XP awards, achievement
-/// progress, badge unlocks, daily challenges, and notifications with a single
-/// method call.
+/// Using these events lets any module trigger XP awards, multi-tier achievement
+/// progress, badge unlocks, monthly challenges, and notifications in one call.
 enum GamificationEventType {
   landmarkDiscovered,
+  landmarkRiddleSolved,
+  landmarkFavorited,
   questCompleted,
   photoChallengeSubmitted,
   storyUnlocked,
@@ -22,7 +23,7 @@ class GamificationEvent {
     required this.description,
     required this.xpAmount,
     required this.source,
-    required this.achievementCode,
+    required this.achievementCodes,
     required this.challengeType,
   });
 
@@ -32,17 +33,21 @@ class GamificationEvent {
   final int xpAmount;
   final XpSource source;
 
-  /// Primary achievement code incremented by this event.
-  final String achievementCode;
+  /// All achievement codes incremented (+1) by this event.
+  final List<String> achievementCodes;
 
-  /// Matching daily challenge category incremented by this event.
-  final DailyChallengeType challengeType;
+  /// Matching monthly challenge category incremented by this event.
+  final MonthlyChallengeType challengeType;
 
-  /// Emit from Member 2 (Exploration & Map) when a user discovers a landmark.
+  /// First-registered achievement code (convenience getter).
+  String get achievementCode =>
+      achievementCodes.isEmpty ? '' : achievementCodes.first;
+
+  /// Emit when a user checks in / discovers one of the 7 Cairo landmarks.
   factory GamificationEvent.landmarkDiscovered({
     required String landmarkId,
     required String landmarkName,
-    int xpAmount = 50,
+    int xpAmount = 75,
   }) =>
       GamificationEvent(
         type: GamificationEventType.landmarkDiscovered,
@@ -50,8 +55,45 @@ class GamificationEvent {
         description: 'Discovered $landmarkName',
         xpAmount: xpAmount,
         source: XpSource.landmarkDiscovery,
-        achievementCode: 'first_footsteps',
-        challengeType: DailyChallengeType.discoverLandmarks,
+        achievementCodes: const [
+          'first_footsteps',
+          'trail_of_three',
+          'sacred_sanctuaries',
+          'conqueror_of_seven',
+        ],
+        challengeType: MonthlyChallengeType.discoverLandmarks,
+      );
+
+  /// Emit when a user solves the historical riddle at a Cairo landmark.
+  factory GamificationEvent.landmarkRiddleSolved({
+    required String landmarkId,
+    required String landmarkName,
+    int xpAmount = 100,
+  }) =>
+      GamificationEvent(
+        type: GamificationEventType.landmarkRiddleSolved,
+        referenceId: 'riddle:$landmarkId',
+        description: 'Solved riddle at $landmarkName',
+        xpAmount: xpAmount,
+        source: XpSource.questCompletion,
+        achievementCodes: const ['chronicles_scholar', 'grand_historian'],
+        challengeType: MonthlyChallengeType.completeQuests,
+      );
+
+  /// Emit when a user saves a Cairo landmark to their favorites for the first time.
+  factory GamificationEvent.landmarkFavorited({
+    required String landmarkId,
+    required String landmarkName,
+    int xpAmount = 25,
+  }) =>
+      GamificationEvent(
+        type: GamificationEventType.landmarkFavorited,
+        referenceId: 'favorite:$landmarkId',
+        description: 'Saved $landmarkName to favorites',
+        xpAmount: xpAmount,
+        source: XpSource.favoriteSaved,
+        achievementCodes: const ['cairo_curator'],
+        challengeType: MonthlyChallengeType.saveFavorites,
       );
 
   /// Emit from Member 3 (Quests & Challenges) when a user completes a quest.
@@ -66,8 +108,8 @@ class GamificationEvent {
         description: 'Completed quest: $questTitle',
         xpAmount: xpAmount,
         source: XpSource.questCompletion,
-        achievementCode: 'quest_seeker',
-        challengeType: DailyChallengeType.completeQuests,
+        achievementCodes: const ['chronicles_scholar', 'grand_historian'],
+        challengeType: MonthlyChallengeType.completeQuests,
       );
 
   /// Emit from Member 3 when a user submits a verified photo challenge.
@@ -82,8 +124,8 @@ class GamificationEvent {
         description: 'Photo challenge: $title',
         xpAmount: xpAmount,
         source: XpSource.photoChallenge,
-        achievementCode: 'lens_of_cairo',
-        challengeType: DailyChallengeType.submitPhotos,
+        achievementCodes: const ['lens_of_cairo'],
+        challengeType: MonthlyChallengeType.submitPhotos,
       );
 
   /// Emit from Member 4 (Historical Content) when a user unlocks a story.
@@ -98,8 +140,7 @@ class GamificationEvent {
         description: 'Unlocked story: $storyTitle',
         xpAmount: xpAmount,
         source: XpSource.storyUnlock,
-        achievementCode: 'story_keeper',
-        challengeType: DailyChallengeType.unlockStories,
+        achievementCodes: const ['cairo_curator'],
+        challengeType: MonthlyChallengeType.unlockStories,
       );
 }
-

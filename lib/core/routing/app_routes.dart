@@ -29,7 +29,7 @@ abstract final class AppRoutes {
   static const String achievements = '/gamification/achievements';
   static const String badges = '/gamification/badges';
   static const String leaderboard = '/gamification/leaderboard';
-  static const String dailyChallenges = '/gamification/challenges';
+  static const String monthlyChallenges = '/gamification/challenges';
   static const String streaks = '/gamification/streaks';
   static const String notifications = '/gamification/notifications';
 }

@@ -10,19 +10,29 @@ import '../theme/hc_typography.dart';
 import 'hc_button.dart';
 
 /// Gold-outlined dark card (reference: quest cards, stat tiles).
+///
+/// When [translucent] is `true`, renders a rich semi-opaque frosted surface
+/// without allocating an expensive GPU [BackdropFilter] pass (safe inside
+/// scrollable lists and over animated layers). Set [blur] to `true` ONLY on a
+/// single static overlay card where real Gaussian blur is needed.
 class HcCard extends StatelessWidget {
   const HcCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(HcSpace.lg),
     this.translucent = false,
+    this.blur = true,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
 
-  /// Frosted variant for cards floating over imagery (auth forms).
+  /// Semi-opaque frosted variant for cards floating over imagery.
   final bool translucent;
+
+  /// Live Gaussian [BackdropFilter] blur for translucent cards (default on,
+  /// as originally designed). Pass `false` inside long scrolling lists.
+  final bool blur;
 
   @override
   Widget build(BuildContext context) {
@@ -30,21 +40,21 @@ class HcCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: translucent
-            ? HcColors.plum.withValues(alpha: 0.72)
+            ? HcColors.plum.withValues(alpha: blur ? 0.72 : 0.88)
             : HcColors.plum,
         borderRadius: BorderRadius.circular(HcRadii.card),
         border: Border.all(color: HcColors.goldHairline),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 24,
-            offset: const Offset(0, 12),
+            color: Colors.black.withValues(alpha: blur ? 0.35 : 0.30),
+            blurRadius: blur ? 24 : 16,
+            offset: Offset(0, blur ? 12 : 8),
           ),
         ],
       ),
       child: child,
     );
-    if (!translucent) return box;
+    if (!translucent || !blur) return box;
     return ClipRRect(
       borderRadius: BorderRadius.circular(HcRadii.card),
       child: BackdropFilter(

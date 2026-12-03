@@ -21,6 +21,7 @@ class StreakFlameCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return HcCard(
       translucent: true,
+          blur: false,
       padding: const EdgeInsets.all(HcSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

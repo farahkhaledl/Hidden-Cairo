@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hidden_cairo/core/constants/cairo_landmark_quests.dart';
+import 'package:hidden_cairo/core/constants/cairo_locations.dart';
 import 'package:hidden_cairo/core/errors/app_exception.dart';
 import 'package:hidden_cairo/models/gamification/app_notification.dart';
 import 'package:hidden_cairo/models/gamification/gamification_event.dart';
@@ -27,7 +29,7 @@ void main() {
       expect(c.summary!.level, 1);
       expect(c.achievements, isNotEmpty);
       expect(c.badges, isNotEmpty);
-      expect(c.dailyChallenges, isNotEmpty);
+      expect(c.monthlyChallenges, isNotEmpty);
     });
 
     test('clears all state on sign-out', () async {
@@ -73,8 +75,8 @@ void main() {
       expect(h.gamificationController.summary!.totalXp, 50);
     });
 
-    test('trackEvent advances achievements, unlocks linked badge, and progresses daily challenge', () async {
-      for (var i = 1; i <= 3; i++) {
+    test('trackEvent advances achievements, unlocks linked badge, and progresses monthly challenge', () async {
+      for (var i = 1; i <= 4; i++) {
         await h.gamificationController.trackEvent(
           GamificationEvent.landmarkDiscovered(
             landmarkId: 'lm-$i',
@@ -86,13 +88,16 @@ void main() {
       final firstFootsteps = h.gamificationController.achievements
           .firstWhere((a) => a.achievement.code == 'first_footsteps');
       expect(firstFootsteps.isUnlocked, isTrue);
+      final trailOfThree = h.gamificationController.achievements
+          .firstWhere((a) => a.achievement.code == 'trail_of_three');
+      expect(trailOfThree.isUnlocked, isTrue);
 
       final linkedBadge = h.gamificationController.badges
-          .firstWhere((b) => b.badge.code == 'muizz_walker');
+          .firstWhere((b) => b.badge.code == 'bab_zuweila_sentry');
       expect(linkedBadge.isEarned, isTrue);
 
-      final discoverChallenge = h.gamificationController.dailyChallenges
-          .firstWhere((dc) => dc.challenge.code == 'daily_discover_2');
+      final discoverChallenge = h.gamificationController.monthlyChallenges
+          .firstWhere((dc) => dc.challenge.code == 'monthly_discover_4');
       expect(discoverChallenge.canClaim, isTrue);
 
       expect(
@@ -107,26 +112,28 @@ void main() {
       );
     });
 
-    test('claimDailyChallenge awards XP once and blocks double-claiming', () async {
-      await h.gamificationController.trackEvent(
-        GamificationEvent.questCompleted(
-          questId: 'q-daily',
-          questTitle: 'Khan El-Khalili',
-        ),
-      );
-      final challenge = h.gamificationController.dailyChallenges
-          .firstWhere((dc) => dc.challenge.code == 'daily_quest_1');
+    test('claimMonthlyChallenge awards XP once and blocks double-claiming', () async {
+      for (var i = 1; i <= 3; i++) {
+        await h.gamificationController.trackEvent(
+          GamificationEvent.landmarkRiddleSolved(
+            landmarkId: 'riddle-$i',
+            landmarkName: 'Landmark $i',
+          ),
+        );
+      }
+      final challenge = h.gamificationController.monthlyChallenges
+          .firstWhere((dc) => dc.challenge.code == 'monthly_riddles_3');
       expect(challenge.canClaim, isTrue);
 
       final xpBefore = h.gamificationController.summary!.totalXp;
-      await h.gamificationController.claimDailyChallenge(challenge.challenge.id);
+      await h.gamificationController.claimMonthlyChallenge(challenge.challenge.id);
       expect(
         h.gamificationController.summary!.totalXp,
         xpBefore + challenge.challenge.xpReward,
       );
 
       await expectLater(
-        () => h.gamificationController.claimDailyChallenge(challenge.challenge.id),
+        () => h.gamificationController.claimMonthlyChallenge(challenge.challenge.id),
         throwsA(isA<GamificationFailure>()),
       );
     });
@@ -138,8 +145,8 @@ void main() {
         throwsA(isA<GamificationFailure>()),
       );
 
-      // Earn first badge via 3 landmark discoveries
-      for (var i = 1; i <= 3; i++) {
+      // Earn first badge via the first landmark discovery
+      for (var i = 1; i <= 1; i++) {
         await h.gamificationController.trackEvent(
           GamificationEvent.landmarkDiscovered(
             landmarkId: 'pin-lm-$i',
@@ -148,10 +155,46 @@ void main() {
         );
       }
       final earned = h.gamificationController.badges
-          .firstWhere((b) => b.badge.code == 'muizz_walker');
+          .firstWhere((b) => b.badge.code == 'bab_zuweila_sentry');
       await h.gamificationController.pinBadge(earned.badge.id);
 
       expect(h.gamificationController.pinnedBadge?.badge.id, earned.badge.id);
+    });
+
+    test('7 real Cairo landmarks: discover once, solve riddle once, conquer all 7', () async {
+      final c = h.gamificationController;
+      expect(CairoLocations.all, hasLength(7));
+
+      final first = CairoLocations.all.first;
+      expect(await c.discoverLandmark(first), isTrue);
+      expect(await c.discoverLandmark(first), isFalse, reason: 'no double XP');
+      expect(c.isLandmarkDiscovered(first.id), isTrue);
+      expect(c.summary!.totalXp, greaterThanOrEqualTo(75));
+
+      expect(await c.solveLandmarkRiddle(first), isTrue);
+      expect(await c.solveLandmarkRiddle(first), isFalse);
+      expect(c.isRiddleSolved(first.id), isTrue);
+
+      for (final loc in CairoLocations.all) {
+        await c.discoverLandmark(loc);
+        await c.solveLandmarkRiddle(loc);
+      }
+      expect(c.discoveredLandmarkIds, hasLength(7));
+      expect(c.solvedRiddleIds, hasLength(7));
+      final conqueror = c.achievements
+          .firstWhere((a) => a.achievement.code == 'conqueror_of_seven');
+      expect(conqueror.isUnlocked, isTrue);
+      final keeper =
+          c.badges.firstWhere((b) => b.badge.code == 'keeper_of_cairo');
+      expect(keeper.isEarned, isTrue);
+    });
+
+    test('every landmark has a riddle with a valid correct answer', () {
+      for (final loc in CairoLocations.all) {
+        final r = CairoLandmarkQuests.riddleFor(loc.id);
+        expect(r, isNotNull, reason: loc.name);
+        expect(r!.correctIndex, inInclusiveRange(0, r.options.length - 1));
+      }
     });
 
     test('recordDailyCheckIn starts streak and is idempotent on the same day', () async {
@@ -204,7 +247,7 @@ void main() {
         body: 'Start your Cairo adventure.',
       );
       await h.notificationController.pushNotification(
-        type: NotificationType.dailyChallenge,
+        type: NotificationType.monthlyChallenge,
         title: 'New Challenge',
         body: 'Discover 2 landmarks today.',
       );

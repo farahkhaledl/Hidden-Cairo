@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/theme/hc_colors.dart';
+import '../../../core/theme/hc_motion.dart';
 import '../../../core/theme/hc_theme.dart';
 import '../../../core/theme/hc_typography.dart';
 import '../../../core/widgets/hc_surfaces.dart';
@@ -30,6 +32,7 @@ class LevelProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = HcCard(
       translucent: true,
+          blur: false,
       padding: EdgeInsets.all(compact ? HcSpace.md : HcSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,11 +53,15 @@ class LevelProgressCard extends StatelessWidget {
                   ],
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  '${levelInfo.level}',
-                  style: (compact ? HcText.headline : HcText.title).copyWith(
-                    color: HcColors.plumDeep,
-                    fontWeight: FontWeight.w800,
+                child: AnimatedSwitcher(
+                  duration: HcMotion.of(context, HcMotion.fast),
+                  child: Text(
+                    '${levelInfo.level}',
+                    key: ValueKey<int>(levelInfo.level),
+                    style: (compact ? HcText.headline : HcText.title).copyWith(
+                      color: HcColors.plumDeep,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
@@ -85,11 +92,19 @@ class LevelProgressCard extends StatelessWidget {
           const SizedBox(height: HcSpace.md),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: levelInfo.progress,
-              minHeight: 8,
-              backgroundColor: HcColors.plumRaised,
-              valueColor: const AlwaysStoppedAnimation<Color>(HcColors.gold),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: levelInfo.progress),
+              duration: HcMotion.of(
+                context,
+                const Duration(milliseconds: 460),
+              ),
+              curve: HcMotion.emphasized,
+              builder: (context, value, _) => LinearProgressIndicator(
+                value: value,
+                minHeight: 8,
+                backgroundColor: HcColors.plumRaised,
+                valueColor: const AlwaysStoppedAnimation<Color>(HcColors.gold),
+              ),
             ),
           ),
           const SizedBox(height: HcSpace.xs),
@@ -144,7 +159,10 @@ class LevelProgressCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(HcRadii.card),
-        onTap: onTap,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap!();
+        },
         child: content,
       ),
     );

@@ -2,29 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/constants/cairo_landmark_quests.dart';
 import '../core/errors/app_exception.dart';
 import '../models/gamification/achievement.dart';
 import '../models/gamification/badge.dart';
-import '../models/gamification/daily_challenge.dart';
 import '../models/gamification/gamification_event.dart';
+import '../models/gamification/monthly_challenge.dart';
 import '../models/gamification/streak_info.dart';
 import '../models/gamification/xp_progress.dart';
+import '../models/location.dart';
 import '../repositories/gamification_repository.dart';
 import '../services/streak_calculator.dart';
 import '../services/xp_calculator.dart';
 import 'auth_controller.dart';
 
-/// Owns the signed-in user's XP, level, achievements, badges, daily challenges,
-/// and streaks (Member 5).
-///
-/// ### Public API for Members 2, 3, and 4
-/// Access via `context.gamification` (inside widgets) or inject directly:
-/// - `trackEvent(GamificationEvent.landmarkDiscovered(...))` (Member 2)
-/// - `trackEvent(GamificationEvent.questCompleted(...))` (Member 3)
-/// - `trackEvent(GamificationEvent.photoChallengeSubmitted(...))` (Member 3)
-/// - `trackEvent(GamificationEvent.storyUnlocked(...))` (Member 4)
-/// - `awardXp(...)` for custom XP rewards
-/// - `recordDailyCheckIn()` for streak check-ins
+/// Owns the signed-in user's XP, level, achievements, badges, monthly
+/// challenges, streaks, and 7-landmark exploration state (Member 5).
 class GamificationController extends ChangeNotifier {
   GamificationController({
     required AuthController auth,
@@ -48,7 +41,7 @@ class GamificationController extends ChangeNotifier {
   List<XpTransaction> _transactions = const [];
   List<UserAchievement> _achievements = const [];
   List<UserBadge> _badges = const [];
-  List<UserDailyChallenge> _dailyChallenges = const [];
+  List<UserMonthlyChallenge> _monthlyChallenges = const [];
   bool _loading = false;
   bool _mutating = false;
   AppException? _loadError;
@@ -59,7 +52,7 @@ class GamificationController extends ChangeNotifier {
   List<XpTransaction> get transactions => _transactions;
   List<UserAchievement> get achievements => _achievements;
   List<UserBadge> get badges => _badges;
-  List<UserDailyChallenge> get dailyChallenges => _dailyChallenges;
+  List<UserMonthlyChallenge> get monthlyChallenges => _monthlyChallenges;
   bool get isLoading => _loading;
   bool get isMutating => _mutating;
   AppException? get loadError => _loadError;
@@ -75,7 +68,40 @@ class GamificationController extends ChangeNotifier {
   int get earnedBadgesCount => _badges.where((b) => b.isEarned).length;
 
   int get claimableChallengesCount =>
-      _dailyChallenges.where((c) => c.canClaim).length;
+      _monthlyChallenges.where((c) => c.canClaim).length;
+
+  /// IDs of the 7 Cairo landmarks discovered by the signed-in user.
+  Set<String> get discoveredLandmarkIds => {
+        for (final tx in _transactions)
+          if (tx.source == XpSource.landmarkDiscovery &&
+              tx.referenceId != null &&
+              tx.referenceId!.startsWith('landmark:'))
+            tx.referenceId!.substring('landmark:'.length),
+      };
+
+  /// IDs of the 7 Cairo landmarks whose historical riddle has been solved.
+  Set<String> get solvedRiddleIds => {
+        for (final tx in _transactions)
+          if (tx.source == XpSource.questCompletion &&
+              tx.referenceId != null &&
+              tx.referenceId!.startsWith('riddle:'))
+            tx.referenceId!.substring('riddle:'.length),
+      };
+
+  /// IDs of landmarks that have awarded favorite XP.
+  Set<String> get rewardedFavoriteIds => {
+        for (final tx in _transactions)
+          if (tx.source == XpSource.favoriteSaved &&
+              tx.referenceId != null &&
+              tx.referenceId!.startsWith('favorite:'))
+            tx.referenceId!.substring('favorite:'.length),
+      };
+
+  bool isLandmarkDiscovered(String locationId) =>
+      discoveredLandmarkIds.contains(locationId);
+
+  bool isRiddleSolved(String locationId) =>
+      solvedRiddleIds.contains(locationId);
 
   StreakInfo get streakInfo {
     final now = _clock();
@@ -91,7 +117,6 @@ class GamificationController extends ChangeNotifier {
       if (last != null) StreakCalculator.dateOnly(last),
       for (final tx in _transactions) StreakCalculator.dateOnly(tx.createdAt),
     };
-    // Backfill consecutive active days matching currentStreak if history is shorter.
     if (last != null && current > 0) {
       final anchor = StreakCalculator.dateOnly(last);
       for (var i = 0; i < current && i < 7; i++) {
@@ -136,7 +161,7 @@ class GamificationController extends ChangeNotifier {
         _transactions = const [];
         _achievements = const [];
         _badges = const [];
-        _dailyChallenges = const [];
+        _monthlyChallenges = const [];
         _loadedFor = null;
         _loadError = null;
         notifyListeners();
@@ -157,7 +182,7 @@ class GamificationController extends ChangeNotifier {
     return uid;
   }
 
-  /// Loads summary, transactions, achievements, badges, and daily challenges.
+  /// Loads summary, transactions, achievements, badges, and monthly challenges.
   Future<void> load() {
     final running = _inFlightLoad;
     if (running != null) return running;
@@ -180,14 +205,14 @@ class GamificationController extends ChangeNotifier {
         _repo.fetchTransactions(uid),
         _repo.fetchAchievements(uid),
         _repo.fetchBadges(uid),
-        _repo.fetchDailyChallenges(uid),
+        _repo.fetchMonthlyChallenges(uid),
       ]);
-      if (_auth.userId != uid) return; // ignore stale load after sign-out
+      if (_auth.userId != uid) return;
       _summary = results[0] as XpSummary;
       _transactions = results[1] as List<XpTransaction>;
       _achievements = results[2] as List<UserAchievement>;
       _badges = results[3] as List<UserBadge>;
-      _dailyChallenges = results[4] as List<UserDailyChallenge>;
+      _monthlyChallenges = results[4] as List<UserMonthlyChallenge>;
     } on AppException catch (e) {
       _loadError = e;
     } finally {
@@ -201,7 +226,7 @@ class GamificationController extends ChangeNotifier {
     await _onDataMutated?.call();
   }
 
-  /// Awards XP directly and refreshes state (plus triggers notifications/leaderboard sync).
+  /// Awards XP directly and refreshes state.
   Future<void> awardXp({
     required int amount,
     required XpSource source,
@@ -231,27 +256,78 @@ class GamificationController extends ChangeNotifier {
 
   /// Single-call integration pipeline for Members 2, 3, and 4.
   ///
-  /// Awards event XP, increments matching achievement progress (and auto-unlocks
-  /// linked badges), advances matching daily challenges, and refreshes feeds.
+  /// Awards event XP, increments all matching achievements (unlocking linked
+  /// badges), advances matching monthly challenges, and refreshes feeds.
   Future<void> trackEvent(GamificationEvent event) async {
     final uid = _requireUserId();
     _mutating = true;
     notifyListeners();
     try {
-      await _repo.awardXp(
+      final prevXp = _summary?.totalXp ?? 0;
+      final updated = await _repo.awardXp(
         userId: uid,
         amount: event.xpAmount,
         source: event.source,
         referenceId: event.referenceId,
         description: event.description,
       );
-      await _repo.incrementAchievement(uid, code: event.achievementCode);
-      await _repo.advanceDailyChallenge(uid, type: event.challengeType);
+      // Only advance achievements/challenges when this event wasn't a duplicate
+      final isDuplicate =
+          _summary != null && updated.totalXp == prevXp && event.xpAmount > 0;
+      if (!isDuplicate) {
+        for (final code in event.achievementCodes) {
+          await _repo.incrementAchievement(uid, code: code);
+        }
+        await _repo.advanceMonthlyChallenge(uid, type: event.challengeType);
+      }
       await _afterMutation();
     } finally {
       _mutating = false;
       notifyListeners();
     }
+  }
+
+  /// Playable 7-Landmark action: discovers [location] once for +75 XP.
+  Future<bool> discoverLandmark(Location location) async {
+    if (isLandmarkDiscovered(location.id)) return false;
+    await trackEvent(
+      GamificationEvent.landmarkDiscovered(
+        landmarkId: location.id,
+        landmarkName: location.name,
+        xpAmount: CairoLandmarkQuests.discoveryXp,
+      ),
+    );
+    return true;
+  }
+
+  /// Playable 7-Landmark action: marks [location]'s riddle solved for +100 XP.
+  Future<bool> solveLandmarkRiddle(
+    Location location, {
+    int xpReward = 100,
+  }) async {
+    if (isRiddleSolved(location.id)) return false;
+    await trackEvent(
+      GamificationEvent.landmarkRiddleSolved(
+        landmarkId: location.id,
+        landmarkName: location.name,
+        xpAmount: xpReward,
+      ),
+    );
+    return true;
+  }
+
+  /// Playable 7-Landmark action: awards +25 XP the first time [location] is
+  /// saved to favorites.
+  Future<bool> recordLandmarkFavorited(Location location) async {
+    if (rewardedFavoriteIds.contains(location.id)) return false;
+    await trackEvent(
+      GamificationEvent.landmarkFavorited(
+        landmarkId: location.id,
+        landmarkName: location.name,
+        xpAmount: CairoLandmarkQuests.favoriteXp,
+      ),
+    );
+    return true;
   }
 
   /// Records today's explorer check-in, updating streak and awarding daily XP.
@@ -268,26 +344,29 @@ class GamificationController extends ChangeNotifier {
     }
   }
 
-  /// Claims a completed daily challenge reward once.
-  /// Throws [GamificationFailure] if not completed or already claimed.
-  Future<void> claimDailyChallenge(String challengeId) async {
+  /// Claims a completed monthly challenge reward once.
+  Future<void> claimMonthlyChallenge(String challengeId) async {
     final uid = _requireUserId();
-    final match = _dailyChallenges
+    final match = _monthlyChallenges
         .where((c) => c.challenge.id == challengeId)
         .firstOrNull;
     if (match != null) {
       if (match.isClaimed) {
-        throw GamificationFailure(GamificationFailureKind.challengeAlreadyClaimed);
+        throw GamificationFailure(
+          GamificationFailureKind.challengeAlreadyClaimed,
+        );
       }
       if (!match.isCompleted) {
-        throw GamificationFailure(GamificationFailureKind.challengeNotCompleted);
+        throw GamificationFailure(
+          GamificationFailureKind.challengeNotCompleted,
+        );
       }
     }
 
     _mutating = true;
     notifyListeners();
     try {
-      await _repo.claimDailyChallenge(uid, challengeId);
+      await _repo.claimMonthlyChallenge(uid, challengeId);
       await _afterMutation();
     } finally {
       _mutating = false;
@@ -296,7 +375,6 @@ class GamificationController extends ChangeNotifier {
   }
 
   /// Pins an earned badge to the explorer's profile (pass `null` to unpin).
-  /// Throws [GamificationFailure] if the badge has not been earned yet.
   Future<void> pinBadge(String? badgeId) async {
     final uid = _requireUserId();
     if (badgeId != null) {
@@ -323,4 +401,3 @@ class GamificationController extends ChangeNotifier {
     super.dispose();
   }
 }
-

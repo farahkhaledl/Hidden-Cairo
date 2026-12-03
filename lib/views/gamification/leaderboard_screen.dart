@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/gamification_scope.dart';
 import '../../core/theme/hc_colors.dart';
+import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/cairo_backdrop.dart';
 import '../../core/widgets/hc_surfaces.dart';
 import '../../core/widgets/winged_avatar.dart';
 import '../../models/gamification/leaderboard_entry.dart';
+import 'widgets/gamification_icons.dart';
 import 'widgets/leaderboard_podium.dart';
 
 /// Page 5 (Member 5): Leaderboard — Weekly and All-Time explorer rankings,
@@ -24,7 +27,10 @@ class LeaderboardScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: HcColors.night,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Leaderboard')),
+      appBar: AppBar(
+        leading: GamificationVisuals.maybeBackButton(context),
+        title: const Text('Leaderboard'),
+      ),
       body: Stack(
         children: [
           const Positioned.fill(child: CairoBackdrop(skylineHeight: .24)),
@@ -52,8 +58,12 @@ class LeaderboardScreen extends StatelessWidget {
                             color: Colors.transparent,
                             child: InkWell(
                               borderRadius: BorderRadius.circular(999),
-                              onTap: () => lb.setPeriod(p),
-                              child: Container(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                lb.setPeriod(p);
+                              },
+                              child: AnimatedContainer(
+                                duration: HcMotion.of(context, HcMotion.fast),
                                 padding:
                                     const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
@@ -93,39 +103,72 @@ class LeaderboardScreen extends StatelessWidget {
                     color: HcColors.gold,
                     backgroundColor: HcColors.plum,
                     onRefresh: lb.load,
-                    child: entries.isEmpty
-                        ? ListView(
-                            padding: const EdgeInsets.all(HcSpace.lg),
-                            children: [
-                              HcCard(
-                                translucent: true,
-                                padding: const EdgeInsets.all(HcSpace.lg),
-                                child: Text(
-                                  lb.isLoading
-                                      ? 'Loading Cairo rankings...'
-                                      : 'No explorers ranked yet. Earn XP to claim the #1 spot!',
-                                  textAlign: TextAlign.center,
-                                  style: HcText.body,
+                    child: AnimatedSwitcher(
+                      duration: HcMotion.of(context, HcMotion.fast),
+                      child: entries.isEmpty
+                          ? ListView(
+                              key: ValueKey('empty:${lb.period.name}'),
+                              padding: const EdgeInsets.all(HcSpace.lg),
+                              children: [
+                                HcCard(
+                                  translucent: true,
+          blur: false,
+                                  padding: const EdgeInsets.all(HcSpace.lg),
+                                  child: Text(
+                                    lb.isLoading
+                                        ? 'Loading Cairo rankings...'
+                                        : 'No explorers ranked yet. Earn XP to claim the #1 spot!',
+                                    textAlign: TextAlign.center,
+                                    style: HcText.body,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          )
-                        : ListView(
-                            padding: const EdgeInsets.fromLTRB(
-                              HcSpace.lg,
-                              0,
-                              HcSpace.lg,
-                              HcSpace.lg,
-                            ),
-                            children: [
-                              LeaderboardPodium(topThree: lb.podium),
-                              const HcSectionLabel('Rankings'),
-                              for (final entry in entries) ...[
-                                _LeaderboardRow(entry: entry),
-                                const SizedBox(height: HcSpace.sm),
                               ],
-                            ],
-                          ),
+                            )
+                          : CustomScrollView(
+                              key: ValueKey('list:${lb.period.name}'),
+                              slivers: [
+                                SliverPadding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: HcSpace.lg,
+                                  ),
+                                  sliver: SliverToBoxAdapter(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        HcEntrance(
+                                          index: 0,
+                                          child: LeaderboardPodium(
+                                            topThree: lb.podium,
+                                          ),
+                                        ),
+                                        const HcSectionLabel('Rankings'),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                SliverPadding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    HcSpace.lg,
+                                    0,
+                                    HcSpace.lg,
+                                    HcSpace.lg,
+                                  ),
+                                  sliver: SliverList.builder(
+                                    itemCount: entries.length,
+                                    itemBuilder: (context, index) => Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: HcSpace.sm,
+                                      ),
+                                      child: _LeaderboardRow(
+                                        entry: entries[index],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
                   ),
                 ),
 

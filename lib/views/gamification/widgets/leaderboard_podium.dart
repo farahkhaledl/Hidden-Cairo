@@ -26,6 +26,7 @@ class LeaderboardPodium extends StatelessWidget {
 
     return HcCard(
       translucent: true,
+          blur: false,
       padding: const EdgeInsets.fromLTRB(
         HcSpace.md,
         HcSpace.lg,

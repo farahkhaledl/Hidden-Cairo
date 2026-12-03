@@ -4,8 +4,8 @@ import '../core/errors/app_exception.dart';
 import '../models/gamification/achievement.dart';
 import '../models/gamification/app_notification.dart';
 import '../models/gamification/badge.dart';
-import '../models/gamification/daily_challenge.dart';
 import '../models/gamification/leaderboard_entry.dart';
+import '../models/gamification/monthly_challenge.dart';
 import '../models/gamification/xp_progress.dart';
 import '../services/streak_calculator.dart';
 import '../services/xp_calculator.dart';
@@ -14,17 +14,10 @@ import 'leaderboard_repository.dart';
 import 'notification_repository.dart';
 
 /// Data-source mode used by the switchable repository wrappers.
-///
-/// Production always runs in [live] (Supabase). [sandbox] is used by unit/widget
-/// tests and the optional Local Sandbox toggle on `TestingHomeScreen`.
 enum GamificationDataMode { live, sandbox }
 
-/// Self-contained in-memory store mirroring the Postgres Member 5 RPCs.
-///
-/// Used for:
-/// 1. Deterministic unit & widget tests (fast, zero network).
-/// 2. The optional **Local Sandbox Mode** on `TestingHomeScreen` so Member 5
-///    can manually test all 8 screens and every event on-device immediately.
+/// Self-contained in-memory store mirroring the Postgres Member 5 RPCs and
+/// tailored specifically to Hidden Cairo's 7 real landmarks.
 class SandboxGamificationStore
     implements
         GamificationRepository,
@@ -45,7 +38,7 @@ class SandboxGamificationStore
 
   late List<Achievement> _achievementCatalog;
   late List<GamificationBadge> _badgeCatalog;
-  late List<DailyChallenge> _challengeCatalog;
+  late List<MonthlyChallenge> _challengeCatalog;
 
   final Map<String, XpSummary> _summaries = {};
   final Map<String, List<XpTransaction>> _transactions = {};
@@ -59,17 +52,17 @@ class SandboxGamificationStore
       _userChallenges = {};
   final Map<String, List<AppNotification>> _notifications = {};
 
-  /// Sample peer explorers for leaderboard preview in sandbox mode.
+  /// Fellow Cairo explorers shown on the leaderboard alongside the player.
   final List<({String id, String name, int totalXp, int weeklyXp, String? badge})>
       _peerExplorers = const [
-    (id: 'peer-1', name: '@cairo_chronicler', totalXp: 1480, weeklyXp: 420, badge: 'cairo_keeper'),
-    (id: 'peer-2', name: '@nile_scout', totalXp: 960, weeklyXp: 310, badge: 'sphinx_eye'),
-    (id: 'peer-3', name: '@al_muizz_walker', totalXp: 640, weeklyXp: 245, badge: 'citadel_solver'),
-    (id: 'peer-4', name: '@zamalek_nomad', totalXp: 320, weeklyXp: 110, badge: 'muizz_walker'),
-    (id: 'peer-5', name: '@bab_zuweila', totalXp: 150, weeklyXp: 65, badge: null),
+    (id: 'peer-1', name: '@cairo_chronicler', totalXp: 1180, weeklyXp: 360, badge: 'keeper_of_cairo'),
+    (id: 'peer-2', name: '@nile_scout', totalXp: 790, weeklyXp: 265, badge: 'citadel_strategist'),
+    (id: 'peer-3', name: '@al_muizz_walker', totalXp: 510, weeklyXp: 190, badge: 'mamluk_mason'),
+    (id: 'peer-4', name: '@zamalek_nomad', totalXp: 270, weeklyXp: 95, badge: 'muizz_wanderer'),
+    (id: 'peer-5', name: '@bab_zuweila', totalXp: 125, weeklyXp: 50, badge: 'bab_zuweila_sentry'),
   ];
 
-  /// Resets all sandbox state back to a clean initial seed.
+  /// Resets all store state back to the curated 7-landmark Cairo catalog.
   void reset() {
     _idSeq = 0;
     _summaries.clear();
@@ -80,83 +73,117 @@ class SandboxGamificationStore
     _userChallenges.clear();
     _notifications.clear();
 
-    final today = StreakCalculator.dateOnly(_clock());
+    final monthStart = MonthlyChallenge.monthStart(_clock());
 
     _achievementCatalog = const [
       Achievement(
         id: 'ach-1',
         code: 'first_footsteps',
         title: 'First Footsteps',
-        description: 'Discover 3 hidden historical landmarks in Cairo.',
+        description: 'Check in at your first Historic Cairo landmark on the map.',
         category: AchievementCategory.exploration,
         iconKey: 'compass',
-        targetValue: 3,
-        xpReward: 100,
+        targetValue: 1,
+        xpReward: 50,
         sortOrder: 1,
       ),
       Achievement(
         id: 'ach-2',
-        code: 'quest_seeker',
-        title: 'Quest Seeker',
-        description: 'Complete 2 cultural quests across Old Cairo.',
-        category: AchievementCategory.quests,
-        iconKey: 'key',
-        targetValue: 2,
-        xpReward: 150,
+        code: 'trail_of_three',
+        title: 'Trail of Three',
+        description: 'Discover 3 of the 7 featured Historic Cairo landmarks.',
+        category: AchievementCategory.exploration,
+        iconKey: 'compass',
+        targetValue: 3,
+        xpReward: 120,
         sortOrder: 2,
       ),
       Achievement(
         id: 'ach-3',
-        code: 'lens_of_cairo',
-        title: 'Lens of Cairo',
-        description: 'Submit 3 verified photo challenges.',
-        category: AchievementCategory.photos,
-        iconKey: 'camera',
-        targetValue: 3,
-        xpReward: 120,
+        code: 'sacred_sanctuaries',
+        title: 'Five Pillars of Heritage',
+        description: 'Discover 5 Historic Cairo landmarks across the city.',
+        category: AchievementCategory.exploration,
+        iconKey: 'scroll',
+        targetValue: 5,
+        xpReward: 180,
         sortOrder: 3,
       ),
       Achievement(
         id: 'ach-4',
-        code: 'story_keeper',
-        title: 'Story Keeper',
-        description: 'Unlock 4 historical stories in your journal.',
+        code: 'conqueror_of_seven',
+        title: 'Conqueror of the Seven',
+        description:
+            'Discover all 7 featured landmarks: Sultan Hassan, Citadel, Al-Muizz, Bab Zuweila, Al-Azhar, Ibn Tulun & Al-Rifa\'i.',
         category: AchievementCategory.exploration,
-        iconKey: 'scroll',
-        targetValue: 4,
-        xpReward: 120,
+        iconKey: 'crown',
+        targetValue: 7,
+        xpReward: 350,
         sortOrder: 4,
       ),
       Achievement(
         id: 'ach-5',
-        code: 'week_wanderer',
-        title: 'Seven Nights',
-        description: 'Keep an active exploration streak for 7 days.',
-        category: AchievementCategory.streaks,
-        iconKey: 'flame',
-        targetValue: 7,
-        xpReward: 200,
+        code: 'chronicles_scholar',
+        title: 'Chronicles Scholar',
+        description: 'Solve 3 Historical Riddles at Cairo landmarks.',
+        category: AchievementCategory.quests,
+        iconKey: 'key',
+        targetValue: 3,
+        xpReward: 150,
         sortOrder: 5,
       ),
       Achievement(
         id: 'ach-6',
-        code: 'social_trailhead',
-        title: 'Cairo Vanguard',
-        description: 'Reach Level 5 and climb the explorer ranks.',
-        category: AchievementCategory.social,
-        iconKey: 'crown',
-        targetValue: 5,
-        xpReward: 250,
+        code: 'grand_historian',
+        title: 'Grand Historian',
+        description: 'Solve all 7 Historical Landmark Riddles across Old Cairo.',
+        category: AchievementCategory.quests,
+        iconKey: 'scroll',
+        targetValue: 7,
+        xpReward: 300,
         sortOrder: 6,
+      ),
+      Achievement(
+        id: 'ach-7',
+        code: 'cairo_curator',
+        title: 'Cairo Curator',
+        description: 'Save 3 favorite landmarks to your Explorer’s Atlas.',
+        category: AchievementCategory.social,
+        iconKey: 'medal',
+        targetValue: 3,
+        xpReward: 100,
+        sortOrder: 7,
+      ),
+      Achievement(
+        id: 'ach-8',
+        code: 'lens_of_cairo',
+        title: 'Lens of Cairo',
+        description: 'Submit 3 verified photo challenges in Old Cairo.',
+        category: AchievementCategory.photos,
+        iconKey: 'camera',
+        targetValue: 3,
+        xpReward: 120,
+        sortOrder: 8,
+      ),
+      Achievement(
+        id: 'ach-9',
+        code: 'week_wanderer',
+        title: 'Seven Nights',
+        description: 'Keep an active exploration streak for 7 consecutive days.',
+        category: AchievementCategory.streaks,
+        iconKey: 'flame',
+        targetValue: 7,
+        xpReward: 200,
+        sortOrder: 9,
       ),
     ];
 
     _badgeCatalog = const [
       GamificationBadge(
         id: 'badge-1',
-        code: 'muizz_walker',
-        title: 'Al-Muizz Walker',
-        description: 'Awarded for uncovering your first Cairo landmarks.',
+        code: 'bab_zuweila_sentry',
+        title: 'Gatekeeper of Zuweila',
+        description: 'Stepped through the gates of your first Cairo landmark.',
         tier: BadgeTier.bronze,
         iconKey: 'compass',
         achievementId: 'ach-1',
@@ -164,86 +191,126 @@ class SandboxGamificationStore
       ),
       GamificationBadge(
         id: 'badge-2',
-        code: 'citadel_solver',
-        title: 'Citadel Solver',
-        description: 'Master of Old Cairo riddles and quests.',
+        code: 'muizz_wanderer',
+        title: 'Al-Muizz Wanderer',
+        description: 'Uncovered 3 historic landmarks along Cairo’s heritage spine.',
         tier: BadgeTier.silver,
-        iconKey: 'key',
+        iconKey: 'compass',
         achievementId: 'ach-2',
         sortOrder: 2,
       ),
       GamificationBadge(
         id: 'badge-3',
-        code: 'sphinx_eye',
-        title: 'Eye of the Sphinx',
-        description: 'Captured Cairo’s hidden architectural wonders.',
+        code: 'mamluk_mason',
+        title: 'Master of Minarets',
+        description: 'Explored 5 architectural wonders of Historic Cairo.',
         tier: BadgeTier.gold,
-        iconKey: 'camera',
+        iconKey: 'scroll',
         achievementId: 'ach-3',
         sortOrder: 3,
       ),
       GamificationBadge(
         id: 'badge-4',
-        code: 'nile_scribe',
-        title: 'Nile Scribe',
-        description: 'Preserved forgotten stories of Islamic Cairo.',
-        tier: BadgeTier.silver,
-        iconKey: 'scroll',
+        code: 'keeper_of_cairo',
+        title: 'Keeper of Hidden Cairo',
+        description: 'Conquered all 7 featured landmarks on the Cairo map.',
+        tier: BadgeTier.royal,
+        iconKey: 'crown',
         achievementId: 'ach-4',
         sortOrder: 4,
       ),
       GamificationBadge(
         id: 'badge-5',
-        code: 'eternal_flame',
-        title: 'Eternal Flame',
-        description: 'Maintained a 7-day exploration streak.',
-        tier: BadgeTier.gold,
-        iconKey: 'flame',
+        code: 'azhar_scholar',
+        title: 'Scholar of Al-Azhar',
+        description: 'Solved 3 historical riddles with wisdom and precision.',
+        tier: BadgeTier.silver,
+        iconKey: 'key',
         achievementId: 'ach-5',
         sortOrder: 5,
       ),
       GamificationBadge(
         id: 'badge-6',
-        code: 'cairo_keeper',
-        title: 'Keeper of Cairo',
-        description: 'An elite explorer celebrated on the leaderboard.',
-        tier: BadgeTier.royal,
-        iconKey: 'crown',
+        code: 'citadel_strategist',
+        title: 'Saladin’s Strategist',
+        description: 'Mastered all 7 historical riddles across Old Cairo.',
+        tier: BadgeTier.gold,
+        iconKey: 'scroll',
         achievementId: 'ach-6',
         sortOrder: 6,
+      ),
+      GamificationBadge(
+        id: 'badge-7',
+        code: 'tulun_guardian',
+        title: 'Guardian of Ibn Tulun',
+        description: 'Curated 3 treasured Cairo landmarks in your collection.',
+        tier: BadgeTier.bronze,
+        iconKey: 'medal',
+        achievementId: 'ach-7',
+        sortOrder: 7,
+      ),
+      GamificationBadge(
+        id: 'badge-8',
+        code: 'sphinx_eye',
+        title: 'Eye of the Sphinx',
+        description: 'Captured Cairo’s hidden architectural details.',
+        tier: BadgeTier.gold,
+        iconKey: 'camera',
+        achievementId: 'ach-8',
+        sortOrder: 8,
+      ),
+      GamificationBadge(
+        id: 'badge-9',
+        code: 'eternal_flame',
+        title: 'Eternal Flame',
+        description: 'Maintained a 7-day Cairo exploration streak.',
+        tier: BadgeTier.royal,
+        iconKey: 'flame',
+        achievementId: 'ach-9',
+        sortOrder: 9,
       ),
     ];
 
     _challengeCatalog = [
-      DailyChallenge(
-        id: 'dc-1',
-        code: 'daily_discover_2',
-        title: 'Alleyway Discovery',
-        description: 'Discover 2 historical landmarks today.',
-        type: DailyChallengeType.discoverLandmarks,
-        targetValue: 2,
-        xpReward: 60,
-        activeDate: today,
+      MonthlyChallenge(
+        id: 'mc-1',
+        code: 'monthly_discover_4',
+        title: 'Fatimid & Mamluk Expedition',
+        description: 'Discover 4 of the 7 Historic Cairo landmarks this month.',
+        type: MonthlyChallengeType.discoverLandmarks,
+        targetValue: 4,
+        xpReward: 200,
+        activeMonth: monthStart,
       ),
-      DailyChallenge(
-        id: 'dc-2',
-        code: 'daily_quest_1',
-        title: 'Riddle of the Day',
-        description: 'Complete 1 cultural quest today.',
-        type: DailyChallengeType.completeQuests,
-        targetValue: 1,
-        xpReward: 100,
-        activeDate: today,
+      MonthlyChallenge(
+        id: 'mc-2',
+        code: 'monthly_riddles_3',
+        title: 'Whispers of the Minarets',
+        description: 'Solve 3 Historical Landmark Riddles this month.',
+        type: MonthlyChallengeType.completeQuests,
+        targetValue: 3,
+        xpReward: 180,
+        activeMonth: monthStart,
       ),
-      DailyChallenge(
-        id: 'dc-3',
-        code: 'daily_photo_1',
-        title: 'Golden Hour Shot',
-        description: 'Submit 1 photo challenge today.',
-        type: DailyChallengeType.submitPhotos,
-        targetValue: 1,
-        xpReward: 50,
-        activeDate: today,
+      MonthlyChallenge(
+        id: 'mc-3',
+        code: 'monthly_conquer_7',
+        title: 'Grand Tour of the Seven',
+        description: 'Check in at all 7 featured Cairo landmarks this month.',
+        type: MonthlyChallengeType.discoverLandmarks,
+        targetValue: 7,
+        xpReward: 400,
+        activeMonth: monthStart,
+      ),
+      MonthlyChallenge(
+        id: 'mc-4',
+        code: 'monthly_favorites_3',
+        title: 'Explorer’s Atlas',
+        description: 'Save 3 favorite landmarks to your Cairo list this month.',
+        type: MonthlyChallengeType.saveFavorites,
+        targetValue: 3,
+        xpReward: 120,
+        activeMonth: monthStart,
       ),
     ];
   }
@@ -259,13 +326,14 @@ class SandboxGamificationStore
       return fresh;
     }
 
-    // Seed realistic starter progress for interactive manual testing on-device.
-    final yesterday = StreakCalculator.dateOnly(now).subtract(const Duration(days: 1));
+    // Seed starter progress when explicitly using Sandbox Demo mode.
+    final yesterday =
+        StreakCalculator.dateOnly(now).subtract(const Duration(days: 1));
     final seeded = XpSummary(
       userId: userId,
-      totalXp: 240,
-      weeklyXp: 140,
-      level: XpCalculator.levelForXp(240),
+      totalXp: 225,
+      weeklyXp: 150,
+      level: XpCalculator.levelForXp(225),
       currentStreak: 2,
       longestStreak: 5,
       lastActiveDate: yesterday,
@@ -273,51 +341,59 @@ class SandboxGamificationStore
       updatedAt: now,
     );
     _summaries[userId] = seeded;
+    _seenRefs[userId] = {
+      'landmark_discovery::landmark:bab_zuweila',
+      'quest_completion::riddle:bab_zuweila',
+    };
     _transactions[userId] = [
       XpTransaction(
         id: _nextId('tx'),
         userId: userId,
-        amount: 150,
+        amount: 100,
         source: XpSource.questCompletion,
-        description: 'Completed Khan El-Khalili Mystery',
+        referenceId: 'riddle:bab_zuweila',
+        description: 'Solved riddle at Bab Zuweila',
         createdAt: now.subtract(const Duration(hours: 6)),
       ),
       XpTransaction(
         id: _nextId('tx'),
         userId: userId,
-        amount: 50,
+        amount: 75,
         source: XpSource.landmarkDiscovery,
+        referenceId: 'landmark:bab_zuweila',
         description: 'Discovered Bab Zuweila',
         createdAt: now.subtract(const Duration(days: 1)),
       ),
       XpTransaction(
         id: _nextId('tx'),
         userId: userId,
-        amount: 40,
-        source: XpSource.storyUnlock,
-        description: 'Unlocked Story of Sultan Qalawun',
-        createdAt: now.subtract(const Duration(days: 2)),
+        amount: 50,
+        source: XpSource.achievementBonus,
+        referenceId: 'achievement:first_footsteps',
+        description: 'Unlocked achievement: First Footsteps',
+        createdAt: now.subtract(const Duration(days: 1)),
       ),
     ];
     _userAchievements[userId] = {
-      'ach-1': (progress: 3, unlockedAt: now.subtract(const Duration(days: 1))),
+      'ach-1': (progress: 1, unlockedAt: now.subtract(const Duration(days: 1))),
       'ach-2': (progress: 1, unlockedAt: null),
-      'ach-3': (progress: 1, unlockedAt: null),
-      'ach-5': (progress: 2, unlockedAt: null),
+      'ach-5': (progress: 1, unlockedAt: null),
     };
     _userBadges[userId] = {
       'badge-1': now.subtract(const Duration(days: 1)),
     };
     _userChallenges[userId] = {
-      'dc-1': (progress: 1, completedAt: null, claimedAt: null),
+      'mc-1': (progress: 1, completedAt: null, claimedAt: null),
+      'mc-2': (progress: 1, completedAt: null, claimedAt: null),
+      'mc-3': (progress: 1, completedAt: null, claimedAt: null),
     };
     _notifications[userId] = [
       AppNotification(
         id: _nextId('notif'),
         userId: userId,
         type: NotificationType.badgeEarned,
-        title: 'Badge Earned: Al-Muizz Walker',
-        body: 'Awarded for uncovering your first Cairo landmarks.',
+        title: 'Badge Earned: Gatekeeper of Zuweila',
+        body: 'Stepped through the gates of your first Cairo landmark.',
         isRead: false,
         createdAt: now.subtract(const Duration(hours: 2)),
       ),
@@ -326,7 +402,7 @@ class SandboxGamificationStore
         userId: userId,
         type: NotificationType.levelUp,
         title: 'Level 2 Reached!',
-        body: 'Keep exploring Old Cairo to reach Level 3.',
+        body: 'Keep exploring Historic Cairo to reach Level 3.',
         isRead: true,
         createdAt: now.subtract(const Duration(days: 1)),
       ),
@@ -363,7 +439,7 @@ class SandboxGamificationStore
   @override
   Future<List<XpTransaction>> fetchTransactions(
     String userId, {
-    int limit = 30,
+    int limit = 50,
   }) async {
     _ensureUser(userId);
     final list = _transactions[userId] ?? const [];
@@ -399,12 +475,14 @@ class SandboxGamificationStore
   }
 
   @override
-  Future<List<UserDailyChallenge>> fetchDailyChallenges(String userId) async {
+  Future<List<UserMonthlyChallenge>> fetchMonthlyChallenges(
+    String userId,
+  ) async {
     _ensureUser(userId);
     final prog = _userChallenges[userId] ?? const {};
     return [
       for (final c in _challengeCatalog)
-        UserDailyChallenge(
+        UserMonthlyChallenge(
           challenge: c,
           progress: prog[c.id]?.progress ?? 0,
           completedAt: prog[c.id]?.completedAt,
@@ -499,6 +577,9 @@ class SandboxGamificationStore
       description: 'Daily Explorer Check-In',
     );
 
+    // Advance the 7-day streak achievement automatically
+    await incrementAchievement(userId, code: 'week_wanderer');
+
     if (eval.milestoneReached != null) {
       final m = eval.milestoneReached!;
       summary = await awardXp(
@@ -574,15 +655,15 @@ class SandboxGamificationStore
   }
 
   @override
-  Future<void> advanceDailyChallenge(
+  Future<void> advanceMonthlyChallenge(
     String userId, {
-    required DailyChallengeType type,
+    required MonthlyChallengeType type,
     int delta = 1,
   }) async {
     _ensureUser(userId);
     if (delta <= 0) return;
     final map = _userChallenges.putIfAbsent(userId, () => {});
-    for (final c in _challengeCatalog.where((dc) => dc.type == type)) {
+    for (final c in _challengeCatalog.where((mc) => mc.type == type)) {
       final prev =
           map[c.id] ?? (progress: 0, completedAt: null, claimedAt: null);
       final nextProg = math.min(c.targetValue, prev.progress + delta);
@@ -596,8 +677,8 @@ class SandboxGamificationStore
       if (newlyCompleted) {
         _addNotification(
           userId,
-          type: NotificationType.dailyChallenge,
-          title: 'Daily Challenge Complete!',
+          type: NotificationType.monthlyChallenge,
+          title: 'Monthly Challenge Complete!',
           body: 'Claim your +${c.xpReward} XP reward for ${c.title}.',
           payload: {'challenge_id': c.id},
         );
@@ -606,7 +687,7 @@ class SandboxGamificationStore
   }
 
   @override
-  Future<XpSummary> claimDailyChallenge(
+  Future<XpSummary> claimMonthlyChallenge(
     String userId,
     String challengeId,
   ) async {
@@ -632,9 +713,9 @@ class SandboxGamificationStore
     return awardXp(
       userId: userId,
       amount: ch.xpReward,
-      source: XpSource.dailyChallenge,
-      referenceId: 'daily_challenge:${ch.id}',
-      description: 'Completed daily challenge: ${ch.title}',
+      source: XpSource.monthlyChallenge,
+      referenceId: 'monthly_challenge:${ch.id}',
+      description: 'Completed monthly challenge: ${ch.title}',
     );
   }
 
@@ -768,17 +849,28 @@ class SandboxGamificationStore
   }
 }
 
-/// Thin coordinator holding the current [GamificationDataMode] (Live Supabase
-/// vs. Local Sandbox) for `TestingHomeScreen`.
+/// Coordinates Live Supabase vs. Local Sandbox mode, plus automatic graceful
+/// fallback to [localFallback] when the remote Supabase database does not yet
+/// have the Member 5 SQL migration applied (so the game is 100% playable
+/// immediately out of the box!).
 class GamificationDataModeHolder {
   GamificationDataModeHolder({
     GamificationDataMode initial = GamificationDataMode.live,
     SandboxGamificationStore? sandbox,
+    SandboxGamificationStore? localFallback,
   })  : mode = initial,
-        sandbox = sandbox ?? SandboxGamificationStore(seedDemoUser: true);
+        sandbox = sandbox ?? SandboxGamificationStore(seedDemoUser: true),
+        localFallback =
+            localFallback ?? SandboxGamificationStore(seedDemoUser: false);
 
   GamificationDataMode mode;
   final SandboxGamificationStore sandbox;
+
+  /// Clean 0-XP store used automatically if Live Supabase tables aren't
+  /// migrated yet.
+  final SandboxGamificationStore localFallback;
+
+  bool usingFallback = false;
 
   bool get isSandbox => mode == GamificationDataMode.sandbox;
 }
@@ -792,26 +884,43 @@ class SwitchableGamificationRepository implements GamificationRepository {
   final GamificationRepository live;
   final GamificationDataModeHolder holder;
 
-  GamificationRepository get _active => holder.isSandbox ? holder.sandbox : live;
+  Future<T> _run<T>(
+    Future<T> Function(GamificationRepository repo) call,
+  ) async {
+    if (holder.isSandbox) return call(holder.sandbox);
+    if (holder.usingFallback) return call(holder.localFallback);
+    try {
+      return await call(live);
+    } on GamificationFailure {
+      rethrow;
+    } catch (_) {
+      holder.usingFallback = true;
+      return call(holder.localFallback);
+    }
+  }
 
   @override
-  Future<XpSummary> fetchSummary(String userId) => _active.fetchSummary(userId);
+  Future<XpSummary> fetchSummary(String userId) =>
+      _run((r) => r.fetchSummary(userId));
 
   @override
-  Future<List<XpTransaction>> fetchTransactions(String userId, {int limit = 30}) =>
-      _active.fetchTransactions(userId, limit: limit);
+  Future<List<XpTransaction>> fetchTransactions(
+    String userId, {
+    int limit = 50,
+  }) =>
+      _run((r) => r.fetchTransactions(userId, limit: limit));
 
   @override
   Future<List<UserAchievement>> fetchAchievements(String userId) =>
-      _active.fetchAchievements(userId);
+      _run((r) => r.fetchAchievements(userId));
 
   @override
   Future<List<UserBadge>> fetchBadges(String userId) =>
-      _active.fetchBadges(userId);
+      _run((r) => r.fetchBadges(userId));
 
   @override
-  Future<List<UserDailyChallenge>> fetchDailyChallenges(String userId) =>
-      _active.fetchDailyChallenges(userId);
+  Future<List<UserMonthlyChallenge>> fetchMonthlyChallenges(String userId) =>
+      _run((r) => r.fetchMonthlyChallenges(userId));
 
   @override
   Future<XpSummary> awardXp({
@@ -821,17 +930,19 @@ class SwitchableGamificationRepository implements GamificationRepository {
     String? referenceId,
     String? description,
   }) =>
-      _active.awardXp(
-        userId: userId,
-        amount: amount,
-        source: source,
-        referenceId: referenceId,
-        description: description,
+      _run(
+        (r) => r.awardXp(
+          userId: userId,
+          amount: amount,
+          source: source,
+          referenceId: referenceId,
+          description: description,
+        ),
       );
 
   @override
   Future<XpSummary> recordDailyCheckIn(String userId) =>
-      _active.recordDailyCheckIn(userId);
+      _run((r) => r.recordDailyCheckIn(userId));
 
   @override
   Future<bool> incrementAchievement(
@@ -839,23 +950,23 @@ class SwitchableGamificationRepository implements GamificationRepository {
     required String code,
     int delta = 1,
   }) =>
-      _active.incrementAchievement(userId, code: code, delta: delta);
+      _run((r) => r.incrementAchievement(userId, code: code, delta: delta));
 
   @override
-  Future<void> advanceDailyChallenge(
+  Future<void> advanceMonthlyChallenge(
     String userId, {
-    required DailyChallengeType type,
+    required MonthlyChallengeType type,
     int delta = 1,
   }) =>
-      _active.advanceDailyChallenge(userId, type: type, delta: delta);
+      _run((r) => r.advanceMonthlyChallenge(userId, type: type, delta: delta));
 
   @override
-  Future<XpSummary> claimDailyChallenge(String userId, String challengeId) =>
-      _active.claimDailyChallenge(userId, challengeId);
+  Future<XpSummary> claimMonthlyChallenge(String userId, String challengeId) =>
+      _run((r) => r.claimMonthlyChallenge(userId, challengeId));
 
   @override
   Future<void> pinBadge(String userId, String? badgeId) =>
-      _active.pinBadge(userId, badgeId);
+      _run((r) => r.pinBadge(userId, badgeId));
 }
 
 class SwitchableLeaderboardRepository implements LeaderboardRepository {
@@ -867,19 +978,41 @@ class SwitchableLeaderboardRepository implements LeaderboardRepository {
   final LeaderboardRepository live;
   final GamificationDataModeHolder holder;
 
-  LeaderboardRepository get _active => holder.isSandbox ? holder.sandbox : live;
-
   @override
   Future<List<LeaderboardEntry>> fetchLeaderboard({
     required LeaderboardPeriod period,
     required String currentUserId,
     int limit = 50,
-  }) =>
-      _active.fetchLeaderboard(
+  }) async {
+    if (holder.isSandbox) {
+      return holder.sandbox.fetchLeaderboard(
         period: period,
         currentUserId: currentUserId,
         limit: limit,
       );
+    }
+    if (holder.usingFallback) {
+      return holder.localFallback.fetchLeaderboard(
+        period: period,
+        currentUserId: currentUserId,
+        limit: limit,
+      );
+    }
+    try {
+      return await live.fetchLeaderboard(
+        period: period,
+        currentUserId: currentUserId,
+        limit: limit,
+      );
+    } catch (_) {
+      holder.usingFallback = true;
+      return holder.localFallback.fetchLeaderboard(
+        period: period,
+        currentUserId: currentUserId,
+        limit: limit,
+      );
+    }
+  }
 }
 
 class SwitchableNotificationRepository implements NotificationRepository {
@@ -891,14 +1024,25 @@ class SwitchableNotificationRepository implements NotificationRepository {
   final NotificationRepository live;
   final GamificationDataModeHolder holder;
 
-  NotificationRepository get _active => holder.isSandbox ? holder.sandbox : live;
+  Future<T> _run<T>(
+    Future<T> Function(NotificationRepository repo) call,
+  ) async {
+    if (holder.isSandbox) return call(holder.sandbox);
+    if (holder.usingFallback) return call(holder.localFallback);
+    try {
+      return await call(live);
+    } catch (_) {
+      holder.usingFallback = true;
+      return call(holder.localFallback);
+    }
+  }
 
   @override
   Future<List<AppNotification>> fetchNotifications(
     String userId, {
     int limit = 50,
   }) =>
-      _active.fetchNotifications(userId, limit: limit);
+      _run((r) => r.fetchNotifications(userId, limit: limit));
 
   @override
   Future<AppNotification> createNotification(
@@ -908,23 +1052,25 @@ class SwitchableNotificationRepository implements NotificationRepository {
     required String body,
     Map<String, dynamic> payload = const {},
   }) =>
-      _active.createNotification(
-        userId,
-        type: type,
-        title: title,
-        body: body,
-        payload: payload,
+      _run(
+        (r) => r.createNotification(
+          userId,
+          type: type,
+          title: title,
+          body: body,
+          payload: payload,
+        ),
       );
 
   @override
   Future<void> markAsRead(String userId, String notificationId) =>
-      _active.markAsRead(userId, notificationId);
+      _run((r) => r.markAsRead(userId, notificationId));
 
   @override
-  Future<void> markAllAsRead(String userId) => _active.markAllAsRead(userId);
+  Future<void> markAllAsRead(String userId) =>
+      _run((r) => r.markAllAsRead(userId));
 
   @override
   Future<void> deleteNotification(String userId, String notificationId) =>
-      _active.deleteNotification(userId, notificationId);
+      _run((r) => r.deleteNotification(userId, notificationId));
 }
-

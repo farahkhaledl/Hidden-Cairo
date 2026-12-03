@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/gamification_scope.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/theme/hc_colors.dart';
+import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/cairo_backdrop.dart';
 import '../../core/widgets/hc_button.dart';
 import '../../core/widgets/hc_surfaces.dart';
 import '../../services/streak_calculator.dart';
+import 'widgets/gamification_icons.dart';
 import 'widgets/streak_flame_card.dart';
 
 /// Page 7 (Member 5): Streaks — daily explorer check-in, 7-day calendar strip,
@@ -24,7 +27,10 @@ class StreaksScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: HcColors.night,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Streaks')),
+      appBar: AppBar(
+        leading: GamificationVisuals.maybeBackButton(context),
+        title: const Text('Streaks'),
+      ),
       body: Stack(
         children: [
           const Positioned.fill(child: CairoBackdrop(skylineHeight: .24)),
@@ -36,45 +42,52 @@ class StreaksScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(HcSpace.lg),
                 children: [
-                  StreakFlameCard(streak: streak),
+                  HcEntrance(
+                    index: 0,
+                    child: StreakFlameCard(streak: streak),
+                  ),
                   const SizedBox(height: HcSpace.md),
 
-                  HcButton(
-                    label: streak.checkedInToday
-                        ? 'Checked In Today'
-                        : 'Check In Today',
-                    icon: streak.checkedInToday
-                        ? Icons.check_circle_outline
-                        : Icons.local_fire_department_rounded,
-                    loading: g.isMutating,
-                    variant: streak.checkedInToday
-                        ? HcButtonVariant.outline
-                        : HcButtonVariant.gold,
-                    onPressed: streak.checkedInToday || g.isMutating
-                        ? null
-                        : () async {
-                            try {
-                              await g.recordDailyCheckIn();
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Daily check-in recorded! +15 XP'),
-                                  ),
-                                );
+                  HcEntrance(
+                    index: 1,
+                    child: HcButton(
+                      label: streak.checkedInToday
+                          ? 'Checked In Today'
+                          : 'Check In Today',
+                      icon: streak.checkedInToday
+                          ? Icons.check_circle_outline
+                          : Icons.local_fire_department_rounded,
+                      loading: g.isMutating,
+                      variant: streak.checkedInToday
+                          ? HcButtonVariant.outline
+                          : HcButtonVariant.gold,
+                      onPressed: streak.checkedInToday || g.isMutating
+                          ? null
+                          : () async {
+                              HapticFeedback.mediumImpact();
+                              try {
+                                await g.recordDailyCheckIn();
+                                if (context.mounted) {
+                                  HcFeedback.success(
+                                    context,
+                                    'Daily check-in recorded! +15 XP',
+                                  );
+                                }
+                              } on AppException catch (e) {
+                                if (context.mounted) {
+                                  HcFeedback.error(context, e.message);
+                                }
                               }
-                            } on AppException catch (e) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(e.message)),
-                                );
-                              }
-                            }
-                          },
+                            },
+                    ),
                   ),
 
                   const HcSectionLabel('Streak Milestones'),
-                  HcCard(
+                  HcEntrance(
+                    index: 2,
+                    child: HcCard(
                     translucent: true,
+          blur: false,
                     padding: const EdgeInsets.all(HcSpace.md),
                     child: Column(
                       children: [
@@ -91,6 +104,7 @@ class StreaksScreen extends StatelessWidget {
                           ),
                         ],
                       ],
+                    ),
                     ),
                   ),
                 ],

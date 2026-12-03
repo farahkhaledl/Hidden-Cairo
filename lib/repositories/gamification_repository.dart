@@ -4,21 +4,18 @@ import '../core/errors/app_exception.dart';
 import '../core/errors/supabase_error_mapper.dart';
 import '../models/gamification/achievement.dart';
 import '../models/gamification/badge.dart';
-import '../models/gamification/daily_challenge.dart';
+import '../models/gamification/monthly_challenge.dart';
 import '../models/gamification/xp_progress.dart';
 import '../services/supabase_service.dart';
 
-/// Data access contract for XP, levels, achievements, badges, daily challenges
-/// and streaks (Member 5).
-///
-/// Production code uses [SupabaseGamificationRepository]; tests and the
-/// Testing Home sandbox use [SandboxGamificationStore].
+/// Data access contract for XP, levels, achievements, badges, monthly
+/// challenges, and streaks (Member 5).
 abstract interface class GamificationRepository {
   Future<XpSummary> fetchSummary(String userId);
-  Future<List<XpTransaction>> fetchTransactions(String userId, {int limit = 30});
+  Future<List<XpTransaction>> fetchTransactions(String userId, {int limit = 50});
   Future<List<UserAchievement>> fetchAchievements(String userId);
   Future<List<UserBadge>> fetchBadges(String userId);
-  Future<List<UserDailyChallenge>> fetchDailyChallenges(String userId);
+  Future<List<UserMonthlyChallenge>> fetchMonthlyChallenges(String userId);
 
   Future<XpSummary> awardXp({
     required String userId,
@@ -36,20 +33,17 @@ abstract interface class GamificationRepository {
     int delta = 1,
   });
 
-  Future<void> advanceDailyChallenge(
+  Future<void> advanceMonthlyChallenge(
     String userId, {
-    required DailyChallengeType type,
+    required MonthlyChallengeType type,
     int delta = 1,
   });
 
-  Future<XpSummary> claimDailyChallenge(String userId, String challengeId);
+  Future<XpSummary> claimMonthlyChallenge(String userId, String challengeId);
   Future<void> pinBadge(String userId, String? badgeId);
 }
 
 /// Supabase-backed implementation of [GamificationRepository].
-///
-/// All mutations execute through `SECURITY DEFINER` RPCs so clients cannot
-/// tamper with XP, streaks, or badge ownership directly.
 class SupabaseGamificationRepository implements GamificationRepository {
   SupabaseGamificationRepository({SupabaseClient? client})
       : _clientOverride = client;
@@ -115,7 +109,7 @@ class SupabaseGamificationRepository implements GamificationRepository {
   @override
   Future<List<XpTransaction>> fetchTransactions(
     String userId, {
-    int limit = 30,
+    int limit = 50,
   }) =>
       _guard(() async {
         final rows = await _db
@@ -153,7 +147,8 @@ class SupabaseGamificationRepository implements GamificationRepository {
         return [
           for (final raw in (catalogRows as List))
             () {
-              final ach = Achievement.fromMap(Map<String, dynamic>.from(raw as Map));
+              final ach =
+                  Achievement.fromMap(Map<String, dynamic>.from(raw as Map));
               final p = progressById[ach.id];
               return UserAchievement(
                 achievement: ach,
@@ -209,19 +204,21 @@ class SupabaseGamificationRepository implements GamificationRepository {
       });
 
   @override
-  Future<List<UserDailyChallenge>> fetchDailyChallenges(String userId) =>
+  Future<List<UserMonthlyChallenge>> fetchMonthlyChallenges(String userId) =>
       _guard(() async {
-        final today = DateTime.now().toIso8601String().substring(0, 10);
+        final now = DateTime.now();
+        final monthKey =
+            '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-01';
         final challengeRows = await _db
-            .from('daily_challenges')
+            .from('monthly_challenges')
             .select(
-              'id, code, title, description, challenge_type, target_value, xp_reward, active_date',
+              'id, code, title, description, challenge_type, target_value, xp_reward, active_month',
             )
-            .eq('active_date', today)
+            .eq('active_month', monthKey)
             .order('xp_reward', ascending: false);
 
         final progressRows = await _db
-            .from('user_daily_challenges')
+            .from('user_monthly_challenges')
             .select('challenge_id, progress, completed_at, claimed_at')
             .eq('user_id', userId);
 
@@ -233,9 +230,11 @@ class SupabaseGamificationRepository implements GamificationRepository {
         return [
           for (final raw in (challengeRows as List))
             () {
-              final ch = DailyChallenge.fromMap(Map<String, dynamic>.from(raw as Map));
+              final ch = MonthlyChallenge.fromMap(
+                Map<String, dynamic>.from(raw as Map),
+              );
               final p = progressById[ch.id];
-              return UserDailyChallenge(
+              return UserMonthlyChallenge(
                 challenge: ch,
                 progress: (p?['progress'] as num?)?.toInt() ?? 0,
                 completedAt: p?['completed_at'] is String
@@ -291,23 +290,23 @@ class SupabaseGamificationRepository implements GamificationRepository {
       });
 
   @override
-  Future<void> advanceDailyChallenge(
+  Future<void> advanceMonthlyChallenge(
     String userId, {
-    required DailyChallengeType type,
+    required MonthlyChallengeType type,
     int delta = 1,
   }) =>
       _guard(() async {
         await _db.rpc(
-          'advance_daily_challenge',
+          'advance_monthly_challenge',
           params: {'p_challenge_type': type.dbValue, 'p_delta': delta},
         );
       });
 
   @override
-  Future<XpSummary> claimDailyChallenge(String userId, String challengeId) =>
+  Future<XpSummary> claimMonthlyChallenge(String userId, String challengeId) =>
       _guard(() async {
         final res = await _db.rpc(
-          'claim_daily_challenge',
+          'claim_monthly_challenge',
           params: {'p_challenge_id': challengeId},
         );
         return XpSummary.fromMap(Map<String, dynamic>.from(res as Map));
@@ -318,4 +317,3 @@ class SupabaseGamificationRepository implements GamificationRepository {
         await _db.rpc('pin_badge', params: {'p_badge_id': badgeId});
       });
 }
-

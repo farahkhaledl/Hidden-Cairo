@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Motion tokens + reduced-motion handling for the whole module.
+/// Motion tokens + reduced-motion handling for the whole app.
 ///
 /// Motion is reduced when EITHER the OS accessibility setting asks for it
-/// (MediaQuery.disableAnimations) OR the user turned on "Reduce motion" in
+/// (`MediaQuery.disableAnimations`) OR the user turned on "Reduce motion" in
 /// Hidden Cairo settings (provided through [ReduceMotionScope]).
 abstract final class HcMotion {
-  static const Duration fast = Duration(milliseconds: 160);
-  static const Duration medium = Duration(milliseconds: 280);
+  static const Duration fast = Duration(milliseconds: 180);
+  static const Duration medium = Duration(milliseconds: 320);
   static const Duration slow = Duration(milliseconds: 520);
 
   static const Curve enter = Curves.easeOutCubic;
@@ -19,7 +19,7 @@ abstract final class HcMotion {
     return os || ReduceMotionScope.of(context);
   }
 
-  /// Returns [d] or Duration.zero when motion is reduced.
+  /// Returns [d] or `Duration.zero` when motion is reduced.
   static Duration of(BuildContext context, Duration d) =>
       reduced(context) ? Duration.zero : d;
 }
@@ -43,7 +43,9 @@ class ReduceMotionScope extends InheritedWidget {
 }
 
 /// Fades + lifts its child into place once, staggered by [index].
-/// Used for "smooth appearance of profile information".
+///
+/// Uses a single [AnimationController] with an [Interval] (zero pending timers)
+/// and pure GPU transform/opacity layers.
 class HcEntrance extends StatefulWidget {
   const HcEntrance({super.key, required this.child, this.index = 0});
 
@@ -56,18 +58,19 @@ class HcEntrance extends StatefulWidget {
 
 class _HcEntranceState extends State<HcEntrance>
     with SingleTickerProviderStateMixin {
-  static const int _staggerMs = 60;
-  late final int _delayMs = (_staggerMs * widget.index).clamp(0, 600);
+  static const int _staggerMs = 55;
+  late final int _delayMs = (_staggerMs * widget.index).clamp(0, 550);
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: HcMotion.slow + Duration(milliseconds: _delayMs),
   );
   late final CurvedAnimation _curved = CurvedAnimation(
     parent: _c,
-    // Stagger via an Interval instead of a timer: no pending timers, and the
-    // whole entrance is one controller.
-    curve: Interval(_delayMs / (_delayMs + HcMotion.slow.inMilliseconds), 1,
-        curve: HcMotion.enter),
+    curve: Interval(
+      _delayMs / (_delayMs + HcMotion.slow.inMilliseconds),
+      1,
+      curve: HcMotion.enter,
+    ),
   );
   bool _started = false;
 
@@ -96,7 +99,7 @@ class _HcEntranceState extends State<HcEntrance>
     return FadeTransition(
       opacity: curved,
       child: SlideTransition(
-        position: Tween(begin: const Offset(0, 0.08), end: Offset.zero)
+        position: Tween(begin: const Offset(0, 0.06), end: Offset.zero)
             .animate(curved),
         child: widget.child,
       ),
@@ -104,27 +107,91 @@ class _HcEntranceState extends State<HcEntrance>
   }
 }
 
-/// Page transition used for every route in the module: a short fade with a
-/// slight upward drift. Collapses to an instant switch under reduced motion.
+/// Shared GPU-composited enter + exit page transition used by both
+/// [HcPageRoute] (named routes) and [HcPageTransitionsBuilder] (`MaterialPageRoute`).
+///
+/// * **Entering / popping top page ([animation]):** smooth horizontal-depth
+///   glide + subtle scale (`0.975 → 1.0`) + fade.
+/// * **Underlying page ([secondaryAnimation]):** gently recedes (`1.0 → 0.975`
+///   scale, `-3.5%` horizontal parallax, subtle dim) as a new page covers it,
+///   then springs forward cleanly when the top page exits.
+Widget buildHcPageTransition(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) {
+  if (HcMotion.reduced(context)) return child;
+
+  final primary = CurvedAnimation(
+    parent: animation,
+    curve: HcMotion.emphasized,
+    reverseCurve: HcMotion.exit,
+  );
+  final secondary = CurvedAnimation(
+    parent: secondaryAnimation,
+    curve: HcMotion.emphasized,
+    reverseCurve: HcMotion.enter,
+  );
+
+  // Underlying page recedes when another route pushes on top of it
+  final recededChild = SlideTransition(
+    position: Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(-0.035, 0),
+    ).animate(secondary),
+    child: ScaleTransition(
+      scale: Tween<double>(begin: 1.0, end: 0.975).animate(secondary),
+      child: FadeTransition(
+        opacity: Tween<double>(begin: 1.0, end: 0.86).animate(secondary),
+        child: child,
+      ),
+    ),
+  );
+
+  // Incoming / outgoing top page
+  return FadeTransition(
+    opacity: CurvedAnimation(
+      parent: animation,
+      curve: const Interval(0.0, 0.75, curve: Curves.easeOut),
+      reverseCurve: Curves.easeIn,
+    ),
+    child: SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(0.065, 0),
+        end: Offset.zero,
+      ).animate(primary),
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.975, end: 1.0).animate(primary),
+        child: recededChild,
+      ),
+    ),
+  );
+}
+
+/// Theme-level [PageTransitionsBuilder] so direct `MaterialPageRoute` pushes
+/// get the same smooth enter/exit choreography as named [HcPageRoute]s.
+class HcPageTransitionsBuilder extends PageTransitionsBuilder {
+  const HcPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) =>
+      buildHcPageTransition(context, animation, secondaryAnimation, child);
+}
+
+/// Named-route page transition used by `AppRouter`.
 class HcPageRoute<T> extends PageRouteBuilder<T> {
   HcPageRoute({required WidgetBuilder builder, super.settings})
       : super(
           transitionDuration: HcMotion.medium,
-          reverseTransitionDuration: HcMotion.fast,
+          reverseTransitionDuration: const Duration(milliseconds: 240),
           pageBuilder: (context, _, __) => builder(context),
-          transitionsBuilder: (context, animation, _, child) {
-            if (HcMotion.reduced(context)) return child;
-            final a = CurvedAnimation(parent: animation, curve: HcMotion.enter);
-            return FadeTransition(
-              opacity: a,
-              child: SlideTransition(
-                position: Tween(
-                  begin: const Offset(0, 0.03),
-                  end: Offset.zero,
-                ).animate(a),
-                child: child,
-              ),
-            );
-          },
+          transitionsBuilder: buildHcPageTransition,
         );
 }

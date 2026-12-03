@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/hc_colors.dart';
+import '../../../core/theme/hc_motion.dart';
 import '../../../core/theme/hc_theme.dart';
 import '../../../core/theme/hc_typography.dart';
 import '../../../core/widgets/hc_surfaces.dart';
@@ -23,6 +24,7 @@ class AchievementCard extends StatelessWidget {
 
     return HcCard(
       translucent: true,
+          blur: false,
       padding: const EdgeInsets.all(HcSpace.md),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,12 +86,20 @@ class AchievementCard extends StatelessWidget {
                 const SizedBox(height: HcSpace.sm),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: item.progressFraction,
-                    minHeight: 6,
-                    backgroundColor: HcColors.plumRaised,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      unlocked ? HcColors.success : HcColors.gold,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(end: item.progressFraction),
+                    duration: HcMotion.of(
+                      context,
+                      const Duration(milliseconds: 420),
+                    ),
+                    curve: HcMotion.emphasized,
+                    builder: (context, value, _) => LinearProgressIndicator(
+                      value: value,
+                      minHeight: 6,
+                      backgroundColor: HcColors.plumRaised,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        unlocked ? HcColors.success : HcColors.gold,
+                      ),
                     ),
                   ),
                 ),

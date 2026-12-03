@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../controllers/gamification_scope.dart';
 import '../../core/routing/app_routes.dart';
 import '../../core/theme/hc_colors.dart';
+import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/cairo_backdrop.dart';
@@ -20,7 +22,7 @@ class NotificationsScreen extends StatelessWidget {
         NotificationType.achievementUnlocked => AppRoutes.achievements,
         NotificationType.badgeEarned => AppRoutes.badges,
         NotificationType.streakMilestone => AppRoutes.streaks,
-        NotificationType.dailyChallenge => AppRoutes.dailyChallenges,
+        NotificationType.monthlyChallenge => AppRoutes.monthlyChallenges,
         NotificationType.system => null,
       };
 
@@ -33,11 +35,18 @@ class NotificationsScreen extends StatelessWidget {
       backgroundColor: HcColors.night,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        leading: GamificationVisuals.maybeBackButton(context),
         title: const Text('Notifications'),
         actions: [
           if (nc.hasUnread)
             TextButton(
-              onPressed: nc.markAllAsRead,
+              onPressed: () async {
+                HapticFeedback.selectionClick();
+                await nc.markAllAsRead();
+                if (context.mounted) {
+                  HcFeedback.success(context, 'All notifications marked read.');
+                }
+              },
               child: const Text('Mark all read'),
             ),
         ],
@@ -56,6 +65,7 @@ class NotificationsScreen extends StatelessWidget {
                       children: [
                         HcCard(
                           translucent: true,
+          blur: false,
                           padding: const EdgeInsets.all(HcSpace.xl),
                           child: Column(
                             children: [
@@ -105,13 +115,15 @@ class NotificationsScreen extends StatelessWidget {
                             child: InkWell(
                               borderRadius: BorderRadius.circular(HcRadii.card),
                               onTap: () async {
+                                HapticFeedback.selectionClick();
                                 await nc.markAsRead(n.id);
                                 final route = _routeForNotification(n);
                                 if (route != null && context.mounted) {
                                   Navigator.of(context).pushNamed(route);
                                 }
                               },
-                              child: Container(
+                              child: AnimatedContainer(
+                                duration: HcMotion.of(context, HcMotion.fast),
                                 padding: const EdgeInsets.all(HcSpace.md),
                                 decoration: BoxDecoration(
                                   color: n.isRead

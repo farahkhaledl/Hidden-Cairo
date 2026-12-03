@@ -11,6 +11,8 @@ import '../../core/widgets/hc_button.dart';
 import '../../core/widgets/hc_surfaces.dart';
 import '../../models/location.dart';
 import '../profile/widgets/profile_backdrop.dart';
+import '../gamification/widgets/landmark_challenge_card.dart';
+import '../../controllers/gamification_scope.dart';
 
 /// Displays detailed information, historical facts, address, and favorite
 /// state for any selected [Location].
@@ -36,6 +38,10 @@ class LocationDetailsScreen extends StatelessWidget {
         void toggleFavorite() {
           HapticFeedback.selectionClick();
           final added = favorites.toggle(location.id);
+          if (added) {
+            final scope = GamificationScope.maybeOf(context);
+            scope?.gamification.recordLandmarkFavorited(location);
+          }
           HcFeedback.show(
             context,
             added
@@ -186,6 +192,8 @@ class LocationDetailsScreen extends StatelessWidget {
                               ),
                             ),
                           ),
+                          const SizedBox(height: HcSpace.lg),
+                          enter(LandmarkChallengeCard(location: location)),
                           if (hasQuestPage) ...[
                             const SizedBox(height: HcSpace.lg),
                             enter(
