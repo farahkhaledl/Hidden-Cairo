@@ -19,15 +19,15 @@ import 'services/auth_service.dart';
 import 'services/avatar_storage_service.dart';
 import 'views/auth/auth_gate.dart';
 import 'views/auth/auth_routes.dart';
+import 'views/explore/explore_routes.dart';
+import 'views/explore/explore_shell.dart';
 import 'views/gamification/gamification_profile_extensions.dart';
 import 'views/gamification/gamification_routes.dart';
-import 'views/home/testing_home_screen.dart';
 
 /// Root widget: theme, auth/profile + gamification state, and guarded routes.
 ///
-/// Other members: register your screens next to `registerAuthRoutes()` and
-/// `registerGamificationRoutes()`, and swap [TestingHomeScreen] for Member 2's
-/// real Home/app shell when ready.
+/// Registers Member 1 (Auth/Profile), Member 2 (Explore/Map), and Member 5
+/// (Gamification/Social) routes and extensions.
 class HiddenCairoApp extends StatefulWidget {
   const HiddenCairoApp({
     super.key,
@@ -61,6 +61,7 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
   void initState() {
     super.initState();
     if (!AppRouter.isRegistered(AppRoutes.login)) registerAuthRoutes();
+    if (!AppRouter.isRegistered(AppRoutes.explore)) registerExploreRoutes();
     if (!AppRouter.isRegistered(AppRoutes.explorerDashboard)) {
       registerGamificationRoutes();
     }
@@ -141,7 +142,7 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
           theme: HcTheme.dark(),
           darkTheme: HcTheme.dark(),
           themeMode: ThemeMode.dark,
-          home: AuthGate(signedInBuilder: (_) => const TestingHomeScreen()),
+          home: AuthGate(signedInBuilder: (_) => const ExploreShell()),
           onGenerateRoute: (settings) => AppRouter.onGenerateRoute(
             settings,
             auth: _auth,

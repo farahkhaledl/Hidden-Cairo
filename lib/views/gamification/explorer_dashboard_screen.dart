@@ -8,6 +8,7 @@ import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/cairo_backdrop.dart';
 import '../../core/widgets/hc_button.dart';
 import '../../core/widgets/hc_surfaces.dart';
+import '../home/testing_home_screen.dart';
 import 'widgets/level_progress_card.dart';
 import 'widgets/notification_bell_button.dart';
 
@@ -29,7 +30,18 @@ class ExplorerDashboardScreen extends StatelessWidget {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Explorer Dashboard'),
-        actions: const [NotificationBellButton()],
+        actions: [
+          IconButton(
+            tooltip: 'Testing Hub',
+            icon: const Icon(Icons.science_outlined, color: HcColors.goldLight),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const TestingHomeScreen(),
+              ),
+            ),
+          ),
+          const NotificationBellButton(),
+        ],
       ),
       body: Stack(
         children: [
