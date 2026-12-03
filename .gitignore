@@ -47,3 +47,11 @@ app.*.map.json
 # Supabase CLI local state
 supabase/.branches
 supabase/.temp
+
+# Local generated platform folders (not tracked in repo) & personal notes
+/android/
+/ios/
+/linux/
+/macos/
+/windows/
+Tasks for each member.txt

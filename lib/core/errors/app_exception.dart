@@ -92,3 +92,44 @@ final class AuthFailure extends AppException {
   String toString() =>
       'AuthFailure($kind${debugCode == null ? '' : ', $debugCode'})';
 }
+
+/// Categories of gamification & social failures (Member 5 module).
+enum GamificationFailureKind {
+  unauthenticated,
+  challengeNotCompleted,
+  challengeAlreadyClaimed,
+  badgeNotEarned,
+  notFound,
+  network,
+  unknown,
+}
+
+/// Typed, user-safe failure thrown by Member 5 repositories and controllers.
+final class GamificationFailure extends AppException {
+  GamificationFailure(this.kind, {this.debugCode, String? message, super.cause})
+      : super(message ?? defaultMessage(kind));
+
+  final GamificationFailureKind kind;
+  final String? debugCode;
+
+  static String defaultMessage(GamificationFailureKind kind) => switch (kind) {
+        GamificationFailureKind.unauthenticated =>
+          'Please log in to view your explorer progress.',
+        GamificationFailureKind.challengeNotCompleted =>
+          'Finish this challenge before claiming its XP reward.',
+        GamificationFailureKind.challengeAlreadyClaimed =>
+          'You have already claimed this challenge reward.',
+        GamificationFailureKind.badgeNotEarned =>
+          'Unlock this badge before pinning it to your profile.',
+        GamificationFailureKind.notFound =>
+          'We couldn’t find that item. Pull to refresh and try again.',
+        GamificationFailureKind.network =>
+          'No connection. Check your internet and try again.',
+        GamificationFailureKind.unknown =>
+          'Something went wrong loading your progress. Please try again.',
+      };
+
+  @override
+  String toString() =>
+      'GamificationFailure($kind${debugCode == null ? '' : ', $debugCode'})';
+}

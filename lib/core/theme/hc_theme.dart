@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
 import 'hc_colors.dart';
+import 'hc_motion.dart';
 import 'hc_typography.dart';
 
 /// Shared radii/spacing tokens.
@@ -173,7 +174,11 @@ abstract final class HcTheme {
       iconTheme: const IconThemeData(color: HcColors.gold),
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: ZoomPageTransitionsBuilder(),
+          TargetPlatform.android: HcPageTransitionsBuilder(),
+          TargetPlatform.windows: HcPageTransitionsBuilder(),
+          TargetPlatform.linux: HcPageTransitionsBuilder(),
+          TargetPlatform.macOS: HcPageTransitionsBuilder(),
+          TargetPlatform.fuchsia: HcPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
         },
       ),

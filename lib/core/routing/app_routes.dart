@@ -22,4 +22,14 @@ abstract final class AppRoutes {
   static const String filter = '/filter';
   static const String search = '/search';
   static const String locationDetails = '/location';
+
+  // Member 5 — Gamification & Social
+  static const String explorerDashboard = '/gamification/dashboard';
+  static const String xpLevelProgress = '/gamification/xp';
+  static const String achievements = '/gamification/achievements';
+  static const String badges = '/gamification/badges';
+  static const String leaderboard = '/gamification/leaderboard';
+  static const String monthlyChallenges = '/gamification/challenges';
+  static const String streaks = '/gamification/streaks';
+  static const String notifications = '/gamification/notifications';
 }
