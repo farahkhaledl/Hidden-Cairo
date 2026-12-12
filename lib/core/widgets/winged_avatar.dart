@@ -36,44 +36,51 @@ class WingedAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final duration = HcMotion.of(context, HcMotion.medium);
-    final ImageProvider? provider = previewBytes != null
-        ? MemoryImage(previewBytes!)
-        : (imageUrl != null && imageUrl!.isNotEmpty)
+    final ImageProvider? provider =
+        previewBytes != null
+            ? MemoryImage(previewBytes!)
+            : (imageUrl != null && imageUrl!.isNotEmpty)
             ? NetworkImage(imageUrl!)
             : null;
 
-    final keyValue = previewBytes != null
-        ? 'mem${previewBytes!.length}${previewBytes!.hashCode}'
-        : imageUrl ?? 'default-$initials';
+    final keyValue =
+        previewBytes != null
+            ? 'mem${previewBytes!.length}${previewBytes!.hashCode}'
+            : imageUrl ?? 'default-$initials';
 
     Widget photo = AnimatedSwitcher(
       duration: duration,
       switchInCurve: HcMotion.enter,
-      transitionBuilder: (child, a) => FadeTransition(
-        opacity: a,
-        child: ScaleTransition(
-          scale: Tween(begin: .92, end: 1.0).animate(a),
-          child: child,
-        ),
-      ),
+      transitionBuilder:
+          (child, a) => FadeTransition(
+            opacity: a,
+            child: ScaleTransition(
+              scale: Tween(begin: .92, end: 1.0).animate(a),
+              child: child,
+            ),
+          ),
       child: ClipOval(
         key: ValueKey(keyValue),
         child: SizedBox.square(
           dimension: size,
-          child: provider == null
-              ? _DefaultAvatar(initials: initials, size: size)
-              : Image(
-                  image: provider,
-                  fit: BoxFit.cover,
-                  gaplessPlayback: true,
-                  // Initials until the first frame decodes (no spinner: avoids
-                  // an endless animation while offline).
-                  frameBuilder: (context, child, frame, sync) => frame == null && !sync
-                      ? _DefaultAvatar(initials: initials, size: size)
-                      : child,
-                  errorBuilder: (_, __, ___) =>
-                      _DefaultAvatar(initials: initials, size: size),
-                ),
+          child:
+              provider == null
+                  ? _DefaultAvatar(initials: initials, size: size)
+                  : Image(
+                    image: provider,
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    // Initials until the first frame decodes (no spinner: avoids
+                    // an endless animation while offline).
+                    frameBuilder:
+                        (context, child, frame, sync) =>
+                            frame == null && !sync
+                                ? _DefaultAvatar(initials: initials, size: size)
+                                : child,
+                    errorBuilder:
+                        (_, __, ___) =>
+                            _DefaultAvatar(initials: initials, size: size),
+                  ),
         ),
       ),
     );
@@ -82,13 +89,15 @@ class WingedAvatar extends StatelessWidget {
       padding: EdgeInsets.all(size * .035),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const SweepGradient(colors: [
-          HcColors.goldLight,
-          HcColors.bronze,
-          HcColors.goldLight,
-          HcColors.bronzeDeep,
-          HcColors.goldLight,
-        ]),
+        gradient: const SweepGradient(
+          colors: [
+            HcColors.goldLight,
+            HcColors.bronze,
+            HcColors.goldLight,
+            HcColors.bronzeDeep,
+            HcColors.goldLight,
+          ],
+        ),
         boxShadow: [
           BoxShadow(
             color: HcColors.gold.withValues(alpha: .25),
@@ -114,14 +123,17 @@ class WingedAvatar extends StatelessWidget {
     return SizedBox(
       width: size * 2.6,
       height: size * 1.2,
-      child: Stack(alignment: Alignment.center, children: [
-        Positioned.fill(
-          child: ExcludeSemantics(
-            child: CustomPaint(painter: _WingsPainter()),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned.fill(
+            child: ExcludeSemantics(
+              child: CustomPaint(painter: _WingsPainter()),
+            ),
           ),
-        ),
-        framed,
-      ]),
+          framed,
+        ],
+      ),
     );
   }
 }
@@ -142,16 +154,20 @@ class _DefaultAvatar extends StatelessWidget {
         ),
       ),
       child: Center(
-        child: (initials != null && initials!.isNotEmpty)
+        child:
+            (initials != null && initials!.isNotEmpty)
                 ? Text(
-                    initials!,
-                    style: HcText.title.copyWith(
-                      fontSize: size * .34,
-                      color: HcColors.goldLight,
-                    ),
-                  )
-                : Icon(Icons.person_outline_rounded,
-                    size: size * .46, color: HcColors.goldLight),
+                  initials!,
+                  style: HcText.title.copyWith(
+                    fontSize: size * .34,
+                    color: HcColors.goldLight,
+                  ),
+                )
+                : Icon(
+                  Icons.person_outline_rounded,
+                  size: size * .46,
+                  color: HcColors.goldLight,
+                ),
       ),
     );
   }
@@ -172,26 +188,41 @@ class _WingsPainter extends CustomPainter {
           final angle = (-0.55 + t * 0.95) + row * .06; // fan upward
           final len = rowLen * (1 - t * .35);
           final root = Offset(cx + side * size.height * .32, cy + row * 6 - 4);
-          final tip = root +
-              Offset(side * math.cos(angle) * len, -math.sin(angle) * len * .55);
+          final tip =
+              root +
+              Offset(
+                side * math.cos(angle) * len,
+                -math.sin(angle) * len * .55,
+              );
           final width = size.height * (.07 - row * .012);
           final dir = (tip - root);
           final nrm = Offset(-dir.dy, dir.dx) / dir.distance * width;
-          final path = Path()
-            ..moveTo(root.dx, root.dy)
-            ..quadraticBezierTo(
-                (root + tip).dx / 2 + nrm.dx, (root + tip).dy / 2 + nrm.dy, tip.dx, tip.dy)
-            ..quadraticBezierTo(
-                (root + tip).dx / 2 - nrm.dx * .3, (root + tip).dy / 2 - nrm.dy * .3, root.dx, root.dy)
-            ..close();
+          final path =
+              Path()
+                ..moveTo(root.dx, root.dy)
+                ..quadraticBezierTo(
+                  (root + tip).dx / 2 + nrm.dx,
+                  (root + tip).dy / 2 + nrm.dy,
+                  tip.dx,
+                  tip.dy,
+                )
+                ..quadraticBezierTo(
+                  (root + tip).dx / 2 - nrm.dx * .3,
+                  (root + tip).dy / 2 - nrm.dy * .3,
+                  root.dx,
+                  root.dy,
+                )
+                ..close();
           final bounds = Rect.fromPoints(root, tip).inflate(width);
           canvas.drawPath(
             path,
             Paint()
-              ..shader = LinearGradient(colors: [
-                HcColors.bronze.withValues(alpha: .95 - row * .15),
-                HcColors.goldLight.withValues(alpha: .85 - row * .15),
-              ]).createShader(bounds),
+              ..shader = LinearGradient(
+                colors: [
+                  HcColors.bronze.withValues(alpha: .95 - row * .15),
+                  HcColors.goldLight.withValues(alpha: .85 - row * .15),
+                ],
+              ).createShader(bounds),
           );
           canvas.drawPath(
             path,

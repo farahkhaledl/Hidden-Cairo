@@ -58,8 +58,7 @@ class GamificationScope extends StatefulWidget {
 
   /// Non-listening lookup (safe inside callbacks like `onPressed`).
   static GamificationScopeHandle read(BuildContext context) {
-    final model =
-        context.getInheritedWidgetOfExactType<_GamificationModel>();
+    final model = context.getInheritedWidgetOfExactType<_GamificationModel>();
     assert(
       model != null,
       'GamificationScope not found. Wrap the app in GamificationScope (see app.dart).',
@@ -115,10 +114,10 @@ class GamificationScopeHandle {
 
   /// Refreshes all three Member 5 controllers concurrently.
   Future<void> refreshAll() => Future.wait([
-        gamification.load(),
-        leaderboard.load(),
-        notifications.load(),
-      ]);
+    gamification.load(),
+    leaderboard.load(),
+    notifications.load(),
+  ]);
 }
 
 class _GamificationScopeState extends State<GamificationScope> {
@@ -239,16 +238,22 @@ class _GamificationModel extends InheritedModel<GamificationAspect> {
 
 extension GamificationContext on BuildContext {
   GamificationController get gamification =>
-      GamificationScope.of(this, aspect: GamificationAspect.gamification)
-          .gamification;
+      GamificationScope.of(
+        this,
+        aspect: GamificationAspect.gamification,
+      ).gamification;
 
   LeaderboardController get leaderboard =>
-      GamificationScope.of(this, aspect: GamificationAspect.leaderboard)
-          .leaderboard;
+      GamificationScope.of(
+        this,
+        aspect: GamificationAspect.leaderboard,
+      ).leaderboard;
 
   NotificationController get notifications =>
-      GamificationScope.of(this, aspect: GamificationAspect.notifications)
-          .notifications;
+      GamificationScope.of(
+        this,
+        aspect: GamificationAspect.notifications,
+      ).notifications;
 
   int get unreadNotificationCount =>
       GamificationScope.maybeOf(

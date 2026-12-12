@@ -17,7 +17,7 @@ abstract interface class LeaderboardRepository {
 /// email addresses or full names (matching Member 1's `get_public_profiles`).
 class SupabaseLeaderboardRepository implements LeaderboardRepository {
   SupabaseLeaderboardRepository({SupabaseClient? client})
-      : _clientOverride = client;
+    : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
   SupabaseClient get _db => _clientOverride ?? SupabaseService.instance.client;
@@ -47,4 +47,3 @@ class SupabaseLeaderboardRepository implements LeaderboardRepository {
     }
   }
 }
-

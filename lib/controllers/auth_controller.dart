@@ -66,20 +66,27 @@ class AuthController extends ChangeNotifier {
   /// restored by Supabase.initialize; this mirrors it and subscribes.
   void start() {
     final existing = _service.currentUser;
-    _apply(existing == null ? AuthStatus.signedOut : AuthStatus.signedIn, existing);
-    _sub = _service.events.listen(_onEvent, onError: (Object _) {
-      // Errors arrive here for a revoked/expired refresh token and also for
-      // an invalid or expired email link (reset/confirm). Only sign out if
-      // Supabase really has no session; a bad link must not log out a user
-      // whose session is still valid.
-      if (_service.currentUser != null) return;
-      _linkError = AuthFailure(
-        AuthFailureKind.sessionExpired,
-        message: 'That link is invalid or has expired. Please request a new one.',
-      );
-      _apply(AuthStatus.signedOut, null);
-      notifyListeners(); // even if the status was already signedOut
-    });
+    _apply(
+      existing == null ? AuthStatus.signedOut : AuthStatus.signedIn,
+      existing,
+    );
+    _sub = _service.events.listen(
+      _onEvent,
+      onError: (Object _) {
+        // Errors arrive here for a revoked/expired refresh token and also for
+        // an invalid or expired email link (reset/confirm). Only sign out if
+        // Supabase really has no session; a bad link must not log out a user
+        // whose session is still valid.
+        if (_service.currentUser != null) return;
+        _linkError = AuthFailure(
+          AuthFailureKind.sessionExpired,
+          message:
+              'That link is invalid or has expired. Please request a new one.',
+        );
+        _apply(AuthStatus.signedOut, null);
+        notifyListeners(); // even if the status was already signedOut
+      },
+    );
   }
 
   AuthFailure? _linkError;
@@ -98,9 +105,9 @@ class AuthController extends ChangeNotifier {
       case AuthEventType.signedOut:
         _apply(AuthStatus.signedOut, null);
       case AuthEventType.initial ||
-            AuthEventType.signedIn ||
-            AuthEventType.tokenRefreshed ||
-            AuthEventType.userUpdated:
+          AuthEventType.signedIn ||
+          AuthEventType.tokenRefreshed ||
+          AuthEventType.userUpdated:
         if (e.user == null) {
           _apply(AuthStatus.signedOut, null);
         } else if (_status == AuthStatus.passwordRecovery) {
@@ -114,7 +121,8 @@ class AuthController extends ChangeNotifier {
   }
 
   void _apply(AuthStatus s, AuthUser? u) {
-    final changed = s != _status ||
+    final changed =
+        s != _status ||
         u?.id != _user?.id ||
         u?.email != _user?.email ||
         u?.pendingEmail != _user?.pendingEmail ||
@@ -142,8 +150,12 @@ class AuthController extends ChangeNotifier {
 
   // ---- Actions --------------------------------------------------------
 
-  Future<void> signIn(String email, String password) => _once('signIn', () async {
-        await _service.signIn(email: Validators.normaliseEmail(email), password: password);
+  Future<void> signIn(String email, String password) =>
+      _once('signIn', () async {
+        await _service.signIn(
+          email: Validators.normaliseEmail(email),
+          password: password,
+        );
         _apply(AuthStatus.signedIn, _service.currentUser);
       });
 
@@ -151,24 +163,27 @@ class AuthController extends ChangeNotifier {
     required String fullName,
     required String email,
     required String password,
-  }) =>
-      _once('signUp', () async {
-        final r = await _service.signUp(
-          email: Validators.normaliseEmail(email),
-          password: password,
-          fullName: Validators.collapseSpaces(fullName),
-        );
-        if (!r.needsEmailConfirmation) {
-          _apply(AuthStatus.signedIn, _service.currentUser);
-        }
-        return r;
-      });
+  }) => _once('signUp', () async {
+    final r = await _service.signUp(
+      email: Validators.normaliseEmail(email),
+      password: password,
+      fullName: Validators.collapseSpaces(fullName),
+    );
+    if (!r.needsEmailConfirmation) {
+      _apply(AuthStatus.signedIn, _service.currentUser);
+    }
+    return r;
+  });
 
   Future<void> resendConfirmation(String email) => _once(
-      'resend', () => _service.resendConfirmation(Validators.normaliseEmail(email)));
+    'resend',
+    () => _service.resendConfirmation(Validators.normaliseEmail(email)),
+  );
 
   Future<void> sendPasswordReset(String email) => _once(
-      'reset', () => _service.sendPasswordReset(Validators.normaliseEmail(email)));
+    'reset',
+    () => _service.sendPasswordReset(Validators.normaliseEmail(email)),
+  );
 
   /// Finishes the reset-link flow.
   ///
@@ -182,7 +197,8 @@ class AuthController extends ChangeNotifier {
         if (_status != AuthStatus.passwordRecovery) {
           throw AuthFailure(
             AuthFailureKind.sessionExpired,
-            message: 'This password reset link is no longer valid. '
+            message:
+                'This password reset link is no longer valid. '
                 'Please request a new one.',
           );
         }
@@ -194,28 +210,32 @@ class AuthController extends ChangeNotifier {
   Future<void> cancelPasswordReset() => signOut();
 
   /// Change password from Settings: re-verifies the current password first.
-  Future<void> changePassword({required String current, required String next}) =>
-      _once('changePassword', () async {
-        if (current == next) throw AuthFailure(AuthFailureKind.samePassword);
-        await _service.verifyPassword(current);
-        await _service.updatePassword(next);
-      });
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) => _once('changePassword', () async {
+    if (current == next) throw AuthFailure(AuthFailureKind.samePassword);
+    await _service.verifyPassword(current);
+    await _service.updatePassword(next);
+  });
 
   Future<void> requestEmailChange(String newEmail) => _once('email', () async {
-        final email = Validators.normaliseEmail(newEmail);
-        if (email == _user?.email) {
-          throw AuthFailure(AuthFailureKind.unknown,
-              message: 'That is already your email address.');
-        }
-        await _service.requestEmailChange(email);
-        _user = _service.currentUser ?? _user;
-        notifyListeners();
-      });
+    final email = Validators.normaliseEmail(newEmail);
+    if (email == _user?.email) {
+      throw AuthFailure(
+        AuthFailureKind.unknown,
+        message: 'That is already your email address.',
+      );
+    }
+    await _service.requestEmailChange(email);
+    _user = _service.currentUser ?? _user;
+    notifyListeners();
+  });
 
   Future<void> signOut() => _once('signOut', () async {
-        await _service.signOut();
-        _apply(AuthStatus.signedOut, null);
-      });
+    await _service.signOut();
+    _apply(AuthStatus.signedOut, null);
+  });
 
   /// Deletes the account after re-entering the password.
   ///
@@ -229,23 +249,24 @@ class AuthController extends ChangeNotifier {
   ///    the result says `filesRemoved: false` so the UI can tell them;
   ///  * the delete RPC fails → throws, and the user stays signed in with an
   ///    intact account.
-  Future<AccountDeletionResult> deleteAccount(String password,
-          {Future<void> Function()? cleanup}) =>
-      _once('delete', () async {
-        await _service.verifyPassword(password);
-        var filesRemoved = true;
-        if (cleanup != null) {
-          try {
-            await cleanup();
-          } catch (_) {
-            // Not logged: errors here can contain storage paths (user ids).
-            filesRemoved = false;
-          }
-        }
-        await _service.deleteAccount();
-        _apply(AuthStatus.signedOut, null);
-        return AccountDeletionResult(filesRemoved: filesRemoved);
-      });
+  Future<AccountDeletionResult> deleteAccount(
+    String password, {
+    Future<void> Function()? cleanup,
+  }) => _once('delete', () async {
+    await _service.verifyPassword(password);
+    var filesRemoved = true;
+    if (cleanup != null) {
+      try {
+        await cleanup();
+      } catch (_) {
+        // Not logged: errors here can contain storage paths (user ids).
+        filesRemoved = false;
+      }
+    }
+    await _service.deleteAccount();
+    _apply(AuthStatus.signedOut, null);
+    return AccountDeletionResult(filesRemoved: filesRemoved);
+  });
 
   // ---- Route guard support -------------------------------------------
 

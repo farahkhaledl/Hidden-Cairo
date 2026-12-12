@@ -62,6 +62,13 @@ class QuestResultsScreen extends StatelessWidget {
 
     return QuestScaffold(
       title: 'Quest Results',
+      actions: [
+        IconButton(
+          tooltip: 'Home',
+          icon: const Icon(Icons.home_rounded, color: HcColors.gold),
+          onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+        ),
+      ],
       skylineHeight: .3,
       ambience: 1.6,
       bottom: Column(
@@ -86,15 +93,45 @@ class QuestResultsScreen extends StatelessWidget {
                 },
               ),
             ),
+          // Member 4: the finished quest discovered this landmark.
+          if (completed &&
+              location != null &&
+              AppRouter.isRegistered(AppRoutes.discoveryDetails))
+            Padding(
+              padding: const EdgeInsets.only(bottom: HcSpace.sm),
+              child: HcButton(
+                label: 'View Discovery',
+                icon: Icons.verified_outlined,
+                variant: HcButtonVariant.gold,
+                trailingArrow: true,
+                onPressed:
+                    () => Navigator.of(context).pushNamed(
+                      AppRoutes.discoveryDetails,
+                      arguments: location.id,
+                    ),
+              ),
+            ),
+          if (completed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: HcSpace.sm),
+              child: HcButton(
+                label: 'Back to Home',
+                icon: Icons.home_rounded,
+                variant:
+                    (location != null &&
+                            AppRouter.isRegistered(AppRoutes.discoveryDetails))
+                        ? HcButtonVariant.outline
+                        : HcButtonVariant.gold,
+                onPressed:
+                    () => Navigator.of(context).popUntil((r) => r.isFirst),
+              ),
+            ),
           Row(
             children: [
               Expanded(
                 child: HcButton(
                   label: 'All quests',
-                  variant:
-                      completed
-                          ? HcButtonVariant.gold
-                          : HcButtonVariant.outline,
+                  variant: HcButtonVariant.outline,
                   onPressed: () => QuestNav.backToQuests(context),
                 ),
               ),

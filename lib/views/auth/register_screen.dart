@@ -77,10 +77,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _submitting = true);
     try {
       final result = await AuthScope.read(context).auth.signUp(
-            fullName: _name.text,
-            email: _email.text,
-            password: _password.text,
-          );
+        fullName: _name.text,
+        email: _email.text,
+        password: _password.text,
+      );
       TextInput.finishAutofillContext();
       if (!mounted) return;
       if (result.needsEmailConfirmation) {
@@ -102,29 +102,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return AuthScaffold(
       showBack: true,
       title: sent ? 'Check your inbox' : 'Begin your journey',
-      subtitle: sent
-          ? 'One last step before the city opens its secrets.'
-          : 'Create an account to save discoveries, quests and memories.',
-      footer: sent
-          ? null
-          : AuthSwitchLink(
-              prompt: 'Already exploring?',
-              action: 'Log in',
-              onTap: () => Navigator.of(context).maybePop(),
-            ),
+      subtitle:
+          sent
+              ? 'One last step before the city opens its secrets.'
+              : 'Create an account to save discoveries, quests and memories.',
+      footer:
+          sent
+              ? null
+              : AuthSwitchLink(
+                prompt: 'Already exploring?',
+                action: 'Log in',
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
       child: AnimatedSwitcher(
         duration: HcMotion.of(context, HcMotion.medium),
-        child: sent
-            ? EmailSentPanel(
-                key: const ValueKey('sent'),
-                email: _sentTo!,
-                message: 'We sent a confirmation link to',
-                hint: 'Open it on this phone to activate your account, then log in.',
-                onResend: () => AuthScope.read(context).auth.resendConfirmation(_sentTo!),
-                primaryLabel: 'Back to Log In',
-                onPrimary: () => Navigator.of(context).maybePop(),
-              )
-            : HcShake(key: _shakeKey, child: _form()),
+        child:
+            sent
+                ? EmailSentPanel(
+                  key: const ValueKey('sent'),
+                  email: _sentTo!,
+                  message: 'We sent a confirmation link to',
+                  hint:
+                      'Open it on this phone to activate your account, then log in.',
+                  onResend:
+                      () => AuthScope.read(
+                        context,
+                      ).auth.resendConfirmation(_sentTo!),
+                  primaryLabel: 'Back to Log In',
+                  onPrimary: () => Navigator.of(context).maybePop(),
+                )
+                : HcShake(key: _shakeKey, child: _form()),
       ),
     );
   }
@@ -134,88 +141,94 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: Form(
         key: _formKey,
         autovalidateMode:
-            _submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          AnimatedSize(
-            duration: HcMotion.of(context, HcMotion.medium),
-            child: _error == null
-                ? const SizedBox.shrink()
-                : Padding(
-                    padding: const EdgeInsets.only(bottom: HcSpace.md),
-                    child: HcInlineMessage(message: _error!.message),
-                  ),
-          ),
-          HcTextField(
-            fieldKey: const Key('register_name'),
-            controller: _name,
-            label: 'Full name',
-            icon: Icons.person_outline_rounded,
-            textCapitalization: TextCapitalization.words,
-            keyboardType: TextInputType.name,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.name],
-            maxLength: Validators.nameMax,
-            validator: Validators.fullName,
-            enabled: !_submitting,
-            onFieldSubmitted: (_) => _emailFocus.requestFocus(),
-          ),
-          const SizedBox(height: HcSpace.md),
-          HcTextField(
-            fieldKey: const Key('register_email'),
-            controller: _email,
-            focusNode: _emailFocus,
-            label: 'Email',
-            hint: 'name@example.com',
-            icon: Icons.mail_outline_rounded,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.email],
-            validator: Validators.email,
-            enabled: !_submitting,
-            onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
-          ),
-          const SizedBox(height: HcSpace.md),
-          HcTextField(
-            fieldKey: const Key('register_password'),
-            controller: _password,
-            focusNode: _passwordFocus,
-            label: 'Password',
-            icon: Icons.lock_outline_rounded,
-            obscurable: true,
-            keyboardType: TextInputType.visiblePassword,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.newPassword],
-            maxLength: Validators.passwordMax,
-            validator: Validators.newPassword,
-            enabled: !_submitting,
-            onFieldSubmitted: (_) => _confirmFocus.requestFocus(),
-          ),
-          const SizedBox(height: HcSpace.sm),
-          PasswordStrengthMeter(password: _password.text),
-          const SizedBox(height: HcSpace.md),
-          HcTextField(
-            fieldKey: const Key('register_confirm'),
-            controller: _confirm,
-            focusNode: _confirmFocus,
-            label: 'Confirm password',
-            icon: Icons.lock_reset_rounded,
-            obscurable: true,
-            keyboardType: TextInputType.visiblePassword,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.newPassword],
-            validator: (v) => Validators.confirmPassword(v, _password.text),
-            enabled: !_submitting,
-            onFieldSubmitted: (_) => _submit(),
-          ),
-          const SizedBox(height: HcSpace.lg),
-          HcButton(
-            key: const Key('register_submit'),
-            label: 'Create Account',
-            trailingArrow: true,
-            loading: _submitting,
-            onPressed: _canSubmit ? _submit : null,
-          ),
-        ]),
+            _submitted
+                ? AutovalidateMode.onUserInteraction
+                : AutovalidateMode.disabled,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedSize(
+              duration: HcMotion.of(context, HcMotion.medium),
+              child:
+                  _error == null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                        padding: const EdgeInsets.only(bottom: HcSpace.md),
+                        child: HcInlineMessage(message: _error!.message),
+                      ),
+            ),
+            HcTextField(
+              fieldKey: const Key('register_name'),
+              controller: _name,
+              label: 'Full name',
+              icon: Icons.person_outline_rounded,
+              textCapitalization: TextCapitalization.words,
+              keyboardType: TextInputType.name,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.name],
+              maxLength: Validators.nameMax,
+              validator: Validators.fullName,
+              enabled: !_submitting,
+              onFieldSubmitted: (_) => _emailFocus.requestFocus(),
+            ),
+            const SizedBox(height: HcSpace.md),
+            HcTextField(
+              fieldKey: const Key('register_email'),
+              controller: _email,
+              focusNode: _emailFocus,
+              label: 'Email',
+              hint: 'name@example.com',
+              icon: Icons.mail_outline_rounded,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.email],
+              validator: Validators.email,
+              enabled: !_submitting,
+              onFieldSubmitted: (_) => _passwordFocus.requestFocus(),
+            ),
+            const SizedBox(height: HcSpace.md),
+            HcTextField(
+              fieldKey: const Key('register_password'),
+              controller: _password,
+              focusNode: _passwordFocus,
+              label: 'Password',
+              icon: Icons.lock_outline_rounded,
+              obscurable: true,
+              keyboardType: TextInputType.visiblePassword,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.newPassword],
+              maxLength: Validators.passwordMax,
+              validator: Validators.newPassword,
+              enabled: !_submitting,
+              onFieldSubmitted: (_) => _confirmFocus.requestFocus(),
+            ),
+            const SizedBox(height: HcSpace.sm),
+            PasswordStrengthMeter(password: _password.text),
+            const SizedBox(height: HcSpace.md),
+            HcTextField(
+              fieldKey: const Key('register_confirm'),
+              controller: _confirm,
+              focusNode: _confirmFocus,
+              label: 'Confirm password',
+              icon: Icons.lock_reset_rounded,
+              obscurable: true,
+              keyboardType: TextInputType.visiblePassword,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.newPassword],
+              validator: (v) => Validators.confirmPassword(v, _password.text),
+              enabled: !_submitting,
+              onFieldSubmitted: (_) => _submit(),
+            ),
+            const SizedBox(height: HcSpace.lg),
+            HcButton(
+              key: const Key('register_submit'),
+              label: 'Create Account',
+              trailingArrow: true,
+              loading: _submitting,
+              onPressed: _canSubmit ? _submit : null,
+            ),
+          ],
+        ),
       ),
     );
   }

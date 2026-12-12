@@ -85,11 +85,7 @@ abstract final class CairoLandmarkQuests {
       locationId: 'al_azhar_mosque',
       question:
           'In what year was Al-Azhar Mosque founded by Fatimid commander Jawhar al-Siqilli?',
-      options: [
-        '879 CE',
-        '970 CE',
-        '1356 CE',
-      ],
+      options: ['879 CE', '970 CE', '1356 CE'],
       correctIndex: 1,
       explanation:
           'Founded in 970 CE and opened for prayer in 972 CE, Al-Azhar grew into one of the world’s oldest continuously operating universities.',
@@ -125,4 +121,3 @@ abstract final class CairoLandmarkQuests {
   static LandmarkRiddle? riddleFor(String locationId) =>
       riddlesByLocationId[locationId];
 }
-

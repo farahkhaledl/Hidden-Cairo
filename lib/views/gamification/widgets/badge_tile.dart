@@ -11,11 +11,7 @@ import 'gamification_icons.dart';
 /// Ornamental badge grid tile with tactile press scale, earned vs. locked
 /// status, and tier-colored aura.
 class BadgeTile extends StatefulWidget {
-  const BadgeTile({
-    super.key,
-    required this.userBadge,
-    required this.onTap,
-  });
+  const BadgeTile({super.key, required this.userBadge, required this.onTap});
 
   final UserBadge userBadge;
   final VoidCallback onTap;
@@ -53,27 +49,30 @@ class _BadgeTileState extends State<BadgeTile> {
             duration: HcMotion.of(context, HcMotion.fast),
             padding: const EdgeInsets.all(HcSpace.md),
             decoration: BoxDecoration(
-              color: earned
-                  ? HcColors.plum.withValues(alpha: 0.90)
-                  : HcColors.plumDeep.withValues(alpha: 0.72),
+              color:
+                  earned
+                      ? HcColors.plum.withValues(alpha: 0.90)
+                      : HcColors.plumDeep.withValues(alpha: 0.72),
               borderRadius: BorderRadius.circular(HcRadii.card),
               border: Border.all(
-                color: widget.userBadge.isPinned
-                    ? HcColors.gold
-                    : earned
+                color:
+                    widget.userBadge.isPinned
+                        ? HcColors.gold
+                        : earned
                         ? tierColor.withValues(alpha: 0.65)
                         : HcColors.goldHairline.withValues(alpha: 0.4),
                 width: widget.userBadge.isPinned ? 1.8 : 1,
               ),
-              boxShadow: widget.userBadge.isPinned
-                  ? [
-                      BoxShadow(
-                        color: HcColors.gold.withValues(alpha: 0.22),
-                        blurRadius: 14,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : null,
+              boxShadow:
+                  widget.userBadge.isPinned
+                      ? [
+                        BoxShadow(
+                          color: HcColors.gold.withValues(alpha: 0.22),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                        ),
+                      ]
+                      : null,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -86,9 +85,10 @@ class _BadgeTileState extends State<BadgeTile> {
                       height: 56,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: earned
-                            ? tierColor.withValues(alpha: 0.16)
-                            : HcColors.plumRaised.withValues(alpha: 0.5),
+                        color:
+                            earned
+                                ? tierColor.withValues(alpha: 0.16)
+                                : HcColors.plumRaised.withValues(alpha: 0.5),
                         border: Border.all(
                           color: earned ? tierColor : HcColors.sandMuted,
                           width: 1.5,

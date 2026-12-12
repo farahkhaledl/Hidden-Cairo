@@ -64,29 +64,36 @@ class LeaderboardScreen extends StatelessWidget {
                               },
                               child: AnimatedContainer(
                                 duration: HcMotion.of(context, HcMotion.fast),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 10,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: lb.period == p
-                                      ? HcColors.gold
-                                      : HcColors.plum.withValues(alpha: 0.78),
+                                  color:
+                                      lb.period == p
+                                          ? HcColors.gold
+                                          : HcColors.plum.withValues(
+                                            alpha: 0.78,
+                                          ),
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                    color: lb.period == p
-                                        ? HcColors.goldLight
-                                        : HcColors.goldHairline,
+                                    color:
+                                        lb.period == p
+                                            ? HcColors.goldLight
+                                            : HcColors.goldHairline,
                                   ),
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
                                   p.label,
                                   style: HcText.label.copyWith(
-                                    color: lb.period == p
-                                        ? HcColors.plumDeep
-                                        : HcColors.sand,
-                                    fontWeight: lb.period == p
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
+                                    color:
+                                        lb.period == p
+                                            ? HcColors.plumDeep
+                                            : HcColors.sand,
+                                    fontWeight:
+                                        lb.period == p
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
                                   ),
                                 ),
                               ),
@@ -105,69 +112,71 @@ class LeaderboardScreen extends StatelessWidget {
                     onRefresh: lb.load,
                     child: AnimatedSwitcher(
                       duration: HcMotion.of(context, HcMotion.fast),
-                      child: entries.isEmpty
-                          ? ListView(
-                              key: ValueKey('empty:${lb.period.name}'),
-                              padding: const EdgeInsets.all(HcSpace.lg),
-                              children: [
-                                HcCard(
-                                  translucent: true,
-          blur: false,
-                                  padding: const EdgeInsets.all(HcSpace.lg),
-                                  child: Text(
-                                    lb.isLoading
-                                        ? 'Loading Cairo rankings...'
-                                        : 'No explorers ranked yet. Earn XP to claim the #1 spot!',
-                                    textAlign: TextAlign.center,
-                                    style: HcText.body,
+                      child:
+                          entries.isEmpty
+                              ? ListView(
+                                key: ValueKey('empty:${lb.period.name}'),
+                                padding: const EdgeInsets.all(HcSpace.lg),
+                                children: [
+                                  HcCard(
+                                    translucent: true,
+                                    blur: false,
+                                    padding: const EdgeInsets.all(HcSpace.lg),
+                                    child: Text(
+                                      lb.isLoading
+                                          ? 'Loading Cairo rankings...'
+                                          : 'No explorers ranked yet. Earn XP to claim the #1 spot!',
+                                      textAlign: TextAlign.center,
+                                      style: HcText.body,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            )
-                          : CustomScrollView(
-                              key: ValueKey('list:${lb.period.name}'),
-                              slivers: [
-                                SliverPadding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: HcSpace.lg,
-                                  ),
-                                  sliver: SliverToBoxAdapter(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        HcEntrance(
-                                          index: 0,
-                                          child: LeaderboardPodium(
-                                            topThree: lb.podium,
+                                ],
+                              )
+                              : CustomScrollView(
+                                key: ValueKey('list:${lb.period.name}'),
+                                slivers: [
+                                  SliverPadding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: HcSpace.lg,
+                                    ),
+                                    sliver: SliverToBoxAdapter(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          HcEntrance(
+                                            index: 0,
+                                            child: LeaderboardPodium(
+                                              topThree: lb.podium,
+                                            ),
                                           ),
-                                        ),
-                                        const HcSectionLabel('Rankings'),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                SliverPadding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    HcSpace.lg,
-                                    0,
-                                    HcSpace.lg,
-                                    HcSpace.lg,
-                                  ),
-                                  sliver: SliverList.builder(
-                                    itemCount: entries.length,
-                                    itemBuilder: (context, index) => Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: HcSpace.sm,
-                                      ),
-                                      child: _LeaderboardRow(
-                                        entry: entries[index],
+                                          const HcSectionLabel('Rankings'),
+                                        ],
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                  SliverPadding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      HcSpace.lg,
+                                      0,
+                                      HcSpace.lg,
+                                      HcSpace.lg,
+                                    ),
+                                    sliver: SliverList.builder(
+                                      itemCount: entries.length,
+                                      itemBuilder:
+                                          (context, index) => Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: HcSpace.sm,
+                                            ),
+                                            child: _LeaderboardRow(
+                                              entry: entries[index],
+                                            ),
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                     ),
                   ),
                 ),
@@ -198,10 +207,7 @@ class LeaderboardScreen extends StatelessWidget {
 }
 
 class _LeaderboardRow extends StatelessWidget {
-  const _LeaderboardRow({
-    required this.entry,
-    this.pinnedFooter = false,
-  });
+  const _LeaderboardRow({required this.entry, this.pinnedFooter = false});
 
   final LeaderboardEntry entry;
   final bool pinnedFooter;
@@ -215,9 +221,10 @@ class _LeaderboardRow extends StatelessWidget {
         vertical: HcSpace.sm + 2,
       ),
       decoration: BoxDecoration(
-        color: highlight
-            ? HcColors.plumRaised.withValues(alpha: 0.92)
-            : HcColors.plum.withValues(alpha: 0.78),
+        color:
+            highlight
+                ? HcColors.plumRaised.withValues(alpha: 0.92)
+                : HcColors.plum.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(HcRadii.field),
         border: Border.all(
           color: highlight ? HcColors.gold : HcColors.goldHairline,
@@ -268,4 +275,3 @@ class _LeaderboardRow extends StatelessWidget {
     );
   }
 }
-

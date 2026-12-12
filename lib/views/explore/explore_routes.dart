@@ -14,10 +14,7 @@ import 'search_locations_screen.dart';
 /// Registers Member 2's exploration & map screens with [AppRouter].
 void registerExploreRoutes() {
   AppRouter.register(AppRoutes.explore, (_, __) => const ExploreShell());
-  AppRouter.register(
-    AppRoutes.categories,
-    (_, __) => const CategoriesScreen(),
-  );
+  AppRouter.register(AppRoutes.categories, (_, __) => const CategoriesScreen());
   AppRouter.register(
     AppRoutes.nearby,
     (_, __) => const NearbyLocationsScreen(),
@@ -25,26 +22,22 @@ void registerExploreRoutes() {
   AppRouter.register(
     AppRoutes.filter,
     (_, args) => FilterLocationsScreen(
-      initialCategories: args is Set<LocationCategory>
-          ? args
-          : const <LocationCategory>{},
+      initialCategories:
+          args is Set<LocationCategory> ? args : const <LocationCategory>{},
     ),
   );
   AppRouter.register(
     AppRoutes.search,
     (_, __) => const SearchLocationsScreen(),
   );
-  AppRouter.register(
-    AppRoutes.locationDetails,
-    (_, args) {
-      final location = switch (args) {
-        Location loc => loc,
-        String id => CairoLocations.byId(id) ?? CairoLocations.all.first,
-        _ => CairoLocations.all.first,
-      };
-      return LocationDetailsScreen(location: location);
-    },
-  );
+  AppRouter.register(AppRoutes.locationDetails, (_, args) {
+    final location = switch (args) {
+      Location loc => loc,
+      String id => CairoLocations.byId(id) ?? CairoLocations.all.first,
+      _ => CairoLocations.all.first,
+    };
+    return LocationDetailsScreen(location: location);
+  });
 }
 
 /// Convenience helper for tests/navigation.

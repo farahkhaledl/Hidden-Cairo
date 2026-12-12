@@ -23,15 +23,15 @@ class NearbyLocationsScreen extends StatefulWidget {
 class _NearbyLocationsScreenState extends State<NearbyLocationsScreen> {
   LocationCategory? _selectedCategory;
 
-  List<Location> get _locations => _selectedCategory == null
-      ? CairoLocations.all
-      : CairoLocations.byCategory(_selectedCategory!);
+  List<Location> get _locations =>
+      _selectedCategory == null
+          ? CairoLocations.all
+          : CairoLocations.byCategory(_selectedCategory!);
 
   void _openDetails(Location location) {
-    Navigator.of(context).pushNamed(
-      AppRoutes.locationDetails,
-      arguments: location,
-    );
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.locationDetails, arguments: location);
   }
 
   @override
@@ -41,9 +41,7 @@ class _NearbyLocationsScreenState extends State<NearbyLocationsScreen> {
     return Scaffold(
       backgroundColor: HcColors.night,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: const Text('Nearby Locations'),
-      ),
+      appBar: AppBar(title: const Text('Nearby Locations')),
       body: ProfileBackdrop(
         child: SafeArea(
           child: Center(
@@ -90,12 +88,14 @@ class _NearbyLocationsScreenState extends State<NearbyLocationsScreen> {
                             child: _CategoryChip(
                               label: category.label,
                               selected: _selectedCategory == category,
-                              onTap: () => setState(
-                                () => _selectedCategory =
-                                    _selectedCategory == category
-                                        ? null
-                                        : category,
-                              ),
+                              onTap:
+                                  () => setState(
+                                    () =>
+                                        _selectedCategory =
+                                            _selectedCategory == category
+                                                ? null
+                                                : category,
+                                  ),
                             ),
                           ),
                       ],
@@ -197,14 +197,15 @@ class _NearbyLocationCard extends StatelessWidget {
                     Image.asset(
                       location.image,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Image.asset(
-                        CairoLocations.mapImageAsset,
-                        fit: BoxFit.cover,
-                        alignment: Alignment(
-                          mapRel.dx * 2 - 1,
-                          mapRel.dy * 2 - 1,
-                        ),
-                      ),
+                      errorBuilder:
+                          (_, __, ___) => Image.asset(
+                            CairoLocations.mapImageAsset,
+                            fit: BoxFit.cover,
+                            alignment: Alignment(
+                              mapRel.dx * 2 - 1,
+                              mapRel.dy * 2 - 1,
+                            ),
+                          ),
                     ),
                     DecoratedBox(
                       decoration: BoxDecoration(

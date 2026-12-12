@@ -27,9 +27,9 @@ class TestPageItem {
     this.routeName,
     this.builder,
   }) : assert(
-          routeName != null || builder != null,
-          'Provide either routeName or builder.',
-        );
+         routeName != null || builder != null,
+         'Provide either routeName or builder.',
+       );
 
   final String title;
   final String? subtitle;
@@ -110,9 +110,7 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
     if (item.routeName != null) {
       Navigator.of(context).pushNamed(item.routeName!);
     } else if (item.builder != null) {
-      Navigator.of(context).push(
-        HcPageRoute<void>(builder: item.builder!),
-      );
+      Navigator.of(context).push(HcPageRoute<void>(builder: item.builder!));
     }
   }
 
@@ -146,12 +144,13 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
     return Scaffold(
       backgroundColor: HcColors.night,
       extendBodyBehindAppBar: true,
-      appBar: canPop
-          ? AppBar(
-              leading: GamificationVisuals.maybeBackButton(context),
-              title: const Text('Testing Hub'),
-            )
-          : null,
+      appBar:
+          canPop
+              ? AppBar(
+                leading: GamificationVisuals.maybeBackButton(context),
+                title: const Text('Testing Hub'),
+              )
+              : null,
       body: Stack(
         children: [
           const Positioned.fill(child: CairoBackdrop(skylineHeight: .26)),
@@ -184,7 +183,9 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                             ? 'Testing Home — launch screens below.'
                             : 'Lv ${g.levelInfo.level} · ${g.levelInfo.totalXp} XP · ${g.streakInfo.currentStreak}d Streak · $unread unread',
                         textAlign: TextAlign.center,
-                        style: HcText.caption.copyWith(color: HcColors.goldLight),
+                        style: HcText.caption.copyWith(
+                          color: HcColors.goldLight,
+                        ),
                       ),
                       const SizedBox(height: HcSpace.md),
 
@@ -192,7 +193,7 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                       if (scope != null && holder != null) ...[
                         HcCard(
                           translucent: true,
-          blur: false,
+                          blur: false,
                           padding: const EdgeInsets.symmetric(
                             horizontal: HcSpace.md,
                             vertical: HcSpace.sm,
@@ -248,15 +249,17 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                                   alignment: Alignment.centerRight,
                                   child: TextButton.icon(
                                     onPressed: () async {
-                                      final messenger =
-                                          ScaffoldMessenger.of(context);
+                                      final messenger = ScaffoldMessenger.of(
+                                        context,
+                                      );
                                       await scope.resetSandbox();
                                       if (mounted) {
                                         setState(() {});
                                         messenger.showSnackBar(
                                           const SnackBar(
-                                            content:
-                                                Text('Sandbox data reset!'),
+                                            content: Text(
+                                              'Sandbox data reset!',
+                                            ),
                                           ),
                                         );
                                       }
@@ -280,9 +283,10 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                       for (final item in TestingHomeScreen._testPages) ...[
                         _TestPageButton(
                           item: item,
-                          badgeCount: item.routeName == AppRoutes.notifications
-                              ? unread
-                              : 0,
+                          badgeCount:
+                              item.routeName == AppRoutes.notifications
+                                  ? unread
+                                  : 0,
                           onPressed: () => _openItem(context, item),
                         ),
                         const SizedBox(height: HcSpace.sm),
@@ -293,7 +297,7 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                         const HcSectionLabel('Manual Test Simulator'),
                         HcCard(
                           translucent: true,
-          blur: false,
+                          blur: false,
                           padding: const EdgeInsets.all(HcSpace.md),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -310,82 +314,89 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                                   _SimChip(
                                     label: '+50 XP Landmark',
                                     icon: Icons.place_outlined,
-                                    onTap: () => _runSimulatedAction(
-                                      'Simulated landmark discovery (+50 XP)',
-                                      () => g.trackEvent(
-                                        GamificationEvent.landmarkDiscovered(
-                                          landmarkId: 'sim-lm-${++_simCounter}',
-                                          landmarkName:
-                                              'Al-Muizz Gate #$_simCounter',
+                                    onTap:
+                                        () => _runSimulatedAction(
+                                          'Simulated landmark discovery (+50 XP)',
+                                          () => g.trackEvent(
+                                            GamificationEvent.landmarkDiscovered(
+                                              landmarkId:
+                                                  'sim-lm-${++_simCounter}',
+                                              landmarkName:
+                                                  'Al-Muizz Gate #$_simCounter',
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
                                   ),
                                   _SimChip(
                                     label: '+150 XP Quest',
                                     icon: Icons.vpn_key_outlined,
-                                    onTap: () => _runSimulatedAction(
-                                      'Simulated quest completion (+150 XP)',
-                                      () => g.trackEvent(
-                                        GamificationEvent.questCompleted(
-                                          questId: 'sim-q-${++_simCounter}',
-                                          questTitle:
-                                              'Citadel Mystery #$_simCounter',
+                                    onTap:
+                                        () => _runSimulatedAction(
+                                          'Simulated quest completion (+150 XP)',
+                                          () => g.trackEvent(
+                                            GamificationEvent.questCompleted(
+                                              questId: 'sim-q-${++_simCounter}',
+                                              questTitle:
+                                                  'Citadel Mystery #$_simCounter',
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
                                   ),
                                   _SimChip(
                                     label: '+75 XP Photo',
                                     icon: Icons.photo_camera_outlined,
-                                    onTap: () => _runSimulatedAction(
-                                      'Simulated photo challenge (+75 XP)',
-                                      () => g.trackEvent(
-                                        GamificationEvent
-                                            .photoChallengeSubmitted(
-                                          challengeId:
-                                              'sim-photo-${++_simCounter}',
-                                          title:
-                                              'Bab Zuweila Shot #$_simCounter',
+                                    onTap:
+                                        () => _runSimulatedAction(
+                                          'Simulated photo challenge (+75 XP)',
+                                          () => g.trackEvent(
+                                            GamificationEvent.photoChallengeSubmitted(
+                                              challengeId:
+                                                  'sim-photo-${++_simCounter}',
+                                              title:
+                                                  'Bab Zuweila Shot #$_simCounter',
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
                                   ),
                                   _SimChip(
                                     label: '+40 XP Story',
                                     icon: Icons.auto_stories_outlined,
-                                    onTap: () => _runSimulatedAction(
-                                      'Simulated story unlock (+40 XP)',
-                                      () => g.trackEvent(
-                                        GamificationEvent.storyUnlocked(
-                                          storyId: 'sim-story-${++_simCounter}',
-                                          storyTitle:
-                                              'Tale of Cairo #$_simCounter',
+                                    onTap:
+                                        () => _runSimulatedAction(
+                                          'Simulated story unlock (+40 XP)',
+                                          () => g.trackEvent(
+                                            GamificationEvent.storyUnlocked(
+                                              storyId:
+                                                  'sim-story-${++_simCounter}',
+                                              storyTitle:
+                                                  'Tale of Cairo #$_simCounter',
+                                            ),
+                                          ),
                                         ),
-                                      ),
-                                    ),
                                   ),
                                   _SimChip(
                                     label: 'Daily Check-In',
                                     icon: Icons.local_fire_department_outlined,
-                                    onTap: () => _runSimulatedAction(
-                                      'Daily check-in recorded!',
-                                      g.recordDailyCheckIn,
-                                    ),
+                                    onTap:
+                                        () => _runSimulatedAction(
+                                          'Daily check-in recorded!',
+                                          g.recordDailyCheckIn,
+                                        ),
                                   ),
                                   _SimChip(
                                     label: 'Test Notification',
                                     icon: Icons.notifications_active_outlined,
-                                    onTap: () => _runSimulatedAction(
-                                      'Test notification pushed!',
-                                      () => scope.notifications.pushNotification(
-                                        type: NotificationType.system,
-                                        title:
-                                            'Cairo Explorer Alert #${++_simCounter}',
-                                        body:
-                                            'Tap to verify mark-as-read or swipe to dismiss.',
-                                      ),
-                                    ),
+                                    onTap:
+                                        () => _runSimulatedAction(
+                                          'Test notification pushed!',
+                                          () => scope.notifications.pushNotification(
+                                            type: NotificationType.system,
+                                            title:
+                                                'Cairo Explorer Alert #${++_simCounter}',
+                                            body:
+                                                'Tap to verify mark-as-read or swipe to dismiss.',
+                                          ),
+                                        ),
                                   ),
                                 ],
                               ),
@@ -402,8 +413,10 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                         label: 'My Profile',
                         icon: Icons.person_outline,
                         trailingArrow: true,
-                        onPressed: () =>
-                            Navigator.of(context).pushNamed(AppRoutes.profile),
+                        onPressed:
+                            () => Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.profile),
                       ),
                       const SizedBox(height: HcSpace.sm),
                       Row(
@@ -412,8 +425,10 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                             child: HcButton(
                               label: 'Edit Profile',
                               variant: HcButtonVariant.outline,
-                              onPressed: () => Navigator.of(context)
-                                  .pushNamed(AppRoutes.editProfile),
+                              onPressed:
+                                  () => Navigator.of(
+                                    context,
+                                  ).pushNamed(AppRoutes.editProfile),
                             ),
                           ),
                           const SizedBox(width: HcSpace.sm),
@@ -421,8 +436,10 @@ class _TestingHomeScreenState extends State<TestingHomeScreen> {
                             child: HcButton(
                               label: 'Settings',
                               variant: HcButtonVariant.outline,
-                              onPressed: () => Navigator.of(context)
-                                  .pushNamed(AppRoutes.settings),
+                              onPressed:
+                                  () => Navigator.of(
+                                    context,
+                                  ).pushNamed(AppRoutes.settings),
                             ),
                           ),
                         ],
@@ -483,8 +500,10 @@ class _TestPageButton extends StatelessWidget {
               ),
               if (badgeCount > 0) ...[
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: HcColors.gold,
                     borderRadius: BorderRadius.circular(999),

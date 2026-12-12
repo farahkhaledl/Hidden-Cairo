@@ -58,7 +58,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     setState(() => _submitting = true);
     try {
       await AuthScope.read(context).auth.sendPasswordReset(_email.text);
-      if (mounted) setState(() => _sentTo = Validators.normaliseEmail(_email.text));
+      if (mounted)
+        setState(() => _sentTo = Validators.normaliseEmail(_email.text));
     } on AuthFailure catch (f) {
       if (mounted) setState(() => _error = f);
     } finally {
@@ -72,57 +73,68 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return AuthScaffold(
       showBack: true,
       title: sent ? 'Check your inbox' : 'Forgot your password?',
-      subtitle: sent
-          ? 'If an account exists for this email, a reset link is on its way.'
-          : 'Enter the email you registered with and we’ll send you a secure link to set a new password.',
+      subtitle:
+          sent
+              ? 'If an account exists for this email, a reset link is on its way.'
+              : 'Enter the email you registered with and we’ll send you a secure link to set a new password.',
       child: AnimatedSwitcher(
         duration: HcMotion.of(context, HcMotion.medium),
-        child: sent
-            ? EmailSentPanel(
-                key: const ValueKey('sent'),
-                email: _sentTo!,
-                message: 'Reset instructions were sent to',
-                hint: 'Open the link on this phone. It expires after a short time.',
-                onResend: () => AuthScope.read(context).auth.sendPasswordReset(_sentTo!),
-                primaryLabel: 'Back to Log In',
-                onPrimary: () => Navigator.of(context).maybePop(),
-              )
-            : HcShake(
-                key: _shakeKey,
-                child: Form(
-                  key: _formKey,
-                  autovalidateMode: _submitted
-                      ? AutovalidateMode.onUserInteraction
-                      : AutovalidateMode.disabled,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (_error != null) ...[
-                      HcInlineMessage(message: _error!.message),
-                      const SizedBox(height: HcSpace.md),
-                    ],
-                    HcTextField(
-                      fieldKey: const Key('forgot_email'),
-                      controller: _email,
-                      label: 'Email',
-                      hint: 'name@example.com',
-                      icon: Icons.mail_outline_rounded,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.send,
-                      autofillHints: const [AutofillHints.email],
-                      validator: Validators.email,
-                      enabled: !_submitting,
-                      onFieldSubmitted: (_) => _submit(),
+        child:
+            sent
+                ? EmailSentPanel(
+                  key: const ValueKey('sent'),
+                  email: _sentTo!,
+                  message: 'Reset instructions were sent to',
+                  hint:
+                      'Open the link on this phone. It expires after a short time.',
+                  onResend:
+                      () => AuthScope.read(
+                        context,
+                      ).auth.sendPasswordReset(_sentTo!),
+                  primaryLabel: 'Back to Log In',
+                  onPrimary: () => Navigator.of(context).maybePop(),
+                )
+                : HcShake(
+                  key: _shakeKey,
+                  child: Form(
+                    key: _formKey,
+                    autovalidateMode:
+                        _submitted
+                            ? AutovalidateMode.onUserInteraction
+                            : AutovalidateMode.disabled,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_error != null) ...[
+                          HcInlineMessage(message: _error!.message),
+                          const SizedBox(height: HcSpace.md),
+                        ],
+                        HcTextField(
+                          fieldKey: const Key('forgot_email'),
+                          controller: _email,
+                          label: 'Email',
+                          hint: 'name@example.com',
+                          icon: Icons.mail_outline_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.send,
+                          autofillHints: const [AutofillHints.email],
+                          validator: Validators.email,
+                          enabled: !_submitting,
+                          onFieldSubmitted: (_) => _submit(),
+                        ),
+                        const SizedBox(height: HcSpace.lg),
+                        HcButton(
+                          key: const Key('forgot_submit'),
+                          label: 'Send Reset Link',
+                          icon: Icons.send_rounded,
+                          loading: _submitting,
+                          onPressed:
+                              _email.text.trim().isEmpty ? null : _submit,
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: HcSpace.lg),
-                    HcButton(
-                      key: const Key('forgot_submit'),
-                      label: 'Send Reset Link',
-                      icon: Icons.send_rounded,
-                      loading: _submitting,
-                      onPressed: _email.text.trim().isEmpty ? null : _submit,
-                    ),
-                  ]),
+                  ),
                 ),
-              ),
       ),
     );
   }

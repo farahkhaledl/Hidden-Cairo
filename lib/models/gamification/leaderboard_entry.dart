@@ -55,12 +55,14 @@ class LeaderboardEntry {
     return LeaderboardEntry(
       rank: (map['rank'] as num?)?.toInt() ?? 0,
       userId: userId,
-      displayName: (map['display_name'] as String?)?.trim().isNotEmpty == true
-          ? (map['display_name'] as String).trim()
-          : 'Explorer',
-      avatarPath: (map['avatar_path'] as String?)?.trim().isNotEmpty == true
-          ? (map['avatar_path'] as String).trim()
-          : null,
+      displayName:
+          (map['display_name'] as String?)?.trim().isNotEmpty == true
+              ? (map['display_name'] as String).trim()
+              : 'Explorer',
+      avatarPath:
+          (map['avatar_path'] as String?)?.trim().isNotEmpty == true
+              ? (map['avatar_path'] as String).trim()
+              : null,
       xp: (map['xp'] as num?)?.toInt() ?? 0,
       level: (map['level'] as num?)?.toInt() ?? 1,
       pinnedBadgeCode: map['pinned_badge_code'] as String?,
@@ -74,17 +76,15 @@ class LeaderboardEntry {
     int? xp,
     int? level,
     bool? isCurrentUser,
-  }) =>
-      LeaderboardEntry(
-        rank: rank ?? this.rank,
-        userId: userId,
-        displayName: displayName,
-        avatarPath: avatarPath,
-        avatarUrl: avatarUrl ?? this.avatarUrl,
-        xp: xp ?? this.xp,
-        level: level ?? this.level,
-        pinnedBadgeCode: pinnedBadgeCode,
-        isCurrentUser: isCurrentUser ?? this.isCurrentUser,
-      );
+  }) => LeaderboardEntry(
+    rank: rank ?? this.rank,
+    userId: userId,
+    displayName: displayName,
+    avatarPath: avatarPath,
+    avatarUrl: avatarUrl ?? this.avatarUrl,
+    xp: xp ?? this.xp,
+    level: level ?? this.level,
+    pinnedBadgeCode: pinnedBadgeCode,
+    isCurrentUser: isCurrentUser ?? this.isCurrentUser,
+  );
 }
-

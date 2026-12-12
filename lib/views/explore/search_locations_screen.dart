@@ -55,10 +55,11 @@ class _SearchLocationsScreenState extends State<SearchLocationsScreen> {
   Future<void> _openFilterPage() async {
     final updated = await Navigator.of(context).push<Set<LocationCategory>>(
       HcPageRoute<Set<LocationCategory>>(
-        builder: (_) => FilterLocationsScreen(
-          initialCategories: _selectedCategories,
-          returnOnApply: true,
-        ),
+        builder:
+            (_) => FilterLocationsScreen(
+              initialCategories: _selectedCategories,
+              returnOnApply: true,
+            ),
       ),
     );
     if (updated != null && mounted) {
@@ -133,17 +134,18 @@ class _SearchLocationsScreenState extends State<SearchLocationsScreen> {
                                 size: 20,
                                 color: HcColors.gold,
                               ),
-                              suffixIcon: hasQuery
-                                  ? IconButton(
-                                      tooltip: 'Clear search',
-                                      icon: const Icon(
-                                        Icons.close_rounded,
-                                        size: 20,
-                                        color: HcColors.sand,
-                                      ),
-                                      onPressed: _clearQueryOnly,
-                                    )
-                                  : null,
+                              suffixIcon:
+                                  hasQuery
+                                      ? IconButton(
+                                        tooltip: 'Clear search',
+                                        icon: const Icon(
+                                          Icons.close_rounded,
+                                          size: 20,
+                                          color: HcColors.sand,
+                                        ),
+                                        onPressed: _clearQueryOnly,
+                                      )
+                                      : null,
                             ),
                           ),
                         ),
@@ -152,23 +154,26 @@ class _SearchLocationsScreenState extends State<SearchLocationsScreen> {
                           height: 54,
                           width: 54,
                           decoration: BoxDecoration(
-                            color: _selectedCategories.isNotEmpty
-                                ? HcColors.gold
-                                : HcColors.plumRaised,
+                            color:
+                                _selectedCategories.isNotEmpty
+                                    ? HcColors.gold
+                                    : HcColors.plumRaised,
                             borderRadius: BorderRadius.circular(HcRadii.field),
                             border: Border.all(
-                              color: _selectedCategories.isNotEmpty
-                                  ? HcColors.goldLight
-                                  : HcColors.goldHairline,
+                              color:
+                                  _selectedCategories.isNotEmpty
+                                      ? HcColors.goldLight
+                                      : HcColors.goldHairline,
                             ),
                           ),
                           child: IconButton(
                             tooltip: 'Filter locations',
                             icon: Icon(
                               Icons.tune_rounded,
-                              color: _selectedCategories.isNotEmpty
-                                  ? HcColors.plumDeep
-                                  : HcColors.goldLight,
+                              color:
+                                  _selectedCategories.isNotEmpty
+                                      ? HcColors.plumDeep
+                                      : HcColors.goldLight,
                             ),
                             onPressed: _openFilterPage,
                           ),
@@ -187,8 +192,8 @@ class _SearchLocationsScreenState extends State<SearchLocationsScreen> {
                         _FilterChip(
                           label: 'All',
                           selected: _selectedCategories.isEmpty,
-                          onTap: () =>
-                              setState(() => _selectedCategories.clear()),
+                          onTap:
+                              () => setState(() => _selectedCategories.clear()),
                         ),
                         for (final category in LocationCategory.values)
                           Padding(
@@ -232,34 +237,36 @@ class _SearchLocationsScreenState extends State<SearchLocationsScreen> {
                     ),
                   ),
                   Expanded(
-                    child: results.isEmpty
-                        ? _EmptySearchState(
-                            query: query,
-                            onClear: _clearSearch,
-                          )
-                        : ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(
-                              HcSpace.lg,
-                              HcSpace.sm,
-                              HcSpace.lg,
-                              HcSpace.xxl,
-                            ),
-                            itemCount: results.length,
-                            itemBuilder: (context, index) {
-                              final location = results[index];
-                              return HcEntrance(
-                                key: ValueKey(location.id),
-                                index: index,
-                                child: _SearchResultCard(
-                                  location: location,
-                                  onTap: () => Navigator.of(context).pushNamed(
-                                    AppRoutes.locationDetails,
-                                    arguments: location,
+                    child:
+                        results.isEmpty
+                            ? _EmptySearchState(
+                              query: query,
+                              onClear: _clearSearch,
+                            )
+                            : ListView.builder(
+                              padding: const EdgeInsets.fromLTRB(
+                                HcSpace.lg,
+                                HcSpace.sm,
+                                HcSpace.lg,
+                                HcSpace.xxl,
+                              ),
+                              itemCount: results.length,
+                              itemBuilder: (context, index) {
+                                final location = results[index];
+                                return HcEntrance(
+                                  key: ValueKey(location.id),
+                                  index: index,
+                                  child: _SearchResultCard(
+                                    location: location,
+                                    onTap:
+                                        () => Navigator.of(context).pushNamed(
+                                          AppRoutes.locationDetails,
+                                          arguments: location,
+                                        ),
                                   ),
-                                ),
-                              );
-                            },
-                          ),
+                                );
+                              },
+                            ),
                   ),
                 ],
               ),
@@ -272,10 +279,7 @@ class _SearchLocationsScreenState extends State<SearchLocationsScreen> {
 }
 
 class _SearchResultCard extends StatelessWidget {
-  const _SearchResultCard({
-    required this.location,
-    required this.onTap,
-  });
+  const _SearchResultCard({required this.location, required this.onTap});
 
   final Location location;
   final VoidCallback onTap;
@@ -307,14 +311,15 @@ class _SearchResultCard extends StatelessWidget {
                       child: Image.asset(
                         location.image,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Image.asset(
-                          CairoLocations.mapImageAsset,
-                          fit: BoxFit.cover,
-                          alignment: Alignment(
-                            mapRel.dx * 2 - 1,
-                            mapRel.dy * 2 - 1,
-                          ),
-                        ),
+                        errorBuilder:
+                            (_, __, ___) => Image.asset(
+                              CairoLocations.mapImageAsset,
+                              fit: BoxFit.cover,
+                              alignment: Alignment(
+                                mapRel.dx * 2 - 1,
+                                mapRel.dy * 2 - 1,
+                              ),
+                            ),
                       ),
                     ),
                   ),
@@ -382,10 +387,7 @@ class _SearchResultCard extends StatelessWidget {
 }
 
 class _EmptySearchState extends StatelessWidget {
-  const _EmptySearchState({
-    required this.query,
-    required this.onClear,
-  });
+  const _EmptySearchState({required this.query, required this.onClear});
 
   final String query;
   final VoidCallback onClear;

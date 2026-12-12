@@ -32,7 +32,7 @@ class LevelProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = HcCard(
       translucent: true,
-          blur: false,
+      blur: false,
       padding: EdgeInsets.all(compact ? HcSpace.md : HcSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,10 +83,7 @@ class LevelProgressCard extends StatelessWidget {
                 ),
               ),
               if (onTap != null)
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: HcColors.gold,
-                ),
+                const Icon(Icons.chevron_right_rounded, color: HcColors.gold),
             ],
           ),
           const SizedBox(height: HcSpace.md),
@@ -94,17 +91,17 @@ class LevelProgressCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(end: levelInfo.progress),
-              duration: HcMotion.of(
-                context,
-                const Duration(milliseconds: 460),
-              ),
+              duration: HcMotion.of(context, const Duration(milliseconds: 460)),
               curve: HcMotion.emphasized,
-              builder: (context, value, _) => LinearProgressIndicator(
-                value: value,
-                minHeight: 8,
-                backgroundColor: HcColors.plumRaised,
-                valueColor: const AlwaysStoppedAnimation<Color>(HcColors.gold),
-              ),
+              builder:
+                  (context, value, _) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 8,
+                    backgroundColor: HcColors.plumRaised,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      HcColors.gold,
+                    ),
+                  ),
             ),
           ),
           const SizedBox(height: HcSpace.xs),

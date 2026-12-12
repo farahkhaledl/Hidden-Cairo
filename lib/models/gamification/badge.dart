@@ -64,11 +64,7 @@ class GamificationBadge {
 
 /// Combined catalog badge + the signed-in user's ownership and pin status.
 class UserBadge {
-  const UserBadge({
-    required this.badge,
-    this.earnedAt,
-    this.isPinned = false,
-  });
+  const UserBadge({required this.badge, this.earnedAt, this.isPinned = false});
 
   final GamificationBadge badge;
   final DateTime? earnedAt;
@@ -76,14 +72,9 @@ class UserBadge {
 
   bool get isEarned => earnedAt != null;
 
-  UserBadge copyWith({
-    DateTime? earnedAt,
-    bool? isPinned,
-  }) =>
-      UserBadge(
-        badge: badge,
-        earnedAt: earnedAt ?? this.earnedAt,
-        isPinned: isPinned ?? this.isPinned,
-      );
+  UserBadge copyWith({DateTime? earnedAt, bool? isPinned}) => UserBadge(
+    badge: badge,
+    earnedAt: earnedAt ?? this.earnedAt,
+    isPinned: isPinned ?? this.isPinned,
+  );
 }
-

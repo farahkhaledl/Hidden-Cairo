@@ -59,7 +59,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     try {
       await AuthScope.read(context).auth.completePasswordReset(_password.text);
       TextInput.finishAutofillContext();
-      messenger.showSnackBar(const SnackBar(content: Text('Password updated. Welcome back!')));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Password updated. Welcome back!')),
+      );
     } on AuthFailure catch (f) {
       if (!mounted) return;
       setState(() => _error = f);
@@ -89,48 +91,57 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           child: Form(
             key: _formKey,
             autovalidateMode:
-                _submitted ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              if (_error != null) ...[
-                HcInlineMessage(message: _error!.message),
+                _submitted
+                    ? AutovalidateMode.onUserInteraction
+                    : AutovalidateMode.disabled,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_error != null) ...[
+                  HcInlineMessage(message: _error!.message),
+                  const SizedBox(height: HcSpace.md),
+                ],
+                HcTextField(
+                  fieldKey: const Key('reset_password'),
+                  controller: _password,
+                  label: 'New password',
+                  icon: Icons.lock_outline_rounded,
+                  obscurable: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.newPassword],
+                  maxLength: Validators.passwordMax,
+                  validator: Validators.newPassword,
+                  enabled: !_submitting,
+                ),
+                const SizedBox(height: HcSpace.sm),
+                PasswordStrengthMeter(password: _password.text),
                 const SizedBox(height: HcSpace.md),
+                HcTextField(
+                  fieldKey: const Key('reset_confirm'),
+                  controller: _confirm,
+                  label: 'Confirm new password',
+                  icon: Icons.lock_reset_rounded,
+                  obscurable: true,
+                  keyboardType: TextInputType.visiblePassword,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.newPassword],
+                  validator:
+                      (v) => Validators.confirmPassword(v, _password.text),
+                  enabled: !_submitting,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+                const SizedBox(height: HcSpace.lg),
+                HcButton(
+                  label: 'Save Password',
+                  loading: _submitting,
+                  onPressed:
+                      _password.text.isEmpty || _confirm.text.isEmpty
+                          ? null
+                          : _submit,
+                ),
               ],
-              HcTextField(
-                fieldKey: const Key('reset_password'),
-                controller: _password,
-                label: 'New password',
-                icon: Icons.lock_outline_rounded,
-                obscurable: true,
-                keyboardType: TextInputType.visiblePassword,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.newPassword],
-                maxLength: Validators.passwordMax,
-                validator: Validators.newPassword,
-                enabled: !_submitting,
-              ),
-              const SizedBox(height: HcSpace.sm),
-              PasswordStrengthMeter(password: _password.text),
-              const SizedBox(height: HcSpace.md),
-              HcTextField(
-                fieldKey: const Key('reset_confirm'),
-                controller: _confirm,
-                label: 'Confirm new password',
-                icon: Icons.lock_reset_rounded,
-                obscurable: true,
-                keyboardType: TextInputType.visiblePassword,
-                textInputAction: TextInputAction.done,
-                autofillHints: const [AutofillHints.newPassword],
-                validator: (v) => Validators.confirmPassword(v, _password.text),
-                enabled: !_submitting,
-                onFieldSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: HcSpace.lg),
-              HcButton(
-                label: 'Save Password',
-                loading: _submitting,
-                onPressed: _password.text.isEmpty || _confirm.text.isEmpty ? null : _submit,
-              ),
-            ]),
+            ),
           ),
         ),
       ),

@@ -9,10 +9,7 @@ import '../../../models/gamification/leaderboard_entry.dart';
 
 /// Top-3 explorer podium rendered at the top of [LeaderboardScreen].
 class LeaderboardPodium extends StatelessWidget {
-  const LeaderboardPodium({
-    super.key,
-    required this.topThree,
-  });
+  const LeaderboardPodium({super.key, required this.topThree});
 
   final List<LeaderboardEntry> topThree;
 
@@ -26,7 +23,7 @@ class LeaderboardPodium extends StatelessWidget {
 
     return HcCard(
       translucent: true,
-          blur: false,
+      blur: false,
       padding: const EdgeInsets.fromLTRB(
         HcSpace.md,
         HcSpace.lg,
@@ -37,14 +34,15 @@ class LeaderboardPodium extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: second == null
-                ? const SizedBox.shrink()
-                : _PodiumSlot(
-                    entry: second,
-                    rankColor: const Color(0xFFC4CED4),
-                    avatarSize: 52,
-                    barHeight: 54,
-                  ),
+            child:
+                second == null
+                    ? const SizedBox.shrink()
+                    : _PodiumSlot(
+                      entry: second,
+                      rankColor: const Color(0xFFC4CED4),
+                      avatarSize: 52,
+                      barHeight: 54,
+                    ),
           ),
           const SizedBox(width: HcSpace.sm),
           Expanded(
@@ -57,14 +55,15 @@ class LeaderboardPodium extends StatelessWidget {
           ),
           const SizedBox(width: HcSpace.sm),
           Expanded(
-            child: third == null
-                ? const SizedBox.shrink()
-                : _PodiumSlot(
-                    entry: third,
-                    rankColor: HcColors.bronze,
-                    avatarSize: 52,
-                    barHeight: 42,
-                  ),
+            child:
+                third == null
+                    ? const SizedBox.shrink()
+                    : _PodiumSlot(
+                      entry: third,
+                      rankColor: HcColors.bronze,
+                      avatarSize: 52,
+                      barHeight: 42,
+                    ),
           ),
         ],
       ),
@@ -113,9 +112,7 @@ class _PodiumSlot extends StatelessWidget {
           width: double.infinity,
           decoration: BoxDecoration(
             color: rankColor.withValues(alpha: 0.18),
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(12),
-            ),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             border: Border.all(color: rankColor.withValues(alpha: 0.65)),
           ),
           alignment: Alignment.center,
@@ -128,4 +125,3 @@ class _PodiumSlot extends StatelessWidget {
     );
   }
 }
-

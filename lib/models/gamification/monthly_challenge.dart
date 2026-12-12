@@ -57,14 +57,18 @@ class MonthlyChallenge {
     }
     final rawDate = map['active_month'] ?? map['active_date'];
     final parsed =
-        DateTime.tryParse(rawDate?.toString() ?? '')?.toLocal() ?? DateTime.now();
+        DateTime.tryParse(rawDate?.toString() ?? '')?.toLocal() ??
+        DateTime.now();
     return MonthlyChallenge(
       id: id,
       code: code,
       title: (map['title'] as String?)?.trim() ?? code,
       description: (map['description'] as String?)?.trim() ?? '',
       type: MonthlyChallengeType.fromDb(map['challenge_type']),
-      targetValue: ((map['target_value'] as num?)?.toInt() ?? 1).clamp(1, 10000),
+      targetValue: ((map['target_value'] as num?)?.toInt() ?? 1).clamp(
+        1,
+        10000,
+      ),
       xpReward: (map['xp_reward'] as num?)?.toInt() ?? 0,
       activeMonth: monthStart(parsed),
     );
@@ -102,12 +106,10 @@ class UserMonthlyChallenge {
     int? progress,
     DateTime? completedAt,
     DateTime? claimedAt,
-  }) =>
-      UserMonthlyChallenge(
-        challenge: challenge,
-        progress: progress ?? this.progress,
-        completedAt: completedAt ?? this.completedAt,
-        claimedAt: claimedAt ?? this.claimedAt,
-      );
+  }) => UserMonthlyChallenge(
+    challenge: challenge,
+    progress: progress ?? this.progress,
+    completedAt: completedAt ?? this.completedAt,
+    claimedAt: claimedAt ?? this.claimedAt,
+  );
 }
-

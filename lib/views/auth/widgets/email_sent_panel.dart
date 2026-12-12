@@ -77,35 +77,44 @@ class _EmailSentPanelState extends State<EmailSentPanel> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Container(
-        width: 64,
-        height: 64,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: HcColors.goldBorder),
-          color: HcColors.plumAccent.withValues(alpha: .35),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: HcColors.goldBorder),
+            color: HcColors.plumAccent.withValues(alpha: .35),
+          ),
+          child: const Icon(
+            Icons.mark_email_read_outlined,
+            color: HcColors.goldLight,
+            size: 30,
+          ),
         ),
-        child: const Icon(Icons.mark_email_read_outlined, color: HcColors.goldLight, size: 30),
-      ),
-      const SizedBox(height: HcSpace.md),
-      Text(widget.message, textAlign: TextAlign.center, style: HcText.body),
-      const SizedBox(height: 4),
-      Text(widget.email,
+        const SizedBox(height: HcSpace.md),
+        Text(widget.message, textAlign: TextAlign.center, style: HcText.body),
+        const SizedBox(height: 4),
+        Text(
+          widget.email,
           textAlign: TextAlign.center,
-          style: HcText.bodyStrong.copyWith(color: HcColors.goldLight)),
-      const SizedBox(height: HcSpace.sm),
-      Text(widget.hint, textAlign: TextAlign.center, style: HcText.caption),
-      const SizedBox(height: HcSpace.lg),
-      HcButton(label: widget.primaryLabel, onPressed: widget.onPrimary),
-      const SizedBox(height: HcSpace.sm),
-      HcButton(
-        label: _remaining > 0 ? 'Resend in ${_remaining}s' : 'Resend email',
-        variant: HcButtonVariant.outline,
-        loading: _sending,
-        onPressed: _remaining > 0 ? null : _resend,
-      ),
-    ]);
+          style: HcText.bodyStrong.copyWith(color: HcColors.goldLight),
+        ),
+        const SizedBox(height: HcSpace.sm),
+        Text(widget.hint, textAlign: TextAlign.center, style: HcText.caption),
+        const SizedBox(height: HcSpace.lg),
+        HcButton(label: widget.primaryLabel, onPressed: widget.onPrimary),
+        const SizedBox(height: HcSpace.sm),
+        HcButton(
+          label: _remaining > 0 ? 'Resend in ${_remaining}s' : 'Resend email',
+          variant: HcButtonVariant.outline,
+          loading: _sending,
+          onPressed: _remaining > 0 ? null : _resend,
+        ),
+      ],
+    );
   }
 }

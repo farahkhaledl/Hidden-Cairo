@@ -16,11 +16,7 @@ import 'widgets/map_location_marker.dart';
 /// Main Home page: full-screen illustrated static map of Historic Cairo with
 /// seven interactive antique-gold landmark markers.
 class ExploreMapScreen extends StatefulWidget {
-  const ExploreMapScreen({
-    super.key,
-    this.onOpenCategories,
-    this.onOpenSearch,
-  });
+  const ExploreMapScreen({super.key, this.onOpenCategories, this.onOpenSearch});
 
   final VoidCallback? onOpenCategories;
   final VoidCallback? onOpenSearch;
@@ -75,10 +71,9 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
   }
 
   void _openLocation(Location location) {
-    Navigator.of(context).pushNamed(
-      AppRoutes.locationDetails,
-      arguments: location,
-    );
+    Navigator.of(
+      context,
+    ).pushNamed(AppRoutes.locationDetails, arguments: location);
   }
 
   void _openSearch() {
@@ -125,11 +120,13 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                   );
                   // Ensure the topmost landmark never sits under the top
                   // header bar or gets clipped by the top edge.
-                  final topClearance = MediaQuery.paddingOf(context).top + 148.0;
+                  final topClearance =
+                      MediaQuery.paddingOf(context).top + 148.0;
                   final topMarkerY = baseRect.top + 0.165 * baseRect.height;
-                  final shiftY = topMarkerY < topClearance
-                      ? topClearance - topMarkerY
-                      : 0.0;
+                  final shiftY =
+                      topMarkerY < topClearance
+                          ? topClearance - topMarkerY
+                          : 0.0;
                   final destRect = baseRect.shift(Offset(0, shiftY));
 
                   return Stack(
@@ -154,10 +151,7 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: [
-                                    HcColors.night,
-                                    Colors.transparent,
-                                  ],
+                                  colors: [HcColors.night, Colors.transparent],
                                 ),
                               ),
                             ),
@@ -215,31 +209,37 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       hasActiveFilter: _activeFilter != null,
                       showFilterBar: _showFilterBar,
                       onSearchTap: _openSearch,
-                      onFilterTap: () =>
-                          setState(() => _showFilterBar = !_showFilterBar),
+                      onFilterTap:
+                          () =>
+                              setState(() => _showFilterBar = !_showFilterBar),
                     ),
                     const SizedBox(height: HcSpace.sm),
                     _QuickAccessRow(
                       activeCategory: _activeFilter,
                       onCategoriesTap: _openCategories,
                       onNearbyTap: _openNearbyLocations,
-                      onClearFilter: _activeFilter == null
-                          ? null
-                          : () => setState(() => _activeFilter = null),
+                      onClearFilter:
+                          _activeFilter == null
+                              ? null
+                              : () => setState(() => _activeFilter = null),
                     ),
                     AnimatedSwitcher(
                       duration: HcMotion.of(context, HcMotion.fast),
-                      child: _showFilterBar
-                          ? Padding(
-                              key: const ValueKey('filter-bar'),
-                              padding: const EdgeInsets.only(top: HcSpace.sm),
-                              child: _CategoryFilterStrip(
-                                selected: _activeFilter,
-                                onSelect: (cat) =>
-                                    setState(() => _activeFilter = cat),
+                      child:
+                          _showFilterBar
+                              ? Padding(
+                                key: const ValueKey('filter-bar'),
+                                padding: const EdgeInsets.only(top: HcSpace.sm),
+                                child: _CategoryFilterStrip(
+                                  selected: _activeFilter,
+                                  onSelect:
+                                      (cat) =>
+                                          setState(() => _activeFilter = cat),
+                                ),
+                              )
+                              : const SizedBox.shrink(
+                                key: ValueKey('no-filter'),
                               ),
-                            )
-                          : const SizedBox.shrink(key: ValueKey('no-filter')),
                     ),
                   ],
                 ),
@@ -256,7 +256,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
     Rect destRect, {
     required int index,
   }) {
-    final rel = CairoLocations.mapPositions[location.id] ?? const Offset(0.5, 0.5);
+    final rel =
+        CairoLocations.mapPositions[location.id] ?? const Offset(0.5, 0.5);
     const markerSize = 64.0;
     final left = destRect.left + rel.dx * destRect.width - markerSize / 2;
     final top = destRect.top + rel.dy * destRect.height - markerSize / 2;
@@ -357,7 +358,8 @@ class _HeaderIconButton extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: active ? HcColors.gold : HcColors.plumRaised.withValues(alpha: 0.8),
+        color:
+            active ? HcColors.gold : HcColors.plumRaised.withValues(alpha: 0.8),
         border: Border.all(
           color: active ? HcColors.goldLight : HcColors.goldHairline,
         ),
@@ -438,9 +440,10 @@ class _ActionPill extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Material(
-          color: highlighted
-              ? HcColors.gold.withValues(alpha: 0.9)
-              : HcColors.plum.withValues(alpha: 0.78),
+          color:
+              highlighted
+                  ? HcColors.gold.withValues(alpha: 0.9)
+                  : HcColors.plum.withValues(alpha: 0.78),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(HcRadii.button),
             side: BorderSide(
@@ -478,10 +481,7 @@ class _ActionPill extends StatelessWidget {
 }
 
 class _CategoryFilterStrip extends StatelessWidget {
-  const _CategoryFilterStrip({
-    required this.selected,
-    required this.onSelect,
-  });
+  const _CategoryFilterStrip({required this.selected, required this.onSelect});
 
   final LocationCategory? selected;
   final ValueChanged<LocationCategory?> onSelect;

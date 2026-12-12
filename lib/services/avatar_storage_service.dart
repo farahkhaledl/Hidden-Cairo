@@ -21,22 +21,28 @@ abstract interface class AvatarStorageService {
 }
 
 class SupabaseAvatarStorageService implements AvatarStorageService {
-  SupabaseAvatarStorageService({SupabaseClient? client}) : _clientOverride = client;
+  SupabaseAvatarStorageService({SupabaseClient? client})
+    : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
   StorageFileApi get _bucket =>
-      (_clientOverride ?? SupabaseService.instance.client)
-          .storage
-          .from(AuthConfig.avatarsBucket);
+      (_clientOverride ?? SupabaseService.instance.client).storage.from(
+        AuthConfig.avatarsBucket,
+      );
 
   /// Small in-memory cache so the same signed URL is reused while valid.
   final Map<String, (String url, DateTime expires)> _urlCache = {};
 
   @override
-  Future<String> upload(String userId, Uint8List bytes, AvatarImageType type) async {
+  Future<String> upload(
+    String userId,
+    Uint8List bytes,
+    AvatarImageType type,
+  ) async {
     // Re-validate at the service boundary (defence in depth).
     AvatarImageValidator.validate(bytes);
-    final path = '$userId/${DateTime.now().millisecondsSinceEpoch}.${type.extension}';
+    final path =
+        '$userId/${DateTime.now().millisecondsSinceEpoch}.${type.extension}';
     try {
       await _bucket
           .uploadBinary(
@@ -60,10 +66,15 @@ class SupabaseAvatarStorageService implements AvatarStorageService {
     final cached = _urlCache[path];
     if (cached != null && cached.$2.isAfter(DateTime.now())) return cached.$1;
     try {
-      final url = await _bucket.createSignedUrl(path, AuthConfig.signedUrlTtlSeconds);
+      final url = await _bucket.createSignedUrl(
+        path,
+        AuthConfig.signedUrlTtlSeconds,
+      );
       _urlCache[path] = (
         url,
-        DateTime.now().add(const Duration(seconds: AuthConfig.signedUrlTtlSeconds - 120)),
+        DateTime.now().add(
+          const Duration(seconds: AuthConfig.signedUrlTtlSeconds - 120),
+        ),
       );
       return url;
     } catch (e) {

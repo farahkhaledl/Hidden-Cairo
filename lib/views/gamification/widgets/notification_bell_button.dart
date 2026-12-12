@@ -16,8 +16,7 @@ class NotificationBellButton extends StatelessWidget {
     final unread = context.unreadNotificationCount;
     return IconButton(
       tooltip: 'Notifications',
-      onPressed: () =>
-          Navigator.of(context).pushNamed(AppRoutes.notifications),
+      onPressed: () => Navigator.of(context).pushNamed(AppRoutes.notifications),
       icon: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -50,4 +49,3 @@ class NotificationBellButton extends StatelessWidget {
     );
   }
 }
-

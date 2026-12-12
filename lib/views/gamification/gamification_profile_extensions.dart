@@ -49,8 +49,10 @@ void registerGamificationProfileExtensions() {
             child: _ProfileStatBox(
               label: 'Total XP',
               value: '${g.summary?.totalXp ?? 0}',
-              onTap: () =>
-                  Navigator.of(context).pushNamed(AppRoutes.xpLevelProgress),
+              onTap:
+                  () => Navigator.of(
+                    context,
+                  ).pushNamed(AppRoutes.xpLevelProgress),
             ),
           ),
           const SizedBox(width: HcSpace.sm),
@@ -115,4 +117,3 @@ class _ProfileStatBox extends StatelessWidget {
     );
   }
 }
-

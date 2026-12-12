@@ -74,13 +74,16 @@ class XpLevelProgressScreen extends StatelessWidget {
                                 Expanded(
                                   child: HcCard(
                                     translucent: true,
-          blur: false,
+                                    blur: false,
                                     padding: const EdgeInsets.all(HcSpace.md),
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text('THIS WEEK', style: HcText.eyebrow),
+                                        Text(
+                                          'THIS WEEK',
+                                          style: HcText.eyebrow,
+                                        ),
                                         const SizedBox(height: 4),
                                         Text(
                                           '${g.summary?.weeklyXp ?? 0} XP',
@@ -94,7 +97,7 @@ class XpLevelProgressScreen extends StatelessWidget {
                                 Expanded(
                                   child: HcCard(
                                     translucent: true,
-          blur: false,
+                                    blur: false,
                                     padding: const EdgeInsets.all(HcSpace.md),
                                     child: Column(
                                       crossAxisAlignment:
@@ -121,12 +124,13 @@ class XpLevelProgressScreen extends StatelessWidget {
                             index: 2,
                             child: HcCard(
                               translucent: true,
-          blur: false,
+                              blur: false,
                               padding: const EdgeInsets.all(HcSpace.md),
                               child: Column(
                                 children: [
                                   for (var i = 0; i < _tiers.length; i++) ...[
-                                    if (i > 0) const Divider(height: HcSpace.md),
+                                    if (i > 0)
+                                      const Divider(height: HcSpace.md),
                                     _TierRow(
                                       minLevel: _tiers[i].minLevel,
                                       title: _tiers[i].title,
@@ -154,7 +158,7 @@ class XpLevelProgressScreen extends StatelessWidget {
                       sliver: SliverToBoxAdapter(
                         child: HcCard(
                           translucent: true,
-          blur: false,
+                          blur: false,
                           padding: const EdgeInsets.all(HcSpace.lg),
                           child: Text(
                             'No XP earned yet. Discover Cairo landmarks, complete quests, or check in daily to earn XP.',
@@ -180,7 +184,7 @@ class XpLevelProgressScreen extends StatelessWidget {
                             padding: const EdgeInsets.only(bottom: HcSpace.sm),
                             child: HcCard(
                               translucent: true,
-          blur: false,
+                              blur: false,
                               padding: const EdgeInsets.symmetric(
                                 horizontal: HcSpace.md,
                                 vertical: HcSpace.sm + 4,
@@ -192,8 +196,9 @@ class XpLevelProgressScreen extends StatelessWidget {
                                     height: 40,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color:
-                                          HcColors.gold.withValues(alpha: 0.14),
+                                      color: HcColors.gold.withValues(
+                                        alpha: 0.14,
+                                      ),
                                     ),
                                     child: Icon(
                                       GamificationVisuals.iconForXpSource(

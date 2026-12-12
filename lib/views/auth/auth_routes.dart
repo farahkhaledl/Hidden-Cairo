@@ -13,11 +13,20 @@ import 'reset_password_screen.dart';
 /// Registers Member 1's screens with the shared [AppRouter].
 void registerAuthRoutes() {
   // Public
-  AppRouter.register(AppRoutes.login, (_, __) => const LoginScreen(), protected: false);
-  AppRouter.register(AppRoutes.register, (_, __) => const RegisterScreen(), protected: false);
+  AppRouter.register(
+    AppRoutes.login,
+    (_, __) => const LoginScreen(),
+    protected: false,
+  );
+  AppRouter.register(
+    AppRoutes.register,
+    (_, __) => const RegisterScreen(),
+    protected: false,
+  );
   AppRouter.register(
     AppRoutes.forgotPassword,
-    (_, args) => ForgotPasswordScreen(initialEmail: args is String ? args : null),
+    (_, args) =>
+        ForgotPasswordScreen(initialEmail: args is String ? args : null),
     protected: false,
   );
   // Only meaningful during a recovery session (AuthGate shows it directly).
@@ -26,9 +35,10 @@ void registerAuthRoutes() {
   // AuthController.completePasswordReset enforces the same rule.
   AppRouter.register(
     AppRoutes.resetPassword,
-    (context, __) => AuthScope.read(context).auth.status == AuthStatus.passwordRecovery
-        ? const ResetPasswordScreen()
-        : const ForgotPasswordScreen(),
+    (context, __) =>
+        AuthScope.read(context).auth.status == AuthStatus.passwordRecovery
+            ? const ResetPasswordScreen()
+            : const ForgotPasswordScreen(),
     protected: false,
   );
 

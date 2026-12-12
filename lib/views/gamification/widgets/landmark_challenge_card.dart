@@ -57,48 +57,67 @@ class _LandmarkChallengeCardState extends State<LandmarkChallengeCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [
-            const Icon(Icons.explore_rounded, color: HcColors.gold),
-            const SizedBox(width: HcSpace.sm),
-            Expanded(child: Text("EXPLORER'S CHALLENGE", style: HcText.eyebrow)),
-            Text(
-              '${g.discoveredLandmarkIds.length}/7 discovered',
-              style: HcText.caption,
-            ),
-          ]),
+          Row(
+            children: [
+              const Icon(Icons.explore_rounded, color: HcColors.gold),
+              const SizedBox(width: HcSpace.sm),
+              Expanded(
+                child: Text("EXPLORER'S CHALLENGE", style: HcText.eyebrow),
+              ),
+              Text(
+                '${g.discoveredLandmarkIds.length}/7 discovered',
+                style: HcText.caption,
+              ),
+            ],
+          ),
           const SizedBox(height: HcSpace.md),
           if (!discovered)
             HcButton(
               label: 'Check in here (+${CairoLandmarkQuests.discoveryXp} XP)',
               icon: Icons.place_rounded,
               loading: g.isMutating,
-              onPressed: g.isMutating
-                  ? null
-                  : () => _run(
+              onPressed:
+                  g.isMutating
+                      ? null
+                      : () => _run(
                         () => g.discoverLandmark(loc),
                         'Discovered ${loc.name}! +${CairoLandmarkQuests.discoveryXp} XP',
                       ),
             )
           else
-            Row(children: [
-              const Icon(Icons.check_circle_rounded,
-                  color: HcColors.success, size: 18),
-              const SizedBox(width: 6),
-              Text('Discovered',
-                  style: HcText.label.copyWith(color: HcColors.success)),
-            ]),
+            Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: HcColors.success,
+                  size: 18,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Discovered',
+                  style: HcText.label.copyWith(color: HcColors.success),
+                ),
+              ],
+            ),
           if (discovered && riddle != null) ...[
             const SizedBox(height: HcSpace.md),
             const Divider(),
             const SizedBox(height: HcSpace.sm),
             if (solved) ...[
-              Row(children: [
-                const Icon(Icons.psychology_rounded,
-                    color: HcColors.success, size: 18),
-                const SizedBox(width: 6),
-                Text('Riddle solved',
-                    style: HcText.label.copyWith(color: HcColors.success)),
-              ]),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.psychology_rounded,
+                    color: HcColors.success,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Riddle solved',
+                    style: HcText.label.copyWith(color: HcColors.success),
+                  ),
+                ],
+              ),
               const SizedBox(height: HcSpace.xs),
               Text(riddle.explanation, style: HcText.caption),
             ] else ...[
@@ -111,25 +130,26 @@ class _LandmarkChallengeCardState extends State<LandmarkChallengeCard> {
                     color: Colors.transparent,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(HcRadii.field),
-                      onTap: g.isMutating
-                          ? null
-                          : () async {
-                              setState(() {
-                                _picked = i;
-                                _wrong = i != riddle.correctIndex;
-                              });
-                              if (i == riddle.correctIndex) {
-                                await _run(
-                                  () => g.solveLandmarkRiddle(
-                                    loc,
-                                    xpReward: riddle.xpReward,
-                                  ),
-                                  'Correct! +${riddle.xpReward} XP',
-                                );
-                              } else {
-                                HapticFeedback.heavyImpact();
-                              }
-                            },
+                      onTap:
+                          g.isMutating
+                              ? null
+                              : () async {
+                                setState(() {
+                                  _picked = i;
+                                  _wrong = i != riddle.correctIndex;
+                                });
+                                if (i == riddle.correctIndex) {
+                                  await _run(
+                                    () => g.solveLandmarkRiddle(
+                                      loc,
+                                      xpReward: riddle.xpReward,
+                                    ),
+                                    'Correct! +${riddle.xpReward} XP',
+                                  );
+                                } else {
+                                  HapticFeedback.heavyImpact();
+                                }
+                              },
                       child: AnimatedContainer(
                         duration: HcMotion.of(context, HcMotion.fast),
                         padding: const EdgeInsets.all(HcSpace.md),
@@ -137,9 +157,10 @@ class _LandmarkChallengeCardState extends State<LandmarkChallengeCard> {
                           color: HcColors.plumRaised,
                           borderRadius: BorderRadius.circular(HcRadii.field),
                           border: Border.all(
-                            color: _picked == i && _wrong
-                                ? HcColors.error
-                                : HcColors.goldHairline,
+                            color:
+                                _picked == i && _wrong
+                                    ? HcColors.error
+                                    : HcColors.goldHairline,
                           ),
                         ),
                         child: Text(riddle.options[i], style: HcText.body),
@@ -148,17 +169,20 @@ class _LandmarkChallengeCardState extends State<LandmarkChallengeCard> {
                   ),
                 ),
               if (_wrong)
-                Text('Not quite — try another answer.',
-                    style: HcText.caption.copyWith(color: HcColors.error)),
+                Text(
+                  'Not quite — try another answer.',
+                  style: HcText.caption.copyWith(color: HcColors.error),
+                ),
             ],
           ] else if (!discovered) ...[
             const SizedBox(height: HcSpace.sm),
-            Text('Check in to unlock this landmark\'s historical riddle.',
-                style: HcText.caption),
+            Text(
+              'Check in to unlock this landmark\'s historical riddle.',
+              style: HcText.caption,
+            ),
           ],
         ],
       ),
     );
   }
 }
-

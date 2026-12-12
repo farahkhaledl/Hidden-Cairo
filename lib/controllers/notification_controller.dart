@@ -12,8 +12,8 @@ class NotificationController extends ChangeNotifier {
   NotificationController({
     required AuthController auth,
     required NotificationRepository repository,
-  })  : _auth = auth,
-        _repo = repository {
+  }) : _auth = auth,
+       _repo = repository {
     _auth.addListener(_onAuthChanged);
     _onAuthChanged();
   }
@@ -152,4 +152,3 @@ class NotificationController extends ChangeNotifier {
     super.dispose();
   }
 }
-

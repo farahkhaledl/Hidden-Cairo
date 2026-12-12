@@ -39,15 +39,13 @@ class StreakInfo {
     bool? atRisk,
     List<StreakDayStatus>? recentDays,
     int? nextMilestone,
-  }) =>
-      StreakInfo(
-        currentStreak: currentStreak ?? this.currentStreak,
-        longestStreak: longestStreak ?? this.longestStreak,
-        lastActiveDate: lastActiveDate ?? this.lastActiveDate,
-        checkedInToday: checkedInToday ?? this.checkedInToday,
-        atRisk: atRisk ?? this.atRisk,
-        recentDays: recentDays ?? this.recentDays,
-        nextMilestone: nextMilestone ?? this.nextMilestone,
-      );
+  }) => StreakInfo(
+    currentStreak: currentStreak ?? this.currentStreak,
+    longestStreak: longestStreak ?? this.longestStreak,
+    lastActiveDate: lastActiveDate ?? this.lastActiveDate,
+    checkedInToday: checkedInToday ?? this.checkedInToday,
+    atRisk: atRisk ?? this.atRisk,
+    recentDays: recentDays ?? this.recentDays,
+    nextMilestone: nextMilestone ?? this.nextMilestone,
+  );
 }
-

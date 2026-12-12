@@ -65,9 +65,10 @@ class _MapLocationMarkerState extends State<MapLocationMarker>
   @override
   Widget build(BuildContext context) {
     final reduced = HcMotion.reduced(context);
-    final pinScale = _pressed
-        ? 0.9
-        : (_hovered || widget.highlighted)
+    final pinScale =
+        _pressed
+            ? 0.9
+            : (_hovered || widget.highlighted)
             ? 1.12
             : 1.0;
 
@@ -126,12 +127,14 @@ class _MapLocationMarkerState extends State<MapLocationMarker>
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(
-                                  color: HcColors.goldLight
-                                      .withValues(alpha: rippleAlpha),
+                                  color: HcColors.goldLight.withValues(
+                                    alpha: rippleAlpha,
+                                  ),
                                   width: 1.3,
                                 ),
-                                color: HcColors.gold
-                                    .withValues(alpha: rippleAlpha * 0.25),
+                                color: HcColors.gold.withValues(
+                                  alpha: rippleAlpha * 0.25,
+                                ),
                               ),
                             ),
                           ),
@@ -234,31 +237,32 @@ class _MapPinPainter extends CustomPainter {
     );
 
     // Teardrop silhouette.
-    final pinPath = Path()
-      ..moveTo(tip.dx, tip.dy)
-      ..cubicTo(
-        headCenter.dx - headRadius * 0.28,
-        h * 0.72,
-        headCenter.dx - headRadius,
-        headCenter.dy + headRadius * 0.52,
-        headCenter.dx - headRadius,
-        headCenter.dy,
-      )
-      ..arcTo(
-        Rect.fromCircle(center: headCenter, radius: headRadius),
-        math.pi,
-        math.pi,
-        false,
-      )
-      ..cubicTo(
-        headCenter.dx + headRadius,
-        headCenter.dy + headRadius * 0.52,
-        headCenter.dx + headRadius * 0.28,
-        h * 0.72,
-        tip.dx,
-        tip.dy,
-      )
-      ..close();
+    final pinPath =
+        Path()
+          ..moveTo(tip.dx, tip.dy)
+          ..cubicTo(
+            headCenter.dx - headRadius * 0.28,
+            h * 0.72,
+            headCenter.dx - headRadius,
+            headCenter.dy + headRadius * 0.52,
+            headCenter.dx - headRadius,
+            headCenter.dy,
+          )
+          ..arcTo(
+            Rect.fromCircle(center: headCenter, radius: headRadius),
+            math.pi,
+            math.pi,
+            false,
+          )
+          ..cubicTo(
+            headCenter.dx + headRadius,
+            headCenter.dy + headRadius * 0.52,
+            headCenter.dx + headRadius * 0.28,
+            h * 0.72,
+            tip.dx,
+            tip.dy,
+          )
+          ..close();
 
     // Soft drop shadow.
     canvas.drawShadow(pinPath, HcColors.night, 6, true);
@@ -267,9 +271,7 @@ class _MapPinPainter extends CustomPainter {
     canvas.drawPath(
       pinPath,
       Paint()
-        ..shader = HcColors.goldButton.createShader(
-          Rect.fromLTWH(0, 0, w, h),
-        ),
+        ..shader = HcColors.goldButton.createShader(Rect.fromLTWH(0, 0, w, h)),
     );
 
     // Ivory-gold rim highlight.
@@ -283,11 +285,7 @@ class _MapPinPainter extends CustomPainter {
 
     // Dark plum inner circle.
     final innerR = headRadius * 0.62;
-    canvas.drawCircle(
-      headCenter,
-      innerR,
-      Paint()..color = HcColors.plumDeep,
-    );
+    canvas.drawCircle(headCenter, innerR, Paint()..color = HcColors.plumDeep);
 
     // Glowing gold octagonal/rounded-square emblem inside the pin head.
     final emblemPath = Path();
@@ -307,10 +305,7 @@ class _MapPinPainter extends CustomPainter {
     }
     emblemPath.close();
 
-    canvas.drawPath(
-      emblemPath,
-      Paint()..color = HcColors.goldLight,
-    );
+    canvas.drawPath(emblemPath, Paint()..color = HcColors.goldLight);
   }
 
   @override

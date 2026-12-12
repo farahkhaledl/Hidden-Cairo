@@ -40,8 +40,7 @@ abstract interface class AuthService {
 
 /// Supabase Auth implementation.
 class SupabaseAuthService implements AuthService {
-  SupabaseAuthService({SupabaseClient? client})
-      : _clientOverride = client;
+  SupabaseAuthService({SupabaseClient? client}) : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
   SupabaseClient get _client =>
@@ -63,7 +62,8 @@ class SupabaseAuthService implements AuthService {
   AuthUser? get currentUser => _toUser(_auth.currentUser);
 
   @override
-  Stream<AuthEvent> get events => _auth.onAuthStateChange.map((s) {
+  Stream<AuthEvent> get events => _auth.onAuthStateChange
+      .map((s) {
         final type = switch (s.event) {
           AuthChangeEvent.initialSession => AuthEventType.initial,
           AuthChangeEvent.signedIn => AuthEventType.signedIn,
@@ -74,7 +74,8 @@ class SupabaseAuthService implements AuthService {
           _ => AuthEventType.userUpdated,
         };
         return AuthEvent(type, _toUser(s.session?.user));
-      }).handleError((Object e) => throw SupabaseErrorMapper.map(e));
+      })
+      .handleError((Object e) => throw SupabaseErrorMapper.map(e));
 
   Future<T> _guard<T>(Future<T> Function() body) async {
     try {
@@ -93,36 +94,37 @@ class SupabaseAuthService implements AuthService {
     required String email,
     required String password,
     required String fullName,
-  }) =>
-      _guard(() async {
-        final res = await _auth.signUp(
-          email: email,
-          password: password,
-          emailRedirectTo: AuthConfig.authRedirect,
-          // Read by the hc_member1_handle_new_user trigger to seed public.profiles.
-          data: {'full_name': fullName},
-        );
-        // With email-enumeration protection, an existing address returns a
-        // user with no identities instead of an error.
-        final identities = res.user?.identities;
-        if (res.session == null && identities != null && identities.isEmpty) {
-          throw AuthFailure(AuthFailureKind.emailAlreadyRegistered);
-        }
-        return SignUpResult(needsEmailConfirmation: res.session == null);
-      });
+  }) => _guard(() async {
+    final res = await _auth.signUp(
+      email: email,
+      password: password,
+      emailRedirectTo: AuthConfig.authRedirect,
+      // Read by the hc_member1_handle_new_user trigger to seed public.profiles.
+      data: {'full_name': fullName},
+    );
+    // With email-enumeration protection, an existing address returns a
+    // user with no identities instead of an error.
+    final identities = res.user?.identities;
+    if (res.session == null && identities != null && identities.isEmpty) {
+      throw AuthFailure(AuthFailureKind.emailAlreadyRegistered);
+    }
+    return SignUpResult(needsEmailConfirmation: res.session == null);
+  });
 
   @override
-  Future<void> resendConfirmation(String email) => _guard(() => _auth.resend(
-        type: OtpType.signup,
-        email: email,
-        emailRedirectTo: AuthConfig.authRedirect,
-      ));
+  Future<void> resendConfirmation(String email) => _guard(
+    () => _auth.resend(
+      type: OtpType.signup,
+      email: email,
+      emailRedirectTo: AuthConfig.authRedirect,
+    ),
+  );
 
   @override
   Future<void> sendPasswordReset(String email) => _guard(
-        () => _auth.resetPasswordForEmail(email,
-            redirectTo: AuthConfig.authRedirect),
-      );
+    () =>
+        _auth.resetPasswordForEmail(email, redirectTo: AuthConfig.authRedirect),
+  );
 
   @override
   Future<void> updatePassword(String newPassword) =>
@@ -130,16 +132,18 @@ class SupabaseAuthService implements AuthService {
 
   @override
   Future<void> verifyPassword(String password) => _guard(() async {
-        final email = _auth.currentUser?.email;
-        if (email == null) throw AuthFailure(AuthFailureKind.sessionExpired);
-        await _auth.signInWithPassword(email: email, password: password);
-      });
+    final email = _auth.currentUser?.email;
+    if (email == null) throw AuthFailure(AuthFailureKind.sessionExpired);
+    await _auth.signInWithPassword(email: email, password: password);
+  });
 
   @override
-  Future<void> requestEmailChange(String newEmail) => _guard(() => _auth.updateUser(
-        UserAttributes(email: newEmail),
-        emailRedirectTo: AuthConfig.authRedirect,
-      ));
+  Future<void> requestEmailChange(String newEmail) => _guard(
+    () => _auth.updateUser(
+      UserAttributes(email: newEmail),
+      emailRedirectTo: AuthConfig.authRedirect,
+    ),
+  );
 
   @override
   Future<void> signOut() async {

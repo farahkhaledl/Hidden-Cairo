@@ -52,7 +52,8 @@ class _ChangeEmailFormState extends State<_ChangeEmailForm> {
     });
     try {
       await AuthScope.read(context).auth.requestEmailChange(_email.text);
-      if (mounted) Navigator.of(context).pop(Validators.normaliseEmail(_email.text));
+      if (mounted)
+        Navigator.of(context).pop(Validators.normaliseEmail(_email.text));
     } on AuthFailure catch (f) {
       if (mounted) setState(() => _error = f.message);
     } finally {
@@ -66,27 +67,37 @@ class _ChangeEmailFormState extends State<_ChangeEmailForm> {
     return Form(
       key: _formKey,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (_error != null) ...[
-          HcInlineMessage(message: _error!),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_error != null) ...[
+            HcInlineMessage(message: _error!),
+            const SizedBox(height: HcSpace.md),
+          ],
+          HcInlineMessage(
+            message: 'Current: $current',
+            kind: HcFeedbackKind.info,
+          ),
           const SizedBox(height: HcSpace.md),
+          HcTextField(
+            controller: _email,
+            label: 'New email',
+            icon: Icons.mail_outline_rounded,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            textInputAction: TextInputAction.send,
+            validator: Validators.email,
+            enabled: !_busy,
+            onFieldSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: HcSpace.lg),
+          HcButton(
+            label: 'Send Confirmation',
+            loading: _busy,
+            onPressed: _submit,
+          ),
         ],
-        HcInlineMessage(message: 'Current: $current', kind: HcFeedbackKind.info),
-        const SizedBox(height: HcSpace.md),
-        HcTextField(
-          controller: _email,
-          label: 'New email',
-          icon: Icons.mail_outline_rounded,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          textInputAction: TextInputAction.send,
-          validator: Validators.email,
-          enabled: !_busy,
-          onFieldSubmitted: (_) => _submit(),
-        ),
-        const SizedBox(height: HcSpace.lg),
-        HcButton(label: 'Send Confirmation', loading: _busy, onPressed: _submit),
-      ]),
+      ),
     );
   }
 }

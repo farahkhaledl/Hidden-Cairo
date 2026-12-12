@@ -86,7 +86,9 @@ class XpTransaction {
     final id = map['id'];
     final userId = map['user_id'];
     if (id is! String || id.isEmpty || userId is! String || userId.isEmpty) {
-      throw const FormatException('xp_transaction row is missing id or user_id');
+      throw const FormatException(
+        'xp_transaction row is missing id or user_id',
+      );
     }
     return XpTransaction(
       id: id,
@@ -95,7 +97,8 @@ class XpTransaction {
       source: XpSource.fromDb(map['source']),
       referenceId: map['reference_id'] as String?,
       description: map['description'] as String?,
-      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '')?.toLocal() ??
+      createdAt:
+          DateTime.tryParse(map['created_at']?.toString() ?? '')?.toLocal() ??
           DateTime.now(),
     );
   }
@@ -129,13 +132,13 @@ class XpSummary {
   LevelInfo get levelInfo => XpCalculator.progressForXp(totalXp);
 
   factory XpSummary.empty(String userId) => XpSummary(
-        userId: userId,
-        totalXp: 0,
-        weeklyXp: 0,
-        level: 1,
-        currentStreak: 0,
-        longestStreak: 0,
-      );
+    userId: userId,
+    totalXp: 0,
+    weeklyXp: 0,
+    level: 1,
+    currentStreak: 0,
+    longestStreak: 0,
+  );
 
   factory XpSummary.fromMap(Map<String, dynamic> map) {
     final userId = map['user_id'];
@@ -170,17 +173,16 @@ class XpSummary {
     String? pinnedBadgeId,
     bool clearPinnedBadge = false,
     DateTime? updatedAt,
-  }) =>
-      XpSummary(
-        userId: userId,
-        totalXp: totalXp ?? this.totalXp,
-        weeklyXp: weeklyXp ?? this.weeklyXp,
-        level: level ?? this.level,
-        currentStreak: currentStreak ?? this.currentStreak,
-        longestStreak: longestStreak ?? this.longestStreak,
-        lastActiveDate: lastActiveDate ?? this.lastActiveDate,
-        pinnedBadgeId: clearPinnedBadge ? null : (pinnedBadgeId ?? this.pinnedBadgeId),
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  }) => XpSummary(
+    userId: userId,
+    totalXp: totalXp ?? this.totalXp,
+    weeklyXp: weeklyXp ?? this.weeklyXp,
+    level: level ?? this.level,
+    currentStreak: currentStreak ?? this.currentStreak,
+    longestStreak: longestStreak ?? this.longestStreak,
+    lastActiveDate: lastActiveDate ?? this.lastActiveDate,
+    pinnedBadgeId:
+        clearPinnedBadge ? null : (pinnedBadgeId ?? this.pinnedBadgeId),
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 }
-

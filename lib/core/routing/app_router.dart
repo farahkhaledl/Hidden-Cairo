@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../controllers/auth_controller.dart';
 import '../theme/hc_motion.dart';
 
-typedef RouteBodyBuilder = Widget Function(BuildContext context, Object? arguments);
+typedef RouteBodyBuilder =
+    Widget Function(BuildContext context, Object? arguments);
 
 class _RouteEntry {
   const _RouteEntry(this.builder, {required this.protected});
@@ -23,7 +24,11 @@ class _RouteEntry {
 abstract final class AppRouter {
   static final Map<String, _RouteEntry> _routes = {};
 
-  static void register(String name, RouteBodyBuilder builder, {bool protected = true}) {
+  static void register(
+    String name,
+    RouteBodyBuilder builder, {
+    bool protected = true,
+  }) {
     assert(!_routes.containsKey(name), 'Route $name registered twice');
     _routes[name] = _RouteEntry(builder, protected: protected);
   }
@@ -44,7 +49,9 @@ abstract final class AppRouter {
     if (entry == null) return null;
 
     if (entry.protected && !auth.isSignedIn) {
-      auth.rememberPendingRoute(PendingRoute(settings.name!, settings.arguments));
+      auth.rememberPendingRoute(
+        PendingRoute(settings.name!, settings.arguments),
+      );
       final login = _routes[loginRoute]!;
       return HcPageRoute(
         settings: RouteSettings(name: loginRoute),

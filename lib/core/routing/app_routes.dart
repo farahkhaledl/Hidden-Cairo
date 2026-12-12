@@ -36,6 +36,18 @@ abstract final class AppRoutes {
   static const String questChallengeComplete = '/quests/complete';
   static const String questResults = '/quests/results';
 
+  // Member 4 — Historical Content & Collection
+  // `historicalStory`, `discoveryDetails` and `collectionDetails` take a
+  // location id `String` (or Member 2's `Location`); `photoMemories` takes
+  // an optional location id to pre-select.
+  static const String collection = '/collection';
+  static const String discoveredLocations = '/collection/discovered';
+  static const String savedLocations = '/collection/saved';
+  static const String photoMemories = '/collection/photos';
+  static const String collectionDetails = '/collection/details';
+  static const String historicalStory = '/collection/story';
+  static const String discoveryDetails = '/collection/discovery';
+
   // Member 5 — Gamification & Social
   static const String explorerDashboard = '/gamification/dashboard';
   static const String xpLevelProgress = '/gamification/xp';

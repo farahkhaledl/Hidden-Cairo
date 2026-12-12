@@ -23,10 +23,7 @@ void registerGamificationRoutes() {
     AppRoutes.achievements,
     (_, __) => const AchievementsScreen(),
   );
-  AppRouter.register(
-    AppRoutes.badges,
-    (_, __) => const BadgesScreen(),
-  );
+  AppRouter.register(AppRoutes.badges, (_, __) => const BadgesScreen());
   AppRouter.register(
     AppRoutes.leaderboard,
     (_, __) => const LeaderboardScreen(),
@@ -35,10 +32,7 @@ void registerGamificationRoutes() {
     AppRoutes.monthlyChallenges,
     (_, __) => const MonthlyChallengesScreen(),
   );
-  AppRouter.register(
-    AppRoutes.streaks,
-    (_, __) => const StreaksScreen(),
-  );
+  AppRouter.register(AppRoutes.streaks, (_, __) => const StreaksScreen());
   AppRouter.register(
     AppRoutes.notifications,
     (_, __) => const NotificationsScreen(),

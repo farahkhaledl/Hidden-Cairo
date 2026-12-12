@@ -9,7 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// it should never sit in plaintext app storage.
 class SecureSessionStorage extends LocalStorage {
   SecureSessionStorage({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   static const _key = 'hc.supabase.session';
   final FlutterSecureStorage _storage;

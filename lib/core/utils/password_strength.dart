@@ -13,9 +13,21 @@ enum PasswordStrength {
   final String label;
 
   static const _common = {
-    'password', 'password1', 'password123', '12345678', '123456789',
-    'qwerty123', 'iloveyou', 'abc12345', 'letmein1', 'welcome1',
-    'admin123', 'cairo123', 'egypt123', 'hiddencairo', '11111111',
+    'password',
+    'password1',
+    'password123',
+    '12345678',
+    '123456789',
+    'qwerty123',
+    'iloveyou',
+    'abc12345',
+    'letmein1',
+    'welcome1',
+    'admin123',
+    'cairo123',
+    'egypt123',
+    'hiddencairo',
+    '11111111',
   };
 
   static PasswordStrength evaluate(String pw) {
@@ -28,12 +40,13 @@ enum PasswordStrength {
     if (pw.length >= 12) score++;
     if (pw.length >= 16) score++;
 
-    final classes = [
-      RegExp(r'[a-z]'),
-      RegExp(r'[A-Z]'),
-      RegExp(r'\d'),
-      RegExp(r'[^A-Za-z0-9]'),
-    ].where((r) => r.hasMatch(pw)).length;
+    final classes =
+        [
+          RegExp(r'[a-z]'),
+          RegExp(r'[A-Z]'),
+          RegExp(r'\d'),
+          RegExp(r'[^A-Za-z0-9]'),
+        ].where((r) => r.hasMatch(pw)).length;
     score += classes - 1; // 0..3
 
     // Penalise runs like "aaaa" and single-character-class passwords.

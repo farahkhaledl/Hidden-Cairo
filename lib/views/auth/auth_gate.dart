@@ -60,7 +60,8 @@ class _AuthGateState extends State<AuthGate> {
       nav.popUntil((r) => r.isFirst);
       if (s == AuthStatus.signedIn) {
         final pending = _auth!.takePendingRoute();
-        if (pending != null) nav.pushNamed(pending.name, arguments: pending.arguments);
+        if (pending != null)
+          nav.pushNamed(pending.name, arguments: pending.arguments);
       }
     });
   }
@@ -93,10 +94,12 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-        backgroundColor: HcColors.night,
-        body: Stack(children: [
-          Positioned.fill(child: CairoBackdrop()),
-          Center(child: PyramidEmblem3D(size: 140, interactive: false)),
-        ]),
-      );
+    backgroundColor: HcColors.night,
+    body: Stack(
+      children: [
+        Positioned.fill(child: CairoBackdrop()),
+        Center(child: PyramidEmblem3D(size: 140, interactive: false)),
+      ],
+    ),
+  );
 }

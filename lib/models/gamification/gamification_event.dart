@@ -48,99 +48,93 @@ class GamificationEvent {
     required String landmarkId,
     required String landmarkName,
     int xpAmount = 75,
-  }) =>
-      GamificationEvent(
-        type: GamificationEventType.landmarkDiscovered,
-        referenceId: 'landmark:$landmarkId',
-        description: 'Discovered $landmarkName',
-        xpAmount: xpAmount,
-        source: XpSource.landmarkDiscovery,
-        achievementCodes: const [
-          'first_footsteps',
-          'trail_of_three',
-          'sacred_sanctuaries',
-          'conqueror_of_seven',
-        ],
-        challengeType: MonthlyChallengeType.discoverLandmarks,
-      );
+  }) => GamificationEvent(
+    type: GamificationEventType.landmarkDiscovered,
+    referenceId: 'landmark:$landmarkId',
+    description: 'Discovered $landmarkName',
+    xpAmount: xpAmount,
+    source: XpSource.landmarkDiscovery,
+    achievementCodes: const [
+      'first_footsteps',
+      'trail_of_three',
+      'sacred_sanctuaries',
+      'conqueror_of_seven',
+    ],
+    challengeType: MonthlyChallengeType.discoverLandmarks,
+  );
 
   /// Emit when a user solves the historical riddle at a Cairo landmark.
   factory GamificationEvent.landmarkRiddleSolved({
     required String landmarkId,
     required String landmarkName,
     int xpAmount = 100,
-  }) =>
-      GamificationEvent(
-        type: GamificationEventType.landmarkRiddleSolved,
-        referenceId: 'riddle:$landmarkId',
-        description: 'Solved riddle at $landmarkName',
-        xpAmount: xpAmount,
-        source: XpSource.questCompletion,
-        achievementCodes: const ['chronicles_scholar', 'grand_historian'],
-        challengeType: MonthlyChallengeType.completeQuests,
-      );
+  }) => GamificationEvent(
+    type: GamificationEventType.landmarkRiddleSolved,
+    referenceId: 'riddle:$landmarkId',
+    description: 'Solved riddle at $landmarkName',
+    xpAmount: xpAmount,
+    source: XpSource.questCompletion,
+    achievementCodes: const ['chronicles_scholar', 'grand_historian'],
+    challengeType: MonthlyChallengeType.completeQuests,
+  );
 
   /// Emit when a user saves a Cairo landmark to their favorites for the first time.
   factory GamificationEvent.landmarkFavorited({
     required String landmarkId,
     required String landmarkName,
     int xpAmount = 25,
-  }) =>
-      GamificationEvent(
-        type: GamificationEventType.landmarkFavorited,
-        referenceId: 'favorite:$landmarkId',
-        description: 'Saved $landmarkName to favorites',
-        xpAmount: xpAmount,
-        source: XpSource.favoriteSaved,
-        achievementCodes: const ['cairo_curator'],
-        challengeType: MonthlyChallengeType.saveFavorites,
-      );
+  }) => GamificationEvent(
+    type: GamificationEventType.landmarkFavorited,
+    referenceId: 'favorite:$landmarkId',
+    description: 'Saved $landmarkName to favorites',
+    xpAmount: xpAmount,
+    source: XpSource.favoriteSaved,
+    achievementCodes: const ['cairo_curator'],
+    challengeType: MonthlyChallengeType.saveFavorites,
+  );
 
   /// Emit from Member 3 (Quests & Challenges) when a user completes a quest.
   factory GamificationEvent.questCompleted({
     required String questId,
     required String questTitle,
     int xpAmount = 150,
-  }) =>
-      GamificationEvent(
-        type: GamificationEventType.questCompleted,
-        referenceId: 'quest:$questId',
-        description: 'Completed quest: $questTitle',
-        xpAmount: xpAmount,
-        source: XpSource.questCompletion,
-        achievementCodes: const ['chronicles_scholar', 'grand_historian'],
-        challengeType: MonthlyChallengeType.completeQuests,
-      );
+  }) => GamificationEvent(
+    type: GamificationEventType.questCompleted,
+    referenceId: 'quest:$questId',
+    description: 'Completed quest: $questTitle',
+    xpAmount: xpAmount,
+    source: XpSource.questCompletion,
+    achievementCodes: const ['chronicles_scholar', 'grand_historian'],
+    challengeType: MonthlyChallengeType.completeQuests,
+  );
 
   /// Emit from Member 3 when a user submits a verified photo challenge.
   factory GamificationEvent.photoChallengeSubmitted({
     required String challengeId,
     required String title,
     int xpAmount = 75,
-  }) =>
-      GamificationEvent(
-        type: GamificationEventType.photoChallengeSubmitted,
-        referenceId: 'photo:$challengeId',
-        description: 'Photo challenge: $title',
-        xpAmount: xpAmount,
-        source: XpSource.photoChallenge,
-        achievementCodes: const ['lens_of_cairo'],
-        challengeType: MonthlyChallengeType.submitPhotos,
-      );
+  }) => GamificationEvent(
+    type: GamificationEventType.photoChallengeSubmitted,
+    referenceId: 'photo:$challengeId',
+    description: 'Photo challenge: $title',
+    xpAmount: xpAmount,
+    source: XpSource.photoChallenge,
+    achievementCodes: const ['lens_of_cairo'],
+    challengeType: MonthlyChallengeType.submitPhotos,
+  );
 
   /// Emit from Member 4 (Historical Content) when a user unlocks a story.
   factory GamificationEvent.storyUnlocked({
     required String storyId,
     required String storyTitle,
     int xpAmount = 40,
-  }) =>
-      GamificationEvent(
-        type: GamificationEventType.storyUnlocked,
-        referenceId: 'story:$storyId',
-        description: 'Unlocked story: $storyTitle',
-        xpAmount: xpAmount,
-        source: XpSource.storyUnlock,
-        achievementCodes: const ['cairo_curator'],
-        challengeType: MonthlyChallengeType.unlockStories,
-      );
+  }) => GamificationEvent(
+    type: GamificationEventType.storyUnlocked,
+    referenceId: 'story:$storyId',
+    description: 'Unlocked story: $storyTitle',
+    xpAmount: xpAmount,
+    source: XpSource.storyUnlock,
+    achievementCodes: const ['cairo_curator'],
+    challengeType: MonthlyChallengeType.unlockStories,
+  );
 }

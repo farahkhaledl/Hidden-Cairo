@@ -78,17 +78,15 @@ class _FilterLocationsScreenState extends State<FilterLocationsScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          Navigator.of(context).pop(
-            widget.returnOnApply ? _appliedCategories : null,
-          );
+          Navigator.of(
+            context,
+          ).pop(widget.returnOnApply ? _appliedCategories : null);
         }
       },
       child: Scaffold(
         backgroundColor: HcColors.night,
         extendBodyBehindAppBar: true,
-        appBar: AppBar(
-          title: const Text('Filter Locations'),
-        ),
+        appBar: AppBar(title: const Text('Filter Locations')),
         body: ProfileBackdrop(
           child: SafeArea(
             child: Center(
@@ -145,10 +143,11 @@ class _FilterLocationsScreenState extends State<FilterLocationsScreen> {
                                 child: HcButton(
                                   label: 'Reset Filters',
                                   variant: HcButtonVariant.outline,
-                                  onPressed: _draftCategories.isEmpty &&
-                                          _appliedCategories.isEmpty
-                                      ? null
-                                      : _resetFilters,
+                                  onPressed:
+                                      _draftCategories.isEmpty &&
+                                              _appliedCategories.isEmpty
+                                          ? null
+                                          : _resetFilters,
                                 ),
                               ),
                               const SizedBox(width: HcSpace.md),
@@ -177,14 +176,17 @@ class _FilterLocationsScreenState extends State<FilterLocationsScreen> {
                     const SizedBox(height: HcSpace.sm),
                     for (var i = 0; i < results.length; i++)
                       HcEntrance(
-                        key: ValueKey('${results[i].id}-${_appliedCategories.length}'),
+                        key: ValueKey(
+                          '${results[i].id}-${_appliedCategories.length}',
+                        ),
                         index: i,
                         child: _FilteredLocationCard(
                           location: results[i],
-                          onTap: () => Navigator.of(context).pushNamed(
-                            AppRoutes.locationDetails,
-                            arguments: results[i],
-                          ),
+                          onTap:
+                              () => Navigator.of(context).pushNamed(
+                                AppRoutes.locationDetails,
+                                arguments: results[i],
+                              ),
                         ),
                       ),
                   ],
@@ -229,10 +231,7 @@ class _CategoryFilterChip extends StatelessWidget {
 }
 
 class _FilteredLocationCard extends StatelessWidget {
-  const _FilteredLocationCard({
-    required this.location,
-    required this.onTap,
-  });
+  const _FilteredLocationCard({required this.location, required this.onTap});
 
   final Location location;
   final VoidCallback onTap;
@@ -263,14 +262,15 @@ class _FilteredLocationCard extends StatelessWidget {
                       child: Image.asset(
                         location.image,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Image.asset(
-                          CairoLocations.mapImageAsset,
-                          fit: BoxFit.cover,
-                          alignment: Alignment(
-                            mapRel.dx * 2 - 1,
-                            mapRel.dy * 2 - 1,
-                          ),
-                        ),
+                        errorBuilder:
+                            (_, __, ___) => Image.asset(
+                              CairoLocations.mapImageAsset,
+                              fit: BoxFit.cover,
+                              alignment: Alignment(
+                                mapRel.dx * 2 - 1,
+                                mapRel.dy * 2 - 1,
+                              ),
+                            ),
                       ),
                     ),
                   ),
@@ -312,10 +312,7 @@ class _FilteredLocationCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: HcColors.gold,
-                  ),
+                  const Icon(Icons.chevron_right_rounded, color: HcColors.gold),
                 ],
               ),
             ),

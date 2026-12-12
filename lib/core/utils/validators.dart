@@ -20,7 +20,10 @@ abstract final class Validators {
   );
 
   // Letters/marks in any script (Arabic names included), spaces, . ' -
-  static final RegExp _name = RegExp(r"^[\p{L}\p{M}][\p{L}\p{M} .'\-]*$", unicode: true);
+  static final RegExp _name = RegExp(
+    r"^[\p{L}\p{M}][\p{L}\p{M} .'\-]*$",
+    unicode: true,
+  );
 
   /// Must match the CHECK constraint on public.profiles.username.
   static final RegExp username = RegExp(r'^[a-z][a-z0-9_]{2,19}$');

@@ -17,9 +17,9 @@ class LeaderboardController extends ChangeNotifier {
     required AuthController auth,
     required LeaderboardRepository repository,
     required AvatarStorageService storage,
-  })  : _auth = auth,
-        _repo = repository,
-        _storage = storage {
+  }) : _auth = auth,
+       _repo = repository,
+       _storage = storage {
     _auth.addListener(_onAuthChanged);
     _onAuthChanged();
   }
@@ -106,4 +106,3 @@ class LeaderboardController extends ChangeNotifier {
     super.dispose();
   }
 }
-

@@ -64,17 +64,24 @@ class UserProfile {
     final parts = n.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) {
       final src = (username?.isNotEmpty ?? false) ? username! : email;
-      return src.isEmpty ? '' : String.fromCharCode(src.runes.first).toUpperCase();
+      return src.isEmpty
+          ? ''
+          : String.fromCharCode(src.runes.first).toUpperCase();
     }
     final first = String.fromCharCode(parts.first.runes.first);
-    final last = parts.length > 1 ? String.fromCharCode(parts.last.runes.first) : '';
+    final last =
+        parts.length > 1 ? String.fromCharCode(parts.last.runes.first) : '';
     return (first + last).toUpperCase();
   }
 
   bool get hasAvatar => avatarPath != null && avatarPath!.isNotEmpty;
 
-  factory UserProfile.fromMap(Map<String, dynamic> map, {required String email}) {
-    DateTime? parse(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
+  factory UserProfile.fromMap(
+    Map<String, dynamic> map, {
+    required String email,
+  }) {
+    DateTime? parse(Object? v) =>
+        v is String ? DateTime.tryParse(v)?.toLocal() : null;
     String? str(Object? v) {
       if (v is! String) return null;
       final t = v.trim();
@@ -107,27 +114,27 @@ class UserProfile {
     String? avatarUrl,
     DateTime? updatedAt,
     bool? reduceMotion,
-  }) =>
-      UserProfile(
-        id: id,
-        email: email ?? this.email,
-        fullName: fullName ?? this.fullName,
-        username: clearUsername ? null : (username ?? this.username),
-        avatarPath: clearAvatar ? null : (avatarPath ?? this.avatarPath),
-        avatarUrl: clearAvatar ? null : (avatarUrl ?? this.avatarUrl),
-        createdAt: createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        reduceMotion: reduceMotion ?? this.reduceMotion,
-      );
+  }) => UserProfile(
+    id: id,
+    email: email ?? this.email,
+    fullName: fullName ?? this.fullName,
+    username: clearUsername ? null : (username ?? this.username),
+    avatarPath: clearAvatar ? null : (avatarPath ?? this.avatarPath),
+    avatarUrl: clearAvatar ? null : (avatarUrl ?? this.avatarUrl),
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    reduceMotion: reduceMotion ?? this.reduceMotion,
+  );
 }
 
 /// The editable subset of a profile, normalised for saving.
 class ProfileUpdate {
   ProfileUpdate({required String fullName, String? username})
-      : fullName = Validators.collapseSpaces(fullName),
-        username = (username == null || username.trim().isEmpty)
-            ? null
-            : username.trim().toLowerCase();
+    : fullName = Validators.collapseSpaces(fullName),
+      username =
+          (username == null || username.trim().isEmpty)
+              ? null
+              : username.trim().toLowerCase();
 
   final String fullName;
   final String? username;

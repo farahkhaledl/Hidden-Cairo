@@ -44,22 +44,55 @@ class SandboxGamificationStore
   final Map<String, List<XpTransaction>> _transactions = {};
   final Map<String, Set<String>> _seenRefs = {};
   final Map<String, Map<String, ({int progress, DateTime? unlockedAt})>>
-      _userAchievements = {};
+  _userAchievements = {};
   final Map<String, Map<String, DateTime>> _userBadges = {};
   final Map<
-      String,
-      Map<String, ({int progress, DateTime? completedAt, DateTime? claimedAt})>>
-      _userChallenges = {};
+    String,
+    Map<String, ({int progress, DateTime? completedAt, DateTime? claimedAt})>
+  >
+  _userChallenges = {};
   final Map<String, List<AppNotification>> _notifications = {};
 
   /// Fellow Cairo explorers shown on the leaderboard alongside the player.
-  final List<({String id, String name, int totalXp, int weeklyXp, String? badge})>
-      _peerExplorers = const [
-    (id: 'peer-1', name: '@cairo_chronicler', totalXp: 1180, weeklyXp: 360, badge: 'keeper_of_cairo'),
-    (id: 'peer-2', name: '@nile_scout', totalXp: 790, weeklyXp: 265, badge: 'citadel_strategist'),
-    (id: 'peer-3', name: '@al_muizz_walker', totalXp: 510, weeklyXp: 190, badge: 'mamluk_mason'),
-    (id: 'peer-4', name: '@zamalek_nomad', totalXp: 270, weeklyXp: 95, badge: 'muizz_wanderer'),
-    (id: 'peer-5', name: '@bab_zuweila', totalXp: 125, weeklyXp: 50, badge: 'bab_zuweila_sentry'),
+  final List<
+    ({String id, String name, int totalXp, int weeklyXp, String? badge})
+  >
+  _peerExplorers = const [
+    (
+      id: 'peer-1',
+      name: '@cairo_chronicler',
+      totalXp: 1180,
+      weeklyXp: 360,
+      badge: 'keeper_of_cairo',
+    ),
+    (
+      id: 'peer-2',
+      name: '@nile_scout',
+      totalXp: 790,
+      weeklyXp: 265,
+      badge: 'citadel_strategist',
+    ),
+    (
+      id: 'peer-3',
+      name: '@al_muizz_walker',
+      totalXp: 510,
+      weeklyXp: 190,
+      badge: 'mamluk_mason',
+    ),
+    (
+      id: 'peer-4',
+      name: '@zamalek_nomad',
+      totalXp: 270,
+      weeklyXp: 95,
+      badge: 'muizz_wanderer',
+    ),
+    (
+      id: 'peer-5',
+      name: '@bab_zuweila',
+      totalXp: 125,
+      weeklyXp: 50,
+      badge: 'bab_zuweila_sentry',
+    ),
   ];
 
   /// Resets all store state back to the curated 7-landmark Cairo catalog.
@@ -80,7 +113,8 @@ class SandboxGamificationStore
         id: 'ach-1',
         code: 'first_footsteps',
         title: 'First Footsteps',
-        description: 'Check in at your first Historic Cairo landmark on the map.',
+        description:
+            'Check in at your first Historic Cairo landmark on the map.',
         category: AchievementCategory.exploration,
         iconKey: 'compass',
         targetValue: 1,
@@ -136,7 +170,8 @@ class SandboxGamificationStore
         id: 'ach-6',
         code: 'grand_historian',
         title: 'Grand Historian',
-        description: 'Solve all 7 Historical Landmark Riddles across Old Cairo.',
+        description:
+            'Solve all 7 Historical Landmark Riddles across Old Cairo.',
         category: AchievementCategory.quests,
         iconKey: 'scroll',
         targetValue: 7,
@@ -169,7 +204,8 @@ class SandboxGamificationStore
         id: 'ach-9',
         code: 'week_wanderer',
         title: 'Seven Nights',
-        description: 'Keep an active exploration streak for 7 consecutive days.',
+        description:
+            'Keep an active exploration streak for 7 consecutive days.',
         category: AchievementCategory.streaks,
         iconKey: 'flame',
         targetValue: 7,
@@ -193,7 +229,8 @@ class SandboxGamificationStore
         id: 'badge-2',
         code: 'muizz_wanderer',
         title: 'Al-Muizz Wanderer',
-        description: 'Uncovered 3 historic landmarks along Cairo’s heritage spine.',
+        description:
+            'Uncovered 3 historic landmarks along Cairo’s heritage spine.',
         tier: BadgeTier.silver,
         iconKey: 'compass',
         achievementId: 'ach-2',
@@ -327,8 +364,9 @@ class SandboxGamificationStore
     }
 
     // Seed starter progress when explicitly using Sandbox Demo mode.
-    final yesterday =
-        StreakCalculator.dateOnly(now).subtract(const Duration(days: 1));
+    final yesterday = StreakCalculator.dateOnly(
+      now,
+    ).subtract(const Duration(days: 1));
     final seeded = XpSummary(
       userId: userId,
       totalXp: 225,
@@ -379,9 +417,7 @@ class SandboxGamificationStore
       'ach-2': (progress: 1, unlockedAt: null),
       'ach-5': (progress: 1, unlockedAt: null),
     };
-    _userBadges[userId] = {
-      'badge-1': now.subtract(const Duration(days: 1)),
-    };
+    _userBadges[userId] = {'badge-1': now.subtract(const Duration(days: 1))};
     _userChallenges[userId] = {
       'mc-1': (progress: 1, completedAt: null, claimedAt: null),
       'mc-2': (progress: 1, completedAt: null, claimedAt: null),
@@ -522,7 +558,9 @@ class SandboxGamificationStore
     );
     _summaries[userId] = summary;
 
-    _transactions.putIfAbsent(userId, () => []).insert(
+    _transactions
+        .putIfAbsent(userId, () => [])
+        .insert(
           0,
           XpTransaction(
             id: _nextId('tx'),
@@ -615,7 +653,8 @@ class SandboxGamificationStore
     final userMap = _userAchievements.putIfAbsent(userId, () => {});
     final prev = userMap[ach.id] ?? (progress: 0, unlockedAt: null);
     final nextProg = math.min(ach.targetValue, prev.progress + delta);
-    final newlyUnlocked = prev.unlockedAt == null && nextProg >= ach.targetValue;
+    final newlyUnlocked =
+        prev.unlockedAt == null && nextProg >= ach.targetValue;
     final unlockedAt = newlyUnlocked ? _clock() : prev.unlockedAt;
 
     userMap[ach.id] = (progress: nextProg, unlockedAt: unlockedAt);
@@ -637,7 +676,9 @@ class SandboxGamificationStore
         body: ach.description,
         payload: {'achievement_code': ach.code},
       );
-      for (final badge in _badgeCatalog.where((b) => b.achievementId == ach.id)) {
+      for (final badge in _badgeCatalog.where(
+        (b) => b.achievementId == ach.id,
+      )) {
         final earned = _userBadges.putIfAbsent(userId, () => {});
         if (!earned.containsKey(badge.id)) {
           earned[badge.id] = _clock();
@@ -703,7 +744,9 @@ class SandboxGamificationStore
       throw GamificationFailure(GamificationFailureKind.challengeNotCompleted);
     }
     if (cur.claimedAt != null) {
-      throw GamificationFailure(GamificationFailureKind.challengeAlreadyClaimed);
+      throw GamificationFailure(
+        GamificationFailureKind.challengeAlreadyClaimed,
+      );
     }
     map[challengeId] = (
       progress: cur.progress,
@@ -742,19 +785,19 @@ class SandboxGamificationStore
     int limit = 50,
   }) async {
     final me = _ensureUser(currentUserId);
-    final myBadgeCode = _badgeCatalog
-        .where((b) => b.id == me.pinnedBadgeId)
-        .firstOrNull
-        ?.code;
+    final myBadgeCode =
+        _badgeCatalog.where((b) => b.id == me.pinnedBadgeId).firstOrNull?.code;
 
-    final raw = <({
-      String userId,
-      String displayName,
-      int xp,
-      int level,
-      String? badgeCode,
-      bool isMe,
-    })>[
+    final raw = <
+      ({
+        String userId,
+        String displayName,
+        int xp,
+        int level,
+        String? badgeCode,
+        bool isMe,
+      })
+    >[
       (
         userId: currentUserId,
         displayName: '@you',
@@ -858,10 +901,10 @@ class GamificationDataModeHolder {
     GamificationDataMode initial = GamificationDataMode.live,
     SandboxGamificationStore? sandbox,
     SandboxGamificationStore? localFallback,
-  })  : mode = initial,
-        sandbox = sandbox ?? SandboxGamificationStore(seedDemoUser: true),
-        localFallback =
-            localFallback ?? SandboxGamificationStore(seedDemoUser: false);
+  }) : mode = initial,
+       sandbox = sandbox ?? SandboxGamificationStore(seedDemoUser: true),
+       localFallback =
+           localFallback ?? SandboxGamificationStore(seedDemoUser: false);
 
   GamificationDataMode mode;
   final SandboxGamificationStore sandbox;
@@ -876,10 +919,7 @@ class GamificationDataModeHolder {
 }
 
 class SwitchableGamificationRepository implements GamificationRepository {
-  SwitchableGamificationRepository({
-    required this.live,
-    required this.holder,
-  });
+  SwitchableGamificationRepository({required this.live, required this.holder});
 
   final GamificationRepository live;
   final GamificationDataModeHolder holder;
@@ -907,8 +947,7 @@ class SwitchableGamificationRepository implements GamificationRepository {
   Future<List<XpTransaction>> fetchTransactions(
     String userId, {
     int limit = 50,
-  }) =>
-      _run((r) => r.fetchTransactions(userId, limit: limit));
+  }) => _run((r) => r.fetchTransactions(userId, limit: limit));
 
   @override
   Future<List<UserAchievement>> fetchAchievements(String userId) =>
@@ -929,16 +968,15 @@ class SwitchableGamificationRepository implements GamificationRepository {
     required XpSource source,
     String? referenceId,
     String? description,
-  }) =>
-      _run(
-        (r) => r.awardXp(
-          userId: userId,
-          amount: amount,
-          source: source,
-          referenceId: referenceId,
-          description: description,
-        ),
-      );
+  }) => _run(
+    (r) => r.awardXp(
+      userId: userId,
+      amount: amount,
+      source: source,
+      referenceId: referenceId,
+      description: description,
+    ),
+  );
 
   @override
   Future<XpSummary> recordDailyCheckIn(String userId) =>
@@ -949,8 +987,7 @@ class SwitchableGamificationRepository implements GamificationRepository {
     String userId, {
     required String code,
     int delta = 1,
-  }) =>
-      _run((r) => r.incrementAchievement(userId, code: code, delta: delta));
+  }) => _run((r) => r.incrementAchievement(userId, code: code, delta: delta));
 
   @override
   Future<void> advanceMonthlyChallenge(
@@ -970,10 +1007,7 @@ class SwitchableGamificationRepository implements GamificationRepository {
 }
 
 class SwitchableLeaderboardRepository implements LeaderboardRepository {
-  SwitchableLeaderboardRepository({
-    required this.live,
-    required this.holder,
-  });
+  SwitchableLeaderboardRepository({required this.live, required this.holder});
 
   final LeaderboardRepository live;
   final GamificationDataModeHolder holder;
@@ -1016,10 +1050,7 @@ class SwitchableLeaderboardRepository implements LeaderboardRepository {
 }
 
 class SwitchableNotificationRepository implements NotificationRepository {
-  SwitchableNotificationRepository({
-    required this.live,
-    required this.holder,
-  });
+  SwitchableNotificationRepository({required this.live, required this.holder});
 
   final NotificationRepository live;
   final GamificationDataModeHolder holder;
@@ -1041,8 +1072,7 @@ class SwitchableNotificationRepository implements NotificationRepository {
   Future<List<AppNotification>> fetchNotifications(
     String userId, {
     int limit = 50,
-  }) =>
-      _run((r) => r.fetchNotifications(userId, limit: limit));
+  }) => _run((r) => r.fetchNotifications(userId, limit: limit));
 
   @override
   Future<AppNotification> createNotification(
@@ -1051,16 +1081,15 @@ class SwitchableNotificationRepository implements NotificationRepository {
     required String title,
     required String body,
     Map<String, dynamic> payload = const {},
-  }) =>
-      _run(
-        (r) => r.createNotification(
-          userId,
-          type: type,
-          title: title,
-          body: body,
-          payload: payload,
-        ),
-      );
+  }) => _run(
+    (r) => r.createNotification(
+      userId,
+      type: type,
+      title: title,
+      body: body,
+      payload: payload,
+    ),
+  );
 
   @override
   Future<void> markAsRead(String userId, String notificationId) =>

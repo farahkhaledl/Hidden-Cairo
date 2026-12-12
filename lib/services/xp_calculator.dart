@@ -79,4 +79,3 @@ abstract final class XpCalculator {
     return math.min(amount, maxSingleAward);
   }
 }
-

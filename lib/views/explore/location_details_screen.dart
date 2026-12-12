@@ -10,6 +10,7 @@ import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/hc_button.dart';
 import '../../core/widgets/hc_surfaces.dart';
 import '../../models/location.dart';
+import '../../core/routing/app_routes.dart';
 import '../profile/widgets/profile_backdrop.dart';
 import '../gamification/widgets/landmark_challenge_card.dart';
 import '../../controllers/gamification_scope.dart';
@@ -27,6 +28,7 @@ class LocationDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final favorites = FavoritesController.instance;
     final hasQuestPage = AppRouter.isRegistered(_questRouteName);
+    final hasStoryPage = AppRouter.isRegistered(AppRoutes.historicalStory);
     var i = 0;
     Widget enter(Widget child) => HcEntrance(index: i++, child: child);
 
@@ -69,7 +71,9 @@ class LocationDetailsScreen extends StatelessWidget {
               IconButton(
                 tooltip: isFav ? 'Remove from favorites' : 'Add to favorites',
                 icon: Icon(
-                  isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  isFav
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
                   color: isFav ? HcColors.goldLight : HcColors.gold,
                 ),
                 onPressed: toggleFavorite,
@@ -144,7 +148,10 @@ class LocationDetailsScreen extends StatelessWidget {
                                 children: [
                                   Text('OVERVIEW', style: HcText.eyebrow),
                                   const SizedBox(height: HcSpace.sm),
-                                  Text(location.description, style: HcText.body),
+                                  Text(
+                                    location.description,
+                                    style: HcText.body,
+                                  ),
                                 ],
                               ),
                             ),
@@ -155,9 +162,11 @@ class LocationDetailsScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  for (var idx = 0;
-                                      idx < location.historicalFacts.length;
-                                      idx++) ...[
+                                  for (
+                                    var idx = 0;
+                                    idx < location.historicalFacts.length;
+                                    idx++
+                                  ) ...[
                                     if (idx > 0)
                                       const Padding(
                                         padding: EdgeInsets.symmetric(
@@ -192,6 +201,21 @@ class LocationDetailsScreen extends StatelessWidget {
                               ),
                             ),
                           ),
+                          if (hasStoryPage) ...[
+                            const SizedBox(height: HcSpace.lg),
+                            enter(
+                              HcButton(
+                                label: 'Read the Historical Story',
+                                icon: Icons.menu_book_rounded,
+                                trailingArrow: true,
+                                onPressed:
+                                    () => Navigator.of(context).pushNamed(
+                                      AppRoutes.historicalStory,
+                                      arguments: location.id,
+                                    ),
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: HcSpace.lg),
                           enter(LandmarkChallengeCard(location: location)),
                           if (hasQuestPage) ...[
@@ -200,10 +224,11 @@ class LocationDetailsScreen extends StatelessWidget {
                               HcButton(
                                 label: 'Open Quest',
                                 trailingArrow: true,
-                                onPressed: () => Navigator.of(context).pushNamed(
-                                  _questRouteName,
-                                  arguments: location,
-                                ),
+                                onPressed:
+                                    () => Navigator.of(context).pushNamed(
+                                      _questRouteName,
+                                      arguments: location,
+                                    ),
                               ),
                             ),
                           ],
@@ -243,32 +268,33 @@ class _HeroImage extends StatelessWidget {
               Image.asset(
                 location.image,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [HcColors.plumRaised, HcColors.night],
-                    ),
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.account_balance_rounded,
-                          size: 44,
-                          color: HcColors.gold,
+                errorBuilder:
+                    (_, __, ___) => Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [HcColors.plumRaised, HcColors.night],
                         ),
-                        const SizedBox(height: HcSpace.sm),
-                        Text(
-                          location.category.label.toUpperCase(),
-                          style: HcText.eyebrow,
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.account_balance_rounded,
+                              size: 44,
+                              color: HcColors.gold,
+                            ),
+                            const SizedBox(height: HcSpace.sm),
+                            Text(
+                              location.category.label.toUpperCase(),
+                              style: HcText.eyebrow,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
-                ),
               ),
               const IgnorePointer(
                 child: DecoratedBox(
@@ -309,10 +335,7 @@ class _CategoryBadge extends StatelessWidget {
 }
 
 class _FavoriteButton extends StatelessWidget {
-  const _FavoriteButton({
-    required this.isFavorite,
-    required this.onTap,
-  });
+  const _FavoriteButton({required this.isFavorite, required this.onTap});
 
   final bool isFavorite;
   final VoidCallback onTap;
@@ -324,9 +347,10 @@ class _FavoriteButton extends StatelessWidget {
       toggled: isFavorite,
       label: isFavorite ? 'Favorited' : 'Favorite',
       child: Material(
-        color: isFavorite
-            ? HcColors.gold.withValues(alpha: 0.2)
-            : HcColors.plumRaised,
+        color:
+            isFavorite
+                ? HcColors.gold.withValues(alpha: 0.2)
+                : HcColors.plumRaised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(HcRadii.button),
           side: BorderSide(

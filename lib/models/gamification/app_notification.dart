@@ -57,24 +57,23 @@ class AppNotification {
       type: NotificationType.fromDb(map['type']),
       title: (map['title'] as String?)?.trim() ?? 'Notification',
       body: (map['body'] as String?)?.trim() ?? '',
-      payload: rawPayload is Map
-          ? Map<String, dynamic>.from(rawPayload)
-          : const {},
+      payload:
+          rawPayload is Map ? Map<String, dynamic>.from(rawPayload) : const {},
       isRead: map['is_read'] == true,
-      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '')?.toLocal() ??
+      createdAt:
+          DateTime.tryParse(map['created_at']?.toString() ?? '')?.toLocal() ??
           DateTime.now(),
     );
   }
 
   AppNotification copyWith({bool? isRead}) => AppNotification(
-        id: id,
-        userId: userId,
-        type: type,
-        title: title,
-        body: body,
-        payload: payload,
-        isRead: isRead ?? this.isRead,
-        createdAt: createdAt,
-      );
+    id: id,
+    userId: userId,
+    type: type,
+    title: title,
+    body: body,
+    payload: payload,
+    isRead: isRead ?? this.isRead,
+    createdAt: createdAt,
+  );
 }
-

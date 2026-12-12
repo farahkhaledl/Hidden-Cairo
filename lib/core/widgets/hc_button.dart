@@ -55,73 +55,80 @@ class _HcButtonState extends State<HcButton> {
     final isGold = widget.variant == HcButtonVariant.gold;
     final isDanger = widget.variant == HcButtonVariant.danger;
 
-    final fg = isGold
-        ? HcColors.plumDeep
-        : isDanger
+    final fg =
+        isGold
+            ? HcColors.plumDeep
+            : isDanger
             ? HcColors.error
             : HcColors.goldLight;
 
     final decoration = BoxDecoration(
       gradient: isGold && _enabled ? HcColors.goldButton : null,
-      color: isGold
-          ? (_enabled ? null : HcColors.bronzeDeep.withValues(alpha: 0.55))
-          : HcColors.plum.withValues(alpha: 0.6),
+      color:
+          isGold
+              ? (_enabled ? null : HcColors.bronzeDeep.withValues(alpha: 0.55))
+              : HcColors.plum.withValues(alpha: 0.6),
       borderRadius: BorderRadius.circular(HcRadii.button),
       border: Border.all(
-        color: isDanger
-            ? HcColors.error.withValues(alpha: 0.6)
-            : isGold
+        color:
+            isDanger
+                ? HcColors.error.withValues(alpha: 0.6)
+                : isGold
                 ? HcColors.goldLight.withValues(alpha: 0.7)
                 : HcColors.goldBorder,
         width: 1,
       ),
-      boxShadow: isGold && _enabled
-          ? [
-              BoxShadow(
-                color: HcColors.gold.withValues(alpha: _pressed ? 0.18 : 0.32),
-                blurRadius: _pressed ? 8 : 18,
-                offset: const Offset(0, 6),
-              ),
-            ]
-          : null,
+      boxShadow:
+          isGold && _enabled
+              ? [
+                BoxShadow(
+                  color: HcColors.gold.withValues(
+                    alpha: _pressed ? 0.18 : 0.32,
+                  ),
+                  blurRadius: _pressed ? 8 : 18,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+              : null,
     );
 
     final content = AnimatedSwitcher(
       duration: HcMotion.of(context, HcMotion.fast),
-      child: widget.loading
-          ? SizedBox(
-              key: const ValueKey('loading'),
-              height: 22,
-              width: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.4,
-                color: fg,
-                semanticsLabel: 'Loading',
-              ),
-            )
-          : Row(
-              key: const ValueKey('label'),
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.icon != null) ...[
-                  Icon(widget.icon, size: 20, color: fg),
-                  const SizedBox(width: 10),
-                ],
-                Flexible(
-                  child: Text(
-                    widget.label,
-                    overflow: TextOverflow.ellipsis,
-                    style: HcText.button.copyWith(
-                      color: _enabled ? fg : fg.withValues(alpha: 0.6),
+      child:
+          widget.loading
+              ? SizedBox(
+                key: const ValueKey('loading'),
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.4,
+                  color: fg,
+                  semanticsLabel: 'Loading',
+                ),
+              )
+              : Row(
+                key: const ValueKey('label'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (widget.icon != null) ...[
+                    Icon(widget.icon, size: 20, color: fg),
+                    const SizedBox(width: 10),
+                  ],
+                  Flexible(
+                    child: Text(
+                      widget.label,
+                      overflow: TextOverflow.ellipsis,
+                      style: HcText.button.copyWith(
+                        color: _enabled ? fg : fg.withValues(alpha: 0.6),
+                      ),
                     ),
                   ),
-                ),
-                if (widget.trailingArrow) ...[
-                  const SizedBox(width: 10),
-                  Icon(Icons.arrow_forward_rounded, size: 20, color: fg),
+                  if (widget.trailingArrow) ...[
+                    const SizedBox(width: 10),
+                    Icon(Icons.arrow_forward_rounded, size: 20, color: fg),
+                  ],
                 ],
-              ],
-            ),
+              ),
     );
 
     return Semantics(
@@ -134,12 +141,13 @@ class _HcButtonState extends State<HcButton> {
         onTapDown: _enabled ? (_) => _setPressed(true) : null,
         onTapCancel: () => _setPressed(false),
         onTapUp: (_) => _setPressed(false),
-        onTap: _enabled
-            ? () {
-                HapticFeedback.selectionClick();
-                widget.onPressed!();
-              }
-            : null,
+        onTap:
+            _enabled
+                ? () {
+                  HapticFeedback.selectionClick();
+                  widget.onPressed!();
+                }
+                : null,
         child: AnimatedScale(
           scale: _pressed && !reduced ? 0.97 : 1,
           duration: HcMotion.fast,

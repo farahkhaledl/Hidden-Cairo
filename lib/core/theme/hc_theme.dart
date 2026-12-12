@@ -28,10 +28,8 @@ abstract final class HcSpace {
 /// `HcTheme.applyTo(existingTheme)` instead of replacing it: it only fills in
 /// the component themes this module relies on.
 abstract final class HcTheme {
-  static ThemeData dark() => applyTo(ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-      ));
+  static ThemeData dark() =>
+      applyTo(ThemeData(useMaterial3: true, brightness: Brightness.dark));
 
   static ThemeData applyTo(ThemeData base) {
     const scheme = ColorScheme.dark(
@@ -74,8 +72,10 @@ abstract final class HcTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: HcColors.plumRaised.withValues(alpha: 0.72),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         labelStyle: HcText.label,
         floatingLabelStyle: HcText.label.copyWith(color: HcColors.gold),
         hintStyle: HcText.body.copyWith(color: HcColors.sandMuted),
@@ -130,8 +130,9 @@ abstract final class HcTheme {
         showDragHandle: true,
         dragHandleColor: HcColors.goldHairline,
         shape: RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(HcRadii.sheet)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(HcRadii.sheet),
+          ),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -145,17 +146,18 @@ abstract final class HcTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected)
-              ? HcColors.plumDeep
-              : HcColors.sand,
+          (s) =>
+              s.contains(WidgetState.selected)
+                  ? HcColors.plumDeep
+                  : HcColors.sand,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected)
-              ? HcColors.gold
-              : HcColors.plumRaised,
+          (s) =>
+              s.contains(WidgetState.selected)
+                  ? HcColors.gold
+                  : HcColors.plumRaised,
         ),
-        trackOutlineColor:
-            const WidgetStatePropertyAll(HcColors.goldHairline),
+        trackOutlineColor: const WidgetStatePropertyAll(HcColors.goldHairline),
       ),
       dividerTheme: const DividerThemeData(
         color: HcColors.goldHairline,

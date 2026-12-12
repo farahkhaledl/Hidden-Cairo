@@ -23,16 +23,19 @@ class AuthScope extends InheritedNotifier<Listenable> {
     required this.profile,
     required Widget child,
   }) : super(
-          notifier: Listenable.merge([auth, profile]),
-          child: _MotionBridge(profile: profile, child: child),
-        );
+         notifier: Listenable.merge([auth, profile]),
+         child: _MotionBridge(profile: profile, child: child),
+       );
 
   final AuthController auth;
   final ProfileController profile;
 
   static AuthScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AuthScope>();
-    assert(scope != null, 'AuthScope not found. Wrap the app in AuthScope (see app.dart).');
+    assert(
+      scope != null,
+      'AuthScope not found. Wrap the app in AuthScope (see app.dart).',
+    );
     return scope!;
   }
 
@@ -55,11 +58,12 @@ class _MotionBridge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: profile,
-        builder: (context, child) =>
+    listenable: profile,
+    builder:
+        (context, child) =>
             ReduceMotionScope(reduce: profile.reduceMotion, child: child!),
-        child: child,
-      );
+    child: child,
+  );
 }
 
 extension AuthContext on BuildContext {

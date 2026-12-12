@@ -37,9 +37,8 @@ class MonthlyChallengesScreen extends StatelessWidget {
   (String title, String countdown) _monthHeader() {
     final now = DateTime.now();
     final nextMonth = DateTime(now.year, now.month + 1, 1);
-    final daysLeft = nextMonth
-        .difference(DateTime(now.year, now.month, now.day))
-        .inDays;
+    final daysLeft =
+        nextMonth.difference(DateTime(now.year, now.month, now.day)).inDays;
     final name = _monthNames[now.month - 1];
     return (
       '$name Expedition',
@@ -76,7 +75,7 @@ class MonthlyChallengesScreen extends StatelessWidget {
                     index: 0,
                     child: HcCard(
                       translucent: true,
-          blur: false,
+                      blur: false,
                       padding: const EdgeInsets.all(HcSpace.md),
                       child: Row(
                         children: [
@@ -116,7 +115,7 @@ class MonthlyChallengesScreen extends StatelessWidget {
                   if (challenges.isEmpty)
                     HcCard(
                       translucent: true,
-          blur: false,
+                      blur: false,
                       padding: const EdgeInsets.all(HcSpace.lg),
                       child: Text(
                         'No monthly challenges active right now. Pull to refresh.',
@@ -180,7 +179,7 @@ class _MonthlyChallengeCard extends StatelessWidget {
     final c = item.challenge;
     return HcCard(
       translucent: true,
-          blur: false,
+      blur: false,
       padding: const EdgeInsets.all(HcSpace.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -221,19 +220,17 @@ class _MonthlyChallengeCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(end: item.progressFraction),
-              duration: HcMotion.of(
-                context,
-                const Duration(milliseconds: 420),
-              ),
+              duration: HcMotion.of(context, const Duration(milliseconds: 420)),
               curve: HcMotion.emphasized,
-              builder: (context, value, _) => LinearProgressIndicator(
-                value: value,
-                minHeight: 7,
-                backgroundColor: HcColors.plumRaised,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  item.isCompleted ? HcColors.success : HcColors.gold,
-                ),
-              ),
+              builder:
+                  (context, value, _) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 7,
+                    backgroundColor: HcColors.plumRaised,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      item.isCompleted ? HcColors.success : HcColors.gold,
+                    ),
+                  ),
             ),
           ),
           const SizedBox(height: HcSpace.xs),
@@ -276,4 +273,3 @@ class _MonthlyChallengeCard extends StatelessWidget {
     );
   }
 }
-

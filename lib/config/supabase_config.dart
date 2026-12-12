@@ -9,8 +9,9 @@ import '../core/errors/app_exception.dart';
 /// the service-role key must never be shipped in the client.
 abstract final class SupabaseConfig {
   static const String url = String.fromEnvironment('SUPABASE_URL');
-  static const String publishableKey =
-      String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  static const String publishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+  );
 
   static bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
 
@@ -39,8 +40,9 @@ abstract final class SupabaseConfig {
     final parts = key.split('.');
     if (parts.length != 3) return false;
     try {
-      final payload =
-          utf8.decode(base64Url.decode(base64Url.normalize(parts[1])));
+      final payload = utf8.decode(
+        base64Url.decode(base64Url.normalize(parts[1])),
+      );
       final claims = jsonDecode(payload);
       return claims is Map && claims['role'] == 'service_role';
     } catch (_) {

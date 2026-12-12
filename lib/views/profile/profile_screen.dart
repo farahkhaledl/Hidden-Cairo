@@ -61,7 +61,8 @@ class ProfileScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Settings',
             icon: const Icon(Icons.settings_outlined, color: HcColors.gold),
-            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.settings),
+            onPressed:
+                () => Navigator.of(context).pushNamed(AppRoutes.settings),
           ),
           const SizedBox(width: 4),
         ],
@@ -102,128 +103,208 @@ class _ProfileContent extends StatelessWidget {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(HcSpace.lg, HcSpace.md, HcSpace.lg, HcSpace.xxl),
+      padding: const EdgeInsets.fromLTRB(
+        HcSpace.lg,
+        HcSpace.md,
+        HcSpace.lg,
+        HcSpace.xxl,
+      ),
       children: [
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              enter(Center(
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.editProfile),
-                  child: WingedAvatar(
-                    imageUrl: profile.avatarUrl,
-                    initials: profile.initials,
-                    size: avatarSize,
-                    heroTag: profileAvatarHeroTag,
-                    semanticLabel: profile.hasAvatar
-                        ? 'Profile photo of ${profile.displayName}'
-                        : 'No profile photo. Double tap to edit your profile.',
-                  ),
-                ),
-              )),
-              const SizedBox(height: HcSpace.sm),
-              enter(Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Semantics(
-                      header: true,
-                      child: Text(profile.displayName,
-                          textAlign: TextAlign.center,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 2,
-                          style: HcText.title),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Edit profile',
-                    icon: const Icon(Icons.edit_outlined, size: 20, color: HcColors.gold),
-                    onPressed: () => Navigator.of(context).pushNamed(AppRoutes.editProfile),
-                  ),
-                ],
-              )),
-              if (profile.username != null)
-                enter(Text('@${profile.username}',
-                    textAlign: TextAlign.center,
-                    style: HcText.body.copyWith(color: HcColors.gold))),
-
-              // Member 5 (level/XP) renders here once registered.
-              ...ProfileExtensions.build(ProfileSlot.header, context, profile)
-                  .map((w) => Padding(padding: const EdgeInsets.only(top: HcSpace.md), child: w)),
-
-              if (missingName) ...[
-                const SizedBox(height: HcSpace.lg),
-                enter(_CompleteProfilePrompt(
-                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.editProfile),
-                )),
-              ],
-
-              if (ProfileExtensions.has(ProfileSlot.stats)) ...[
-                const SizedBox(height: HcSpace.lg),
-                Row(children: [
-                  for (final (n, w) in ProfileExtensions.build(ProfileSlot.stats, context, profile).indexed) ...[
-                    if (n > 0) const SizedBox(width: HcSpace.sm),
-                    Expanded(child: w),
-                  ],
-                ]),
-              ],
-
-              const HcSectionLabel('Account'),
-              enter(HcCard(
-                padding: const EdgeInsets.symmetric(horizontal: HcSpace.md, vertical: HcSpace.sm),
-                child: Column(children: [
-                  _InfoRow(
-                    icon: Icons.mail_outline_rounded,
-                    label: 'Email',
-                    value: profile.email,
-                    trailing: Tooltip(
-                      message: emailVerified ? 'Verified' : 'Not verified',
-                      child: Icon(
-                        emailVerified ? Icons.verified_rounded : Icons.error_outline_rounded,
-                        size: 18,
-                        color: emailVerified ? HcColors.success : HcColors.warning,
-                        semanticLabel: emailVerified ? 'Verified' : 'Not verified',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                enter(
+                  Center(
+                    child: GestureDetector(
+                      onTap:
+                          () => Navigator.of(
+                            context,
+                          ).pushNamed(AppRoutes.editProfile),
+                      child: WingedAvatar(
+                        imageUrl: profile.avatarUrl,
+                        initials: profile.initials,
+                        size: avatarSize,
+                        heroTag: profileAvatarHeroTag,
+                        semanticLabel:
+                            profile.hasAvatar
+                                ? 'Profile photo of ${profile.displayName}'
+                                : 'No profile photo. Double tap to edit your profile.',
                       ),
                     ),
                   ),
-                  if (pendingEmail != null) ...[
-                    const Divider(),
-                    _InfoRow(
-                      icon: Icons.schedule_rounded,
-                      label: 'Pending email change',
-                      value: '$pendingEmail – confirm via the link we sent',
-                    ),
-                  ],
-                  const Divider(),
-                  _InfoRow(
-                    icon: Icons.alternate_email_rounded,
-                    label: 'Username',
-                    value: profile.username == null ? 'Not set' : '@${profile.username}',
-                    muted: profile.username == null,
+                ),
+                const SizedBox(height: HcSpace.sm),
+                enter(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            profile.displayName,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 2,
+                            style: HcText.title,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: 'Edit profile',
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 20,
+                          color: HcColors.gold,
+                        ),
+                        onPressed:
+                            () => Navigator.of(
+                              context,
+                            ).pushNamed(AppRoutes.editProfile),
+                      ),
+                    ],
                   ),
-                  if (memberSince != null) ...[
-                    const Divider(),
-                    _InfoRow(
-                      icon: Icons.event_outlined,
-                      label: 'Explorer since',
-                      value: HcDateFormat.monthYear(memberSince!),
+                ),
+                if (profile.username != null)
+                  enter(
+                    Text(
+                      '@${profile.username}',
+                      textAlign: TextAlign.center,
+                      style: HcText.body.copyWith(color: HcColors.gold),
                     ),
-                  ],
-                ]),
-              )),
+                  ),
 
-              // Member 4 (collections) and others render here.
-              ...ProfileExtensions.build(ProfileSlot.sections, context, profile)
-                  .map((w) => Padding(padding: const EdgeInsets.only(top: HcSpace.lg), child: w)),
+                // Member 5 (level/XP) renders here once registered.
+                ...ProfileExtensions.build(
+                  ProfileSlot.header,
+                  context,
+                  profile,
+                ).map(
+                  (w) => Padding(
+                    padding: const EdgeInsets.only(top: HcSpace.md),
+                    child: w,
+                  ),
+                ),
 
-              const SizedBox(height: HcSpace.lg),
-              enter(HcButton(
-                label: 'Edit Profile',
-                icon: Icons.edit_outlined,
-                onPressed: () => Navigator.of(context).pushNamed(AppRoutes.editProfile),
-              )),
-            ]),
+                if (missingName) ...[
+                  const SizedBox(height: HcSpace.lg),
+                  enter(
+                    _CompleteProfilePrompt(
+                      onTap:
+                          () => Navigator.of(
+                            context,
+                          ).pushNamed(AppRoutes.editProfile),
+                    ),
+                  ),
+                ],
+
+                if (ProfileExtensions.has(ProfileSlot.stats)) ...[
+                  const SizedBox(height: HcSpace.lg),
+                  Row(
+                    children: [
+                      for (final (n, w)
+                          in ProfileExtensions.build(
+                            ProfileSlot.stats,
+                            context,
+                            profile,
+                          ).indexed) ...[
+                        if (n > 0) const SizedBox(width: HcSpace.sm),
+                        Expanded(child: w),
+                      ],
+                    ],
+                  ),
+                ],
+
+                const HcSectionLabel('Account'),
+                enter(
+                  HcCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: HcSpace.md,
+                      vertical: HcSpace.sm,
+                    ),
+                    child: Column(
+                      children: [
+                        _InfoRow(
+                          icon: Icons.mail_outline_rounded,
+                          label: 'Email',
+                          value: profile.email,
+                          trailing: Tooltip(
+                            message:
+                                emailVerified ? 'Verified' : 'Not verified',
+                            child: Icon(
+                              emailVerified
+                                  ? Icons.verified_rounded
+                                  : Icons.error_outline_rounded,
+                              size: 18,
+                              color:
+                                  emailVerified
+                                      ? HcColors.success
+                                      : HcColors.warning,
+                              semanticLabel:
+                                  emailVerified ? 'Verified' : 'Not verified',
+                            ),
+                          ),
+                        ),
+                        if (pendingEmail != null) ...[
+                          const Divider(),
+                          _InfoRow(
+                            icon: Icons.schedule_rounded,
+                            label: 'Pending email change',
+                            value:
+                                '$pendingEmail – confirm via the link we sent',
+                          ),
+                        ],
+                        const Divider(),
+                        _InfoRow(
+                          icon: Icons.alternate_email_rounded,
+                          label: 'Username',
+                          value:
+                              profile.username == null
+                                  ? 'Not set'
+                                  : '@${profile.username}',
+                          muted: profile.username == null,
+                        ),
+                        if (memberSince != null) ...[
+                          const Divider(),
+                          _InfoRow(
+                            icon: Icons.event_outlined,
+                            label: 'Explorer since',
+                            value: HcDateFormat.monthYear(memberSince!),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Member 4 (collections) and others render here.
+                ...ProfileExtensions.build(
+                  ProfileSlot.sections,
+                  context,
+                  profile,
+                ).map(
+                  (w) => Padding(
+                    padding: const EdgeInsets.only(top: HcSpace.lg),
+                    child: w,
+                  ),
+                ),
+
+                const SizedBox(height: HcSpace.lg),
+                enter(
+                  HcButton(
+                    label: 'Edit Profile',
+                    icon: Icons.edit_outlined,
+                    onPressed:
+                        () => Navigator.of(
+                          context,
+                        ).pushNamed(AppRoutes.editProfile),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -248,25 +329,33 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(children: [
-            Icon(icon, size: 20, color: HcColors.gold),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: HcColors.gold),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(label, style: HcText.caption),
                 const SizedBox(height: 2),
-                Text(value,
-                    style: muted
-                        ? HcText.body.copyWith(color: HcColors.sandMuted)
-                        : HcText.bodyStrong),
-              ]),
+                Text(
+                  value,
+                  style:
+                      muted
+                          ? HcText.body.copyWith(color: HcColors.sandMuted)
+                          : HcText.bodyStrong,
+                ),
+              ],
             ),
-            if (trailing != null) trailing!,
-          ]),
-        ),
-      );
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    ),
+  );
 }
 
 class _CompleteProfilePrompt extends StatelessWidget {
@@ -275,20 +364,27 @@ class _CompleteProfilePrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => HcCard(
-        child: Row(children: [
-          const Icon(Icons.auto_awesome_outlined, color: HcColors.goldLight),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    child: Row(
+      children: [
+        const Icon(Icons.auto_awesome_outlined, color: HcColors.goldLight),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text('Complete your profile', style: HcText.bodyStrong),
               const SizedBox(height: 2),
-              Text('Add your name and a photo so fellow explorers recognise you.',
-                  style: HcText.caption),
-            ]),
+              Text(
+                'Add your name and a photo so fellow explorers recognise you.',
+                style: HcText.caption,
+              ),
+            ],
           ),
-          TextButton(onPressed: onTap, child: const Text('Add')),
-        ]),
-      );
+        ),
+        TextButton(onPressed: onTap, child: const Text('Add')),
+      ],
+    ),
+  );
 }
 
 class _LoadingState extends StatelessWidget {
@@ -296,16 +392,19 @@ class _LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Semantics(
-          liveRegion: true,
-          label: 'Loading profile',
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const PyramidEmblem3D(size: 72, interactive: false),
-            const SizedBox(height: HcSpace.md),
-            Text('Unrolling your scroll…', style: HcText.body),
-          ]),
-        ),
-      );
+    child: Semantics(
+      liveRegion: true,
+      label: 'Loading profile',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const PyramidEmblem3D(size: 72, interactive: false),
+          const SizedBox(height: HcSpace.md),
+          Text('Unrolling your scroll…', style: HcText.body),
+        ],
+      ),
+    ),
+  );
 }
 
 class _ErrorState extends StatelessWidget {
@@ -315,17 +414,20 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(HcSpace.lg),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, size: 44, color: HcColors.sand),
-            const SizedBox(height: HcSpace.md),
-            Text('Couldn’t load your profile', style: HcText.headline),
-            const SizedBox(height: HcSpace.sm),
-            Text(message, textAlign: TextAlign.center, style: HcText.body),
-            const SizedBox(height: HcSpace.lg),
-            HcButton(label: 'Try Again', expand: false, onPressed: onRetry),
-          ]),
-        ),
-      );
+    child: Padding(
+      padding: const EdgeInsets.all(HcSpace.lg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.cloud_off_rounded, size: 44, color: HcColors.sand),
+          const SizedBox(height: HcSpace.md),
+          Text('Couldn’t load your profile', style: HcText.headline),
+          const SizedBox(height: HcSpace.sm),
+          Text(message, textAlign: TextAlign.center, style: HcText.body),
+          const SizedBox(height: HcSpace.lg),
+          HcButton(label: 'Try Again', expand: false, onPressed: onRetry),
+        ],
+      ),
+    ),
+  );
 }

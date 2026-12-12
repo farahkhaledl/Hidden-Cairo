@@ -26,91 +26,97 @@ class BadgesScreen extends StatelessWidget {
 
     await showModalBottomSheet<void>(
       context: context,
-      builder: (sheetCtx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            HcSpace.lg,
-            HcSpace.sm,
-            HcSpace.lg,
-            HcSpace.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: item.isEarned
-                      ? tierColor.withValues(alpha: 0.18)
-                      : HcColors.plumRaised,
-                  border: Border.all(
-                    color: item.isEarned ? tierColor : HcColors.sandMuted,
-                    width: 2,
+      builder:
+          (sheetCtx) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                HcSpace.lg,
+                HcSpace.sm,
+                HcSpace.lg,
+                HcSpace.lg,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color:
+                          item.isEarned
+                              ? tierColor.withValues(alpha: 0.18)
+                              : HcColors.plumRaised,
+                      border: Border.all(
+                        color: item.isEarned ? tierColor : HcColors.sandMuted,
+                        width: 2,
+                      ),
+                    ),
+                    child: Icon(
+                      item.isEarned
+                          ? GamificationVisuals.iconForKey(badge.iconKey)
+                          : Icons.lock_outline_rounded,
+                      color: item.isEarned ? tierColor : HcColors.sandMuted,
+                      size: 36,
+                    ),
                   ),
-                ),
-                child: Icon(
-                  item.isEarned
-                      ? GamificationVisuals.iconForKey(badge.iconKey)
-                      : Icons.lock_outline_rounded,
-                  color: item.isEarned ? tierColor : HcColors.sandMuted,
-                  size: 36,
-                ),
+                  const SizedBox(height: HcSpace.md),
+                  Text(badge.title, style: HcText.headline),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${badge.tier.label.toUpperCase()} BADGE · ${item.isEarned ? 'EARNED' : 'LOCKED'}',
+                    style: HcText.caption.copyWith(
+                      color: item.isEarned ? tierColor : HcColors.sandMuted,
+                    ),
+                  ),
+                  const SizedBox(height: HcSpace.sm),
+                  Text(
+                    badge.description,
+                    textAlign: TextAlign.center,
+                    style: HcText.body,
+                  ),
+                  const SizedBox(height: HcSpace.lg),
+                  if (item.isEarned)
+                    HcButton(
+                      label:
+                          item.isPinned
+                              ? 'Unpin from Profile'
+                              : 'Pin to Profile',
+                      variant:
+                          item.isPinned
+                              ? HcButtonVariant.outline
+                              : HcButtonVariant.gold,
+                      onPressed: () async {
+                        HapticFeedback.mediumImpact();
+                        final wasPinned = item.isPinned;
+                        try {
+                          await g.pinBadge(wasPinned ? null : badge.id);
+                          if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
+                          if (context.mounted) {
+                            HcFeedback.success(
+                              context,
+                              wasPinned
+                                  ? '${badge.title} unpinned from profile.'
+                                  : '${badge.title} pinned to your profile!',
+                            );
+                          }
+                        } on AppException catch (e) {
+                          if (context.mounted) {
+                            HcFeedback.error(context, e.message);
+                          }
+                        }
+                      },
+                    )
+                  else
+                    const HcButton(
+                      label: 'Complete Linked Achievement to Unlock',
+                      variant: HcButtonVariant.outline,
+                      onPressed: null,
+                    ),
+                ],
               ),
-              const SizedBox(height: HcSpace.md),
-              Text(badge.title, style: HcText.headline),
-              const SizedBox(height: 4),
-              Text(
-                '${badge.tier.label.toUpperCase()} BADGE · ${item.isEarned ? 'EARNED' : 'LOCKED'}',
-                style: HcText.caption.copyWith(
-                  color: item.isEarned ? tierColor : HcColors.sandMuted,
-                ),
-              ),
-              const SizedBox(height: HcSpace.sm),
-              Text(
-                badge.description,
-                textAlign: TextAlign.center,
-                style: HcText.body,
-              ),
-              const SizedBox(height: HcSpace.lg),
-              if (item.isEarned)
-                HcButton(
-                  label: item.isPinned ? 'Unpin from Profile' : 'Pin to Profile',
-                  variant: item.isPinned
-                      ? HcButtonVariant.outline
-                      : HcButtonVariant.gold,
-                  onPressed: () async {
-                    HapticFeedback.mediumImpact();
-                    final wasPinned = item.isPinned;
-                    try {
-                      await g.pinBadge(wasPinned ? null : badge.id);
-                      if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-                      if (context.mounted) {
-                        HcFeedback.success(
-                          context,
-                          wasPinned
-                              ? '${badge.title} unpinned from profile.'
-                              : '${badge.title} pinned to your profile!',
-                        );
-                      }
-                    } on AppException catch (e) {
-                      if (context.mounted) {
-                        HcFeedback.error(context, e.message);
-                      }
-                    }
-                  },
-                )
-              else
-                const HcButton(
-                  label: 'Complete Linked Achievement to Unlock',
-                  variant: HcButtonVariant.outline,
-                  onPressed: null,
-                ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 
@@ -139,7 +145,7 @@ class BadgesScreen extends StatelessWidget {
                 children: [
                   HcCard(
                     translucent: true,
-          blur: false,
+                    blur: false,
                     padding: const EdgeInsets.all(HcSpace.md),
                     child: Row(
                       children: [
@@ -176,18 +182,20 @@ class BadgesScreen extends StatelessWidget {
                     itemCount: badges.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: HcSpace.sm,
-                      mainAxisSpacing: HcSpace.sm,
-                      childAspectRatio: 0.92,
-                    ),
-                    itemBuilder: (context, index) => HcEntrance(
-                      index: index,
-                      child: BadgeTile(
-                        userBadge: badges[index],
-                        onTap: () => _openBadgeSheet(context, badges[index]),
-                      ),
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: HcSpace.sm,
+                          mainAxisSpacing: HcSpace.sm,
+                          childAspectRatio: 0.92,
+                        ),
+                    itemBuilder:
+                        (context, index) => HcEntrance(
+                          index: index,
+                          child: BadgeTile(
+                            userBadge: badges[index],
+                            onTap:
+                                () => _openBadgeSheet(context, badges[index]),
+                          ),
+                        ),
                   ),
                 ],
               ),

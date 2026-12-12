@@ -99,8 +99,10 @@ class _HcEntranceState extends State<HcEntrance>
     return FadeTransition(
       opacity: curved,
       child: SlideTransition(
-        position: Tween(begin: const Offset(0, 0.06), end: Offset.zero)
-            .animate(curved),
+        position: Tween(
+          begin: const Offset(0, 0.06),
+          end: Offset.zero,
+        ).animate(curved),
         child: widget.child,
       ),
     );
@@ -181,17 +183,16 @@ class HcPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) =>
-      buildHcPageTransition(context, animation, secondaryAnimation, child);
+  ) => buildHcPageTransition(context, animation, secondaryAnimation, child);
 }
 
 /// Named-route page transition used by `AppRouter`.
 class HcPageRoute<T> extends PageRouteBuilder<T> {
   HcPageRoute({required WidgetBuilder builder, super.settings})
-      : super(
-          transitionDuration: HcMotion.medium,
-          reverseTransitionDuration: const Duration(milliseconds: 240),
-          pageBuilder: (context, _, __) => builder(context),
-          transitionsBuilder: buildHcPageTransition,
-        );
+    : super(
+        transitionDuration: HcMotion.medium,
+        reverseTransitionDuration: const Duration(milliseconds: 240),
+        pageBuilder: (context, _, __) => builder(context),
+        transitionsBuilder: buildHcPageTransition,
+      );
 }

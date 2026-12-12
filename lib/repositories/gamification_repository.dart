@@ -12,7 +12,10 @@ import '../services/supabase_service.dart';
 /// challenges, and streaks (Member 5).
 abstract interface class GamificationRepository {
   Future<XpSummary> fetchSummary(String userId);
-  Future<List<XpTransaction>> fetchTransactions(String userId, {int limit = 50});
+  Future<List<XpTransaction>> fetchTransactions(
+    String userId, {
+    int limit = 50,
+  });
   Future<List<UserAchievement>> fetchAchievements(String userId);
   Future<List<UserBadge>> fetchBadges(String userId);
   Future<List<UserMonthlyChallenge>> fetchMonthlyChallenges(String userId);
@@ -46,7 +49,7 @@ abstract interface class GamificationRepository {
 /// Supabase-backed implementation of [GamificationRepository].
 class SupabaseGamificationRepository implements GamificationRepository {
   SupabaseGamificationRepository({SupabaseClient? client})
-      : _clientOverride = client;
+    : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
   SupabaseClient get _db => _clientOverride ?? SupabaseService.instance.client;
@@ -94,7 +97,8 @@ class SupabaseGamificationRepository implements GamificationRepository {
 
   @override
   Future<XpSummary> fetchSummary(String userId) => _guard(() async {
-        final row = await _db
+    final row =
+        await _db
             .from('user_gamification')
             .select(
               'user_id, total_xp, weekly_xp, level, current_streak, '
@@ -102,151 +106,161 @@ class SupabaseGamificationRepository implements GamificationRepository {
             )
             .eq('user_id', userId)
             .maybeSingle();
-        if (row == null) return XpSummary.empty(userId);
-        return XpSummary.fromMap(row);
-      });
+    if (row == null) return XpSummary.empty(userId);
+    return XpSummary.fromMap(row);
+  });
 
   @override
   Future<List<XpTransaction>> fetchTransactions(
     String userId, {
     int limit = 50,
-  }) =>
-      _guard(() async {
-        final rows = await _db
-            .from('xp_transactions')
-            .select('id, user_id, amount, source, reference_id, description, created_at')
-            .eq('user_id', userId)
-            .order('created_at', ascending: false)
-            .limit(limit);
-        return [
-          for (final r in (rows as List))
-            XpTransaction.fromMap(Map<String, dynamic>.from(r as Map)),
-        ];
-      });
+  }) => _guard(() async {
+    final rows = await _db
+        .from('xp_transactions')
+        .select(
+          'id, user_id, amount, source, reference_id, description, created_at',
+        )
+        .eq('user_id', userId)
+        .order('created_at', ascending: false)
+        .limit(limit);
+    return [
+      for (final r in (rows as List))
+        XpTransaction.fromMap(Map<String, dynamic>.from(r as Map)),
+    ];
+  });
 
   @override
-  Future<List<UserAchievement>> fetchAchievements(String userId) =>
-      _guard(() async {
-        final catalogRows = await _db
-            .from('achievements')
-            .select(
-              'id, code, title, description, category, icon_key, target_value, xp_reward, sort_order',
-            )
-            .order('sort_order', ascending: true);
+  Future<List<UserAchievement>> fetchAchievements(
+    String userId,
+  ) => _guard(() async {
+    final catalogRows = await _db
+        .from('achievements')
+        .select(
+          'id, code, title, description, category, icon_key, target_value, xp_reward, sort_order',
+        )
+        .order('sort_order', ascending: true);
 
-        final progressRows = await _db
-            .from('user_achievements')
-            .select('achievement_id, progress, unlocked_at')
-            .eq('user_id', userId);
+    final progressRows = await _db
+        .from('user_achievements')
+        .select('achievement_id, progress, unlocked_at')
+        .eq('user_id', userId);
 
-        final progressById = <String, Map<String, dynamic>>{
-          for (final r in (progressRows as List))
-            (r as Map)['achievement_id'] as String: Map<String, dynamic>.from(r),
-        };
+    final progressById = <String, Map<String, dynamic>>{
+      for (final r in (progressRows as List))
+        (r as Map)['achievement_id'] as String: Map<String, dynamic>.from(r),
+    };
 
-        return [
-          for (final raw in (catalogRows as List))
-            () {
-              final ach =
-                  Achievement.fromMap(Map<String, dynamic>.from(raw as Map));
-              final p = progressById[ach.id];
-              return UserAchievement(
-                achievement: ach,
-                progress: (p?['progress'] as num?)?.toInt() ?? 0,
-                unlockedAt: p?['unlocked_at'] is String
+    return [
+      for (final raw in (catalogRows as List))
+        () {
+          final ach = Achievement.fromMap(
+            Map<String, dynamic>.from(raw as Map),
+          );
+          final p = progressById[ach.id];
+          return UserAchievement(
+            achievement: ach,
+            progress: (p?['progress'] as num?)?.toInt() ?? 0,
+            unlockedAt:
+                p?['unlocked_at'] is String
                     ? DateTime.tryParse(p!['unlocked_at'] as String)?.toLocal()
                     : null,
-              );
-            }(),
-        ];
-      });
+          );
+        }(),
+    ];
+  });
 
   @override
   Future<List<UserBadge>> fetchBadges(String userId) => _guard(() async {
-        final catalogRows = await _db
-            .from('badges')
-            .select('id, code, title, description, tier, icon_key, achievement_id, sort_order')
-            .order('sort_order', ascending: true);
+    final catalogRows = await _db
+        .from('badges')
+        .select(
+          'id, code, title, description, tier, icon_key, achievement_id, sort_order',
+        )
+        .order('sort_order', ascending: true);
 
-        final earnedRows = await _db
-            .from('user_badges')
-            .select('badge_id, earned_at')
-            .eq('user_id', userId);
+    final earnedRows = await _db
+        .from('user_badges')
+        .select('badge_id, earned_at')
+        .eq('user_id', userId);
 
-        final summaryRow = await _db
+    final summaryRow =
+        await _db
             .from('user_gamification')
             .select('pinned_badge_id')
             .eq('user_id', userId)
             .maybeSingle();
-        final pinnedId = summaryRow?['pinned_badge_id'] as String?;
+    final pinnedId = summaryRow?['pinned_badge_id'] as String?;
 
-        final earnedById = <String, DateTime>{
-          for (final r in (earnedRows as List))
-            if ((r as Map)['badge_id'] is String)
-              r['badge_id'] as String:
-                  DateTime.tryParse(r['earned_at']?.toString() ?? '')?.toLocal() ??
-                      DateTime.now(),
-        };
+    final earnedById = <String, DateTime>{
+      for (final r in (earnedRows as List))
+        if ((r as Map)['badge_id'] is String)
+          r['badge_id'] as String:
+              DateTime.tryParse(r['earned_at']?.toString() ?? '')?.toLocal() ??
+              DateTime.now(),
+    };
 
-        return [
-          for (final raw in (catalogRows as List))
-            () {
-              final badge = GamificationBadge.fromMap(
-                Map<String, dynamic>.from(raw as Map),
-              );
-              return UserBadge(
-                badge: badge,
-                earnedAt: earnedById[badge.id],
-                isPinned: badge.id == pinnedId,
-              );
-            }(),
-        ];
-      });
+    return [
+      for (final raw in (catalogRows as List))
+        () {
+          final badge = GamificationBadge.fromMap(
+            Map<String, dynamic>.from(raw as Map),
+          );
+          return UserBadge(
+            badge: badge,
+            earnedAt: earnedById[badge.id],
+            isPinned: badge.id == pinnedId,
+          );
+        }(),
+    ];
+  });
 
   @override
-  Future<List<UserMonthlyChallenge>> fetchMonthlyChallenges(String userId) =>
-      _guard(() async {
-        final now = DateTime.now();
-        final monthKey =
-            '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-01';
-        final challengeRows = await _db
-            .from('monthly_challenges')
-            .select(
-              'id, code, title, description, challenge_type, target_value, xp_reward, active_month',
-            )
-            .eq('active_month', monthKey)
-            .order('xp_reward', ascending: false);
+  Future<List<UserMonthlyChallenge>> fetchMonthlyChallenges(
+    String userId,
+  ) => _guard(() async {
+    final now = DateTime.now();
+    final monthKey =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-01';
+    final challengeRows = await _db
+        .from('monthly_challenges')
+        .select(
+          'id, code, title, description, challenge_type, target_value, xp_reward, active_month',
+        )
+        .eq('active_month', monthKey)
+        .order('xp_reward', ascending: false);
 
-        final progressRows = await _db
-            .from('user_monthly_challenges')
-            .select('challenge_id, progress, completed_at, claimed_at')
-            .eq('user_id', userId);
+    final progressRows = await _db
+        .from('user_monthly_challenges')
+        .select('challenge_id, progress, completed_at, claimed_at')
+        .eq('user_id', userId);
 
-        final progressById = <String, Map<String, dynamic>>{
-          for (final r in (progressRows as List))
-            (r as Map)['challenge_id'] as String: Map<String, dynamic>.from(r),
-        };
+    final progressById = <String, Map<String, dynamic>>{
+      for (final r in (progressRows as List))
+        (r as Map)['challenge_id'] as String: Map<String, dynamic>.from(r),
+    };
 
-        return [
-          for (final raw in (challengeRows as List))
-            () {
-              final ch = MonthlyChallenge.fromMap(
-                Map<String, dynamic>.from(raw as Map),
-              );
-              final p = progressById[ch.id];
-              return UserMonthlyChallenge(
-                challenge: ch,
-                progress: (p?['progress'] as num?)?.toInt() ?? 0,
-                completedAt: p?['completed_at'] is String
+    return [
+      for (final raw in (challengeRows as List))
+        () {
+          final ch = MonthlyChallenge.fromMap(
+            Map<String, dynamic>.from(raw as Map),
+          );
+          final p = progressById[ch.id];
+          return UserMonthlyChallenge(
+            challenge: ch,
+            progress: (p?['progress'] as num?)?.toInt() ?? 0,
+            completedAt:
+                p?['completed_at'] is String
                     ? DateTime.tryParse(p!['completed_at'] as String)?.toLocal()
                     : null,
-                claimedAt: p?['claimed_at'] is String
+            claimedAt:
+                p?['claimed_at'] is String
                     ? DateTime.tryParse(p!['claimed_at'] as String)?.toLocal()
                     : null,
-              );
-            }(),
-        ];
-      });
+          );
+        }(),
+    ];
+  });
 
   @override
   Future<XpSummary> awardXp({
@@ -255,52 +269,49 @@ class SupabaseGamificationRepository implements GamificationRepository {
     required XpSource source,
     String? referenceId,
     String? description,
-  }) =>
-      _guard(() async {
-        final res = await _db.rpc(
-          'award_xp',
-          params: {
-            'p_amount': amount,
-            'p_source': source.dbValue,
-            'p_reference_id': referenceId,
-            'p_description': description,
-          },
-        );
-        return XpSummary.fromMap(Map<String, dynamic>.from(res as Map));
-      });
+  }) => _guard(() async {
+    final res = await _db.rpc(
+      'award_xp',
+      params: {
+        'p_amount': amount,
+        'p_source': source.dbValue,
+        'p_reference_id': referenceId,
+        'p_description': description,
+      },
+    );
+    return XpSummary.fromMap(Map<String, dynamic>.from(res as Map));
+  });
 
   @override
   Future<XpSummary> recordDailyCheckIn(String userId) => _guard(() async {
-        final res = await _db.rpc('record_daily_checkin');
-        return XpSummary.fromMap(Map<String, dynamic>.from(res as Map));
-      });
+    final res = await _db.rpc('record_daily_checkin');
+    return XpSummary.fromMap(Map<String, dynamic>.from(res as Map));
+  });
 
   @override
   Future<bool> incrementAchievement(
     String userId, {
     required String code,
     int delta = 1,
-  }) =>
-      _guard(() async {
-        final res = await _db.rpc(
-          'increment_achievement_progress',
-          params: {'p_code': code, 'p_delta': delta},
-        );
-        return res == true;
-      });
+  }) => _guard(() async {
+    final res = await _db.rpc(
+      'increment_achievement_progress',
+      params: {'p_code': code, 'p_delta': delta},
+    );
+    return res == true;
+  });
 
   @override
   Future<void> advanceMonthlyChallenge(
     String userId, {
     required MonthlyChallengeType type,
     int delta = 1,
-  }) =>
-      _guard(() async {
-        await _db.rpc(
-          'advance_monthly_challenge',
-          params: {'p_challenge_type': type.dbValue, 'p_delta': delta},
-        );
-      });
+  }) => _guard(() async {
+    await _db.rpc(
+      'advance_monthly_challenge',
+      params: {'p_challenge_type': type.dbValue, 'p_delta': delta},
+    );
+  });
 
   @override
   Future<XpSummary> claimMonthlyChallenge(String userId, String challengeId) =>
@@ -314,6 +325,6 @@ class SupabaseGamificationRepository implements GamificationRepository {
 
   @override
   Future<void> pinBadge(String userId, String? badgeId) => _guard(() async {
-        await _db.rpc('pin_badge', params: {'p_badge_id': badgeId});
-      });
+    await _db.rpc('pin_badge', params: {'p_badge_id': badgeId});
+  });
 }

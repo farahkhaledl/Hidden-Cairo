@@ -23,6 +23,19 @@ class FavoritesController extends ChangeNotifier {
     return added;
   }
 
+  /// Replaces the whole set (Member 4's persisted Saved Locations loading or
+  /// changing it). Does nothing, and notifies nobody, if nothing differs.
+  void replaceAll(Iterable<String> ids) {
+    final next = ids.toSet();
+    if (next.length == _favoriteIds.length && next.containsAll(_favoriteIds)) {
+      return;
+    }
+    _favoriteIds
+      ..clear()
+      ..addAll(next);
+    notifyListeners();
+  }
+
   @visibleForTesting
   void clear() {
     _favoriteIds.clear();

@@ -14,7 +14,9 @@ abstract final class SupabaseErrorMapper {
   static AuthFailure map(Object error) {
     final failure = _map(error);
     if (kDebugMode) {
-      debugPrint('[auth] ${error.runtimeType} -> ${failure.kind} (${failure.debugCode ?? '-'})');
+      debugPrint(
+        '[auth] ${error.runtimeType} -> ${failure.kind} (${failure.debugCode ?? '-'})',
+      );
     }
     return failure;
   }
@@ -36,7 +38,8 @@ abstract final class SupabaseErrorMapper {
       final kind = switch (code) {
         'invalid_credentials' => AuthFailureKind.invalidCredentials,
         'email_not_confirmed' => AuthFailureKind.emailNotConfirmed,
-        'user_already_exists' || 'email_exists' => AuthFailureKind.emailAlreadyRegistered,
+        'user_already_exists' ||
+        'email_exists' => AuthFailureKind.emailAlreadyRegistered,
         'weak_password' => AuthFailureKind.weakPassword,
         'same_password' => AuthFailureKind.samePassword,
         'over_request_rate_limit' ||
@@ -47,12 +50,14 @@ abstract final class SupabaseErrorMapper {
         'refresh_token_not_found' ||
         'refresh_token_already_used' ||
         'reauthentication_needed' => AuthFailureKind.sessionExpired,
-        'signup_disabled' || 'email_provider_disabled' => AuthFailureKind.signupDisabled,
-        _ => status == '429'
-            ? AuthFailureKind.rateLimited
-            : (e is AuthSessionMissingException)
-                ? AuthFailureKind.sessionExpired
-                : AuthFailureKind.unknown,
+        'signup_disabled' ||
+        'email_provider_disabled' => AuthFailureKind.signupDisabled,
+        _ =>
+          status == '429'
+              ? AuthFailureKind.rateLimited
+              : (e is AuthSessionMissingException)
+              ? AuthFailureKind.sessionExpired
+              : AuthFailureKind.unknown,
       };
       return AuthFailure(kind, debugCode: code.isEmpty ? status : code);
     }
@@ -60,8 +65,10 @@ abstract final class SupabaseErrorMapper {
       final kind = switch (e.code) {
         '23505' => AuthFailureKind.usernameTaken, // unique_violation
         'PGRST116' => AuthFailureKind.notFound, // no rows for .single()
-        '23514' => AuthFailureKind.unknown, // check_violation (client validation missed)
-        'PGRST301' || '42501' => AuthFailureKind.sessionExpired, // JWT / RLS denied
+        '23514' =>
+          AuthFailureKind.unknown, // check_violation (client validation missed)
+        'PGRST301' ||
+        '42501' => AuthFailureKind.sessionExpired, // JWT / RLS denied
         _ => AuthFailureKind.unknown,
       };
       return AuthFailure(kind, debugCode: e.code);

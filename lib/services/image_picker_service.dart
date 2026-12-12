@@ -12,13 +12,17 @@ abstract interface class ImagePickerService {
 }
 
 class DeviceImagePickerService implements ImagePickerService {
-  DeviceImagePickerService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
+  DeviceImagePickerService({ImagePicker? picker})
+    : _picker = picker ?? ImagePicker();
   final ImagePicker _picker;
 
   @override
   Future<Uint8List?> pick(PhotoSource source) async {
     final file = await _picker.pickImage(
-      source: source == PhotoSource.camera ? ImageSource.camera : ImageSource.gallery,
+      source:
+          source == PhotoSource.camera
+              ? ImageSource.camera
+              : ImageSource.gallery,
       preferredCameraDevice: CameraDevice.front,
       // Downscale + recompress on device: avatars never need more than
       // 1024 px, and this keeps uploads small (and under the 2 MB limit).

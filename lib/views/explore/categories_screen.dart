@@ -96,17 +96,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         automaticallyImplyLeading: !widget.embedded && selected == null,
-        leading: selected != null
-            ? IconButton(
-                tooltip: 'All Categories',
-                icon: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  color: HcColors.ivory,
-                  size: 20,
-                ),
-                onPressed: _clearSelection,
-              )
-            : null,
+        leading:
+            selected != null
+                ? IconButton(
+                  tooltip: 'All Categories',
+                  icon: const Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    color: HcColors.ivory,
+                    size: 20,
+                  ),
+                  onPressed: _clearSelection,
+                )
+                : null,
         title: Text(selected?.label ?? 'Explore Categories'),
       ),
       body: ProfileBackdrop(
@@ -115,17 +116,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             duration: HcMotion.of(context, HcMotion.medium),
             switchInCurve: HcMotion.enter,
             switchOutCurve: HcMotion.exit,
-            child: selected == null
-                ? _CategoryGridView(
-                    key: const ValueKey('all-categories'),
-                    onSelect: _selectCategory,
-                  )
-                : _CategoryLocationsView(
-                    key: ValueKey(selected),
-                    category: selected,
-                    locations: CairoLocations.byCategory(selected),
-                    onBackToCategories: _clearSelection,
-                  ),
+            child:
+                selected == null
+                    ? _CategoryGridView(
+                      key: const ValueKey('all-categories'),
+                      onSelect: _selectCategory,
+                    )
+                    : _CategoryLocationsView(
+                      key: ValueKey(selected),
+                      category: selected,
+                      locations: CairoLocations.byCategory(selected),
+                      onBackToCategories: _clearSelection,
+                    ),
           ),
         ),
       ),
@@ -175,9 +177,10 @@ class _CategoryGridView extends StatelessWidget {
                     child: _CategoryCard(
                       category: LocationCategory.values[i],
                       meta: _categoryMeta[LocationCategory.values[i]]!,
-                      count: CairoLocations.byCategory(
-                        LocationCategory.values[i],
-                      ).length,
+                      count:
+                          CairoLocations.byCategory(
+                            LocationCategory.values[i],
+                          ).length,
                       onTap: () => onSelect(LocationCategory.values[i]),
                     ),
                   ),
@@ -278,7 +281,9 @@ class _CategoryCardState extends State<_CategoryCard> {
                               height: 40,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: HcColors.plumDeep.withValues(alpha: 0.85),
+                                color: HcColors.plumDeep.withValues(
+                                  alpha: 0.85,
+                                ),
                                 border: Border.all(color: HcColors.goldBorder),
                               ),
                               child: Icon(
@@ -297,11 +302,15 @@ class _CategoryCardState extends State<_CategoryCard> {
                                 vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: HcColors.plumDeep.withValues(alpha: 0.85),
-                                borderRadius:
-                                    BorderRadius.circular(HcRadii.button),
-                                border:
-                                    Border.all(color: HcColors.goldHairline),
+                                color: HcColors.plumDeep.withValues(
+                                  alpha: 0.85,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  HcRadii.button,
+                                ),
+                                border: Border.all(
+                                  color: HcColors.goldHairline,
+                                ),
                               ),
                               child: Text(
                                 countLabel.toUpperCase(),
@@ -428,10 +437,11 @@ class _CategoryLocationsView extends StatelessWidget {
                     child: _LocationCard(
                       location: locations[i],
                       icon: meta.icon,
-                      onTap: () => Navigator.of(context).pushNamed(
-                        AppRoutes.locationDetails,
-                        arguments: locations[i],
-                      ),
+                      onTap:
+                          () => Navigator.of(context).pushNamed(
+                            AppRoutes.locationDetails,
+                            arguments: locations[i],
+                          ),
                     ),
                   ),
               ],
@@ -480,19 +490,23 @@ class _LocationCard extends StatelessWidget {
                           child: Image.asset(
                             location.image,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Container(
-                              decoration: BoxDecoration(
-                                color: HcColors.plumRaised,
-                                border: Border.all(color: HcColors.goldBorder),
-                                borderRadius:
-                                    BorderRadius.circular(HcRadii.field),
-                              ),
-                              child: Icon(
-                                icon,
-                                color: HcColors.goldLight,
-                                size: 20,
-                              ),
-                            ),
+                            errorBuilder:
+                                (_, __, ___) => Container(
+                                  decoration: BoxDecoration(
+                                    color: HcColors.plumRaised,
+                                    border: Border.all(
+                                      color: HcColors.goldBorder,
+                                    ),
+                                    borderRadius: BorderRadius.circular(
+                                      HcRadii.field,
+                                    ),
+                                  ),
+                                  child: Icon(
+                                    icon,
+                                    color: HcColors.goldLight,
+                                    size: 20,
+                                  ),
+                                ),
                           ),
                         ),
                       ),

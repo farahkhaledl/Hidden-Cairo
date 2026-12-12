@@ -42,43 +42,44 @@ class StreaksScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(HcSpace.lg),
                 children: [
-                  HcEntrance(
-                    index: 0,
-                    child: StreakFlameCard(streak: streak),
-                  ),
+                  HcEntrance(index: 0, child: StreakFlameCard(streak: streak)),
                   const SizedBox(height: HcSpace.md),
 
                   HcEntrance(
                     index: 1,
                     child: HcButton(
-                      label: streak.checkedInToday
-                          ? 'Checked In Today'
-                          : 'Check In Today',
-                      icon: streak.checkedInToday
-                          ? Icons.check_circle_outline
-                          : Icons.local_fire_department_rounded,
+                      label:
+                          streak.checkedInToday
+                              ? 'Checked In Today'
+                              : 'Check In Today',
+                      icon:
+                          streak.checkedInToday
+                              ? Icons.check_circle_outline
+                              : Icons.local_fire_department_rounded,
                       loading: g.isMutating,
-                      variant: streak.checkedInToday
-                          ? HcButtonVariant.outline
-                          : HcButtonVariant.gold,
-                      onPressed: streak.checkedInToday || g.isMutating
-                          ? null
-                          : () async {
-                              HapticFeedback.mediumImpact();
-                              try {
-                                await g.recordDailyCheckIn();
-                                if (context.mounted) {
-                                  HcFeedback.success(
-                                    context,
-                                    'Daily check-in recorded! +15 XP',
-                                  );
+                      variant:
+                          streak.checkedInToday
+                              ? HcButtonVariant.outline
+                              : HcButtonVariant.gold,
+                      onPressed:
+                          streak.checkedInToday || g.isMutating
+                              ? null
+                              : () async {
+                                HapticFeedback.mediumImpact();
+                                try {
+                                  await g.recordDailyCheckIn();
+                                  if (context.mounted) {
+                                    HcFeedback.success(
+                                      context,
+                                      'Daily check-in recorded! +15 XP',
+                                    );
+                                  }
+                                } on AppException catch (e) {
+                                  if (context.mounted) {
+                                    HcFeedback.error(context, e.message);
+                                  }
                                 }
-                              } on AppException catch (e) {
-                                if (context.mounted) {
-                                  HcFeedback.error(context, e.message);
-                                }
-                              }
-                            },
+                              },
                     ),
                   ),
 
@@ -86,25 +87,29 @@ class StreaksScreen extends StatelessWidget {
                   HcEntrance(
                     index: 2,
                     child: HcCard(
-                    translucent: true,
-          blur: false,
-                    padding: const EdgeInsets.all(HcSpace.md),
-                    child: Column(
-                      children: [
-                        for (var i = 0;
+                      translucent: true,
+                      blur: false,
+                      padding: const EdgeInsets.all(HcSpace.md),
+                      child: Column(
+                        children: [
+                          for (
+                            var i = 0;
                             i < StreakCalculator.milestones.length;
-                            i++) ...[
-                          if (i > 0) const Divider(height: HcSpace.md),
-                          _MilestoneRow(
-                            days: StreakCalculator.milestones[i],
-                            reached: streak.longestStreak >=
-                                StreakCalculator.milestones[i],
-                            isNext: streak.nextMilestone ==
-                                StreakCalculator.milestones[i],
-                          ),
+                            i++
+                          ) ...[
+                            if (i > 0) const Divider(height: HcSpace.md),
+                            _MilestoneRow(
+                              days: StreakCalculator.milestones[i],
+                              reached:
+                                  streak.longestStreak >=
+                                  StreakCalculator.milestones[i],
+                              isNext:
+                                  streak.nextMilestone ==
+                                  StreakCalculator.milestones[i],
+                            ),
+                          ],
                         ],
-                      ],
-                    ),
+                      ),
                     ),
                   ),
                 ],
@@ -136,9 +141,10 @@ class _MilestoneRow extends StatelessWidget {
           reached
               ? Icons.local_fire_department_rounded
               : Icons.local_fire_department_outlined,
-          color: reached
-              ? HcColors.gold
-              : isNext
+          color:
+              reached
+                  ? HcColors.gold
+                  : isNext
                   ? HcColors.goldLight
                   : HcColors.sandMuted,
         ),
@@ -161,4 +167,3 @@ class _MilestoneRow extends StatelessWidget {
     );
   }
 }
-

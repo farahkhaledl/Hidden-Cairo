@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/auth_scope.dart';
+import 'controllers/collection_controller.dart';
+import 'controllers/collection_scope.dart';
 import 'controllers/gamification_controller.dart';
 import 'controllers/gamification_scope.dart';
 import 'controllers/leaderboard_controller.dart';
@@ -12,6 +14,7 @@ import 'controllers/quest_scope.dart';
 import 'core/routing/app_router.dart';
 import 'core/routing/app_routes.dart';
 import 'core/theme/hc_theme.dart';
+import 'repositories/collection_repository.dart';
 import 'repositories/gamification_repository.dart';
 import 'repositories/leaderboard_repository.dart';
 import 'repositories/notification_repository.dart';
@@ -23,6 +26,8 @@ import 'services/avatar_storage_service.dart';
 import 'services/quest_photo_picker.dart';
 import 'views/auth/auth_gate.dart';
 import 'views/auth/auth_routes.dart';
+import 'views/collection/collection_profile_extensions.dart';
+import 'views/collection/collection_routes.dart';
 import 'views/explore/explore_routes.dart';
 import 'views/explore/explore_shell.dart';
 import 'views/gamification/gamification_profile_extensions.dart';
@@ -32,8 +37,8 @@ import 'views/quests/quest_routes.dart';
 /// Root widget: theme, auth/profile + gamification state, and guarded routes.
 ///
 /// Registers Member 1 (Auth/Profile), Member 2 (Explore/Map), Member 3
-/// (Quests/Challenges) and Member 5 (Gamification/Social) routes and
-/// extensions.
+/// (Quests/Challenges), Member 4 (Historical Content/Collection) and
+/// Member 5 (Gamification/Social) routes and extensions.
 class HiddenCairoApp extends StatefulWidget {
   const HiddenCairoApp({
     super.key,
@@ -44,6 +49,7 @@ class HiddenCairoApp extends StatefulWidget {
     this.notificationController,
     this.questController,
     this.questPhotoPicker,
+    this.collectionController,
   });
 
   /// Injection points for tests; production builds the Supabase-backed ones.
@@ -54,6 +60,7 @@ class HiddenCairoApp extends StatefulWidget {
   final NotificationController? notificationController;
   final QuestController? questController;
   final QuestPhotoPicker? questPhotoPicker;
+  final CollectionController? collectionController;
 
   @override
   State<HiddenCairoApp> createState() => _HiddenCairoAppState();
@@ -68,6 +75,7 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
   late final GamificationController _gamification;
   late final QuestController _quests;
   late final QuestPhotoPicker _questPhotoPicker;
+  late final CollectionController _collection;
 
   @override
   void initState() {
@@ -78,12 +86,18 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
       registerGamificationRoutes();
     }
     if (!AppRouter.isRegistered(AppRoutes.quests)) registerQuestRoutes();
+    if (!AppRouter.isRegistered(AppRoutes.collection)) {
+      registerCollectionRoutes();
+    }
     registerGamificationProfileExtensions();
+    registerCollectionProfileExtensions();
 
     final avatarStorage = SupabaseAvatarStorageService();
     _auth =
-        widget.authController ?? (AuthController(SupabaseAuthService())..start());
-    _profile = widget.profileController ??
+        widget.authController ??
+        (AuthController(SupabaseAuthService())..start());
+    _profile =
+        widget.profileController ??
         ProfileController(
           auth: _auth,
           repository: SupabaseProfileRepository(),
@@ -94,7 +108,8 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
       initial: GamificationDataMode.live,
     );
 
-    _notifications = widget.notificationController ??
+    _notifications =
+        widget.notificationController ??
         NotificationController(
           auth: _auth,
           repository: SwitchableNotificationRepository(
@@ -103,7 +118,8 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
           ),
         );
 
-    _leaderboard = widget.leaderboardController ??
+    _leaderboard =
+        widget.leaderboardController ??
         LeaderboardController(
           auth: _auth,
           repository: SwitchableLeaderboardRepository(
@@ -113,7 +129,8 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
           storage: avatarStorage,
         );
 
-    _gamification = widget.gamificationController ??
+    _gamification =
+        widget.gamificationController ??
         GamificationController(
           auth: _auth,
           repository: SwitchableGamificationRepository(
@@ -121,26 +138,37 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
             holder: _dataModeHolder,
           ),
           onDataMutated: () async {
-            await Future.wait([
-              _notifications.load(),
-              _leaderboard.load(),
-            ]);
+            await Future.wait([_notifications.load(), _leaderboard.load()]);
           },
         );
 
     // Member 3: quest XP goes through Member 5's trackEvent, whose award_xp
     // RPC ignores a repeated `quest:<id>` reference.
-    _quests = widget.questController ??
+    _quests =
+        widget.questController ??
         QuestController(
           auth: _auth,
           repository: SupabaseQuestRepository(),
           rewardSink: (event) => _gamification.trackEvent(event),
         );
     _questPhotoPicker = widget.questPhotoPicker ?? DeviceQuestPhotoPicker();
+
+    // Member 4: a completed quest (Member 3) or a landmark check-in
+    // (Member 5) discovers the landmark and adds it to the collection.
+    _collection =
+        widget.collectionController ??
+        (CollectionController(
+            auth: _auth,
+            repository: SupabaseCollectionRepository(),
+          )
+          ..bindQuests(_quests)
+          ..bindGamification(_gamification));
   }
 
   @override
   void dispose() {
+    // Collection first: it listens to quests and gamification.
+    if (widget.collectionController == null) _collection.dispose();
     if (widget.questController == null) _quests.dispose();
     if (widget.gamificationController == null) _gamification.dispose();
     if (widget.leaderboardController == null) _leaderboard.dispose();
@@ -163,17 +191,22 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
         child: QuestScope(
           controller: _quests,
           photoPicker: _questPhotoPicker,
-          child: MaterialApp(
-            title: 'Hidden Cairo',
-            debugShowCheckedModeBanner: false,
-            theme: HcTheme.dark(),
-            darkTheme: HcTheme.dark(),
-            themeMode: ThemeMode.dark,
-            home: AuthGate(signedInBuilder: (_) => const ExploreShell()),
-            onGenerateRoute: (settings) => AppRouter.onGenerateRoute(
-              settings,
-              auth: _auth,
-              loginRoute: AppRoutes.login,
+          child: CollectionScope(
+            controller: _collection,
+            photoPicker: _questPhotoPicker,
+            child: MaterialApp(
+              title: 'Hidden Cairo',
+              debugShowCheckedModeBanner: false,
+              theme: HcTheme.dark(),
+              darkTheme: HcTheme.dark(),
+              themeMode: ThemeMode.dark,
+              home: AuthGate(signedInBuilder: (_) => const ExploreShell()),
+              onGenerateRoute:
+                  (settings) => AppRouter.onGenerateRoute(
+                    settings,
+                    auth: _auth,
+                    loginRoute: AppRoutes.login,
+                  ),
             ),
           ),
         ),

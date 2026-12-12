@@ -2,7 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../../models/user_profile.dart';
 
-typedef ProfileSectionBuilder = Widget Function(BuildContext context, UserProfile profile);
+typedef ProfileSectionBuilder =
+    Widget Function(BuildContext context, UserProfile profile);
 
 enum ProfileSlot {
   /// Directly under the name, e.g. Member 5's level + XP bar.
@@ -61,8 +62,14 @@ abstract final class ProfileExtensions {
 
   static bool has(ProfileSlot slot) => _slots[slot]!.isNotEmpty;
 
-  static List<Widget> build(ProfileSlot slot, BuildContext context, UserProfile p) =>
-      [for (final e in _slots[slot]!) KeyedSubtree(key: ValueKey(e.id), child: e.builder(context, p))];
+  static List<Widget> build(
+    ProfileSlot slot,
+    BuildContext context,
+    UserProfile p,
+  ) => [
+    for (final e in _slots[slot]!)
+      KeyedSubtree(key: ValueKey(e.id), child: e.builder(context, p)),
+  ];
 
   @visibleForTesting
   static void reset() {

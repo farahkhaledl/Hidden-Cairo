@@ -33,18 +33,19 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     final all = g.achievements;
     final unlockedCount = g.unlockedAchievementsCount;
 
-    final filtered = all.where((item) {
-      if (_filter == _AchievementFilter.unlocked && !item.isUnlocked) {
-        return false;
-      }
-      if (_filter == _AchievementFilter.inProgress && item.isUnlocked) {
-        return false;
-      }
-      if (_category != null && item.achievement.category != _category) {
-        return false;
-      }
-      return true;
-    }).toList();
+    final filtered =
+        all.where((item) {
+          if (_filter == _AchievementFilter.unlocked && !item.isUnlocked) {
+            return false;
+          }
+          if (_filter == _AchievementFilter.inProgress && item.isUnlocked) {
+            return false;
+          }
+          if (_category != null && item.achievement.category != _category) {
+            return false;
+          }
+          return true;
+        }).toList();
 
     return Scaffold(
       backgroundColor: HcColors.night,
@@ -66,7 +67,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 children: [
                   HcCard(
                     translucent: true,
-          blur: false,
+                    blur: false,
                     padding: const EdgeInsets.all(HcSpace.md),
                     child: Row(
                       children: [
@@ -113,9 +114,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                         selected: _filter == _AchievementFilter.unlocked,
                         onTap: () {
                           HapticFeedback.selectionClick();
-                          setState(
-                            () => _filter = _AchievementFilter.unlocked,
-                          );
+                          setState(() => _filter = _AchievementFilter.unlocked);
                         },
                       ),
                       const SizedBox(width: HcSpace.sm),
@@ -165,27 +164,30 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                   AnimatedSwitcher(
                     duration: HcMotion.of(context, HcMotion.fast),
                     switchInCurve: HcMotion.enter,
-                    child: filtered.isEmpty
-                        ? HcCard(
-                            key: const ValueKey('empty'),
-                            translucent: true,
-          blur: false,
-                            padding: const EdgeInsets.all(HcSpace.lg),
-                            child: Text(
-                              'No achievements match this filter yet.',
-                              textAlign: TextAlign.center,
-                              style: HcText.body,
-                            ),
-                          )
-                        : Column(
-                            key: ValueKey('${_filter.name}:${_category?.name}'),
-                            children: [
-                              for (final item in filtered) ...[
-                                AchievementCard(item: item),
-                                const SizedBox(height: HcSpace.sm),
+                    child:
+                        filtered.isEmpty
+                            ? HcCard(
+                              key: const ValueKey('empty'),
+                              translucent: true,
+                              blur: false,
+                              padding: const EdgeInsets.all(HcSpace.lg),
+                              child: Text(
+                                'No achievements match this filter yet.',
+                                textAlign: TextAlign.center,
+                                style: HcText.body,
+                              ),
+                            )
+                            : Column(
+                              key: ValueKey(
+                                '${_filter.name}:${_category?.name}',
+                              ),
+                              children: [
+                                for (final item in filtered) ...[
+                                  AchievementCard(item: item),
+                                  const SizedBox(height: HcSpace.sm),
+                                ],
                               ],
-                            ],
-                          ),
+                            ),
                   ),
                 ],
               ),
@@ -219,9 +221,10 @@ class _FilterPill extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-              color: selected
-                  ? HcColors.gold
-                  : HcColors.plum.withValues(alpha: 0.75),
+              color:
+                  selected
+                      ? HcColors.gold
+                      : HcColors.plum.withValues(alpha: 0.75),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
                 color: selected ? HcColors.goldLight : HcColors.goldHairline,
@@ -263,9 +266,10 @@ class _CategoryChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: selected
-                ? HcColors.plumAccent
-                : HcColors.plumDeep.withValues(alpha: 0.65),
+            color:
+                selected
+                    ? HcColors.plumAccent
+                    : HcColors.plumDeep.withValues(alpha: 0.65),
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color: selected ? HcColors.gold : HcColors.goldHairline,
@@ -282,4 +286,3 @@ class _CategoryChip extends StatelessWidget {
     );
   }
 }
-

@@ -39,9 +39,10 @@ class HcCard extends StatelessWidget {
     final box = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: translucent
-            ? HcColors.plum.withValues(alpha: blur ? 0.72 : 0.88)
-            : HcColors.plum,
+        color:
+            translucent
+                ? HcColors.plum.withValues(alpha: blur ? 0.72 : 0.88)
+                : HcColors.plum,
         borderRadius: BorderRadius.circular(HcRadii.card),
         border: Border.all(color: HcColors.goldHairline),
         boxShadow: [
@@ -72,12 +73,12 @@ class HcSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, HcSpace.lg, 4, HcSpace.sm),
-        child: Semantics(
-          header: true,
-          child: Text(text.toUpperCase(), style: HcText.eyebrow),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(4, HcSpace.lg, 4, HcSpace.sm),
+    child: Semantics(
+      header: true,
+      child: Text(text.toUpperCase(), style: HcText.eyebrow),
+    ),
+  );
 }
 
 /// Ornamental divider with a small diamond, echoing the reference frames.
@@ -87,24 +88,30 @@ class HcOrnamentDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget line() => Expanded(
-          child: Container(height: 0.8, color: HcColors.goldHairline),
-        );
+    Widget line() =>
+        Expanded(child: Container(height: 0.8, color: HcColors.goldHairline));
     return ExcludeSemantics(
       excluding: label == null,
-      child: Row(children: [
-        line(),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: label == null
-              ? Transform.rotate(
-                  angle: math.pi / 4,
-                  child: Container(width: 6, height: 6, color: HcColors.gold),
-                )
-              : Text(label!, style: HcText.caption),
-        ),
-        line(),
-      ]),
+      child: Row(
+        children: [
+          line(),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child:
+                label == null
+                    ? Transform.rotate(
+                      angle: math.pi / 4,
+                      child: Container(
+                        width: 6,
+                        height: 6,
+                        color: HcColors.gold,
+                      ),
+                    )
+                    : Text(label!, style: HcText.caption),
+          ),
+          line(),
+        ],
+      ),
     );
   }
 }
@@ -137,14 +144,14 @@ class HcShakeState extends State<HcShake> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        child: widget.child,
-        builder: (context, child) {
-          final t = _c.value;
-          final dx = math.sin(t * math.pi * 6) * 8 * (1 - t);
-          return Transform.translate(offset: Offset(dx, 0), child: child);
-        },
-      );
+    animation: _c,
+    child: widget.child,
+    builder: (context, child) {
+      final t = _c.value;
+      final dx = math.sin(t * math.pi * 6) * 8 * (1 - t);
+      return Transform.translate(offset: Offset(dx, 0), child: child);
+    },
+  );
 }
 
 enum HcFeedbackKind { success, error, info }
@@ -165,13 +172,17 @@ abstract final class HcFeedback {
     if (messenger == null) return;
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Row(children: [
-          Icon(icon, color: color, size: 22),
-          const SizedBox(width: 12),
-          Expanded(child: Text(message)),
-        ]),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(width: 12),
+              Expanded(child: Text(message)),
+            ],
+          ),
+        ),
+      );
   }
 
   static void success(BuildContext c, String m) =>
@@ -207,14 +218,19 @@ class HcInlineMessage extends StatelessWidget {
           borderRadius: BorderRadius.circular(HcRadii.field),
           border: Border.all(color: color.withValues(alpha: 0.45)),
         ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(message,
-                style: HcText.body.copyWith(color: HcColors.ivory)),
-          ),
-        ]),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                message,
+                style: HcText.body.copyWith(color: HcColors.ivory),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -231,31 +247,36 @@ Future<bool> showHcConfirm(
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      actions: [
-        Row(children: [
-          Expanded(
-            child: HcButton(
-              label: cancelLabel,
-              variant: HcButtonVariant.outline,
-              onPressed: () => Navigator.of(ctx).pop(false),
+    builder:
+        (ctx) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: HcButton(
+                    label: cancelLabel,
+                    variant: HcButtonVariant.outline,
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: HcButton(
+                    label: confirmLabel,
+                    variant:
+                        destructive
+                            ? HcButtonVariant.danger
+                            : HcButtonVariant.gold,
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: HcButton(
-              label: confirmLabel,
-              variant:
-                  destructive ? HcButtonVariant.danger : HcButtonVariant.gold,
-              onPressed: () => Navigator.of(ctx).pop(true),
-            ),
-          ),
-        ]),
-      ],
-    ),
+          ],
+        ),
   );
   return result ?? false;
 }

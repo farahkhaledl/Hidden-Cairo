@@ -75,12 +75,15 @@ class _HcTextFieldState extends State<HcTextField> {
         onPressed: () => setState(() => _obscured = !_obscured),
         icon: AnimatedSwitcher(
           duration: duration,
-          transitionBuilder: (child, a) => RotationTransition(
-            turns: Tween(begin: 0.85, end: 1.0).animate(a),
-            child: FadeTransition(opacity: a, child: child),
-          ),
+          transitionBuilder:
+              (child, a) => RotationTransition(
+                turns: Tween(begin: 0.85, end: 1.0).animate(a),
+                child: FadeTransition(opacity: a, child: child),
+              ),
           child: Icon(
-            _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            _obscured
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
             key: ValueKey(_obscured),
           ),
         ),
@@ -112,9 +115,10 @@ class _HcTextFieldState extends State<HcTextField> {
         hintText: widget.hint,
         helperText: widget.helper,
         counterText: '',
-        prefixIcon: widget.icon == null
-            ? null
-            : Icon(widget.icon, size: 20, color: HcColors.sand),
+        prefixIcon:
+            widget.icon == null
+                ? null
+                : Icon(widget.icon, size: 20, color: HcColors.sand),
         suffixIcon: suffix,
       ),
     );

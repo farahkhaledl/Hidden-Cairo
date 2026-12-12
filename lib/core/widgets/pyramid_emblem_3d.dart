@@ -33,8 +33,10 @@ class _PyramidEmblem3DState extends State<PyramidEmblem3D>
     with SingleTickerProviderStateMixin {
   static const double _restYaw = 0.62;
   // The controller value *is* the yaw angle (radians).
-  late final AnimationController _c =
-      AnimationController.unbounded(vsync: this, value: _restYaw);
+  late final AnimationController _c = AnimationController.unbounded(
+    vsync: this,
+    value: _restYaw,
+  );
   bool _introDone = false;
 
   @override
@@ -44,9 +46,11 @@ class _PyramidEmblem3DState extends State<PyramidEmblem3D>
     _introDone = true;
     if (HcMotion.reduced(context)) return;
     _c.value = _restYaw - 1.9;
-    _c.animateTo(_restYaw,
-        duration: const Duration(milliseconds: 1600),
-        curve: Curves.easeOutCubic);
+    _c.animateTo(
+      _restYaw,
+      duration: const Duration(milliseconds: 1600),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _onDragUpdate(DragUpdateDetails d) {
@@ -70,22 +74,24 @@ class _PyramidEmblem3DState extends State<PyramidEmblem3D>
   Widget build(BuildContext context) {
     final painter = AnimatedBuilder(
       animation: _c,
-      builder: (context, _) => CustomPaint(
-        size: Size.square(widget.size),
-        painter: _PyramidPainter(yaw: _c.value),
-      ),
+      builder:
+          (context, _) => CustomPaint(
+            size: Size.square(widget.size),
+            painter: _PyramidPainter(yaw: _c.value),
+          ),
     );
     return Semantics(
       image: true,
       label: 'Hidden Cairo emblem: a golden pyramid',
       child: RepaintBoundary(
-        child: widget.interactive
-            ? GestureDetector(
-                onHorizontalDragUpdate: _onDragUpdate,
-                onHorizontalDragEnd: _onDragEnd,
-                child: painter,
-              )
-            : painter,
+        child:
+            widget.interactive
+                ? GestureDetector(
+                  onHorizontalDragUpdate: _onDragUpdate,
+                  onHorizontalDragEnd: _onDragEnd,
+                  child: painter,
+                )
+                : painter,
       ),
     );
   }
@@ -98,8 +104,7 @@ class _V {
   _V operator +(_V o) => _V(x + o.x, y + o.y, z + o.z);
   _V scale(double s) => _V(x * s, y * s, z * s);
   double dot(_V o) => x * o.x + y * o.y + z * o.z;
-  _V cross(_V o) =>
-      _V(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
+  _V cross(_V o) => _V(y * o.z - z * o.y, z * o.x - x * o.z, x * o.y - y * o.x);
   _V norm() {
     final l = math.sqrt(dot(this));
     return l == 0 ? this : scale(1 / l);
@@ -132,8 +137,9 @@ class _PyramidPainter extends CustomPainter {
     final faces = <_Face>[];
     for (var i = 0; i < 4; i++) {
       final j = (i + 1) % 4;
-      faces.add(_Face([corners[i], corners[j], ring[j], ring[i]], 0,
-          courses: 4));
+      faces.add(
+        _Face([corners[i], corners[j], ring[j], ring[i]], 0, courses: 4),
+      );
       faces.add(_Face([ring[i], ring[j], apex], 1));
     }
     faces.add(_Face(corners.reversed.toList(), 2));
@@ -164,10 +170,9 @@ class _PyramidPainter extends CustomPainter {
       c,
       size.width * .5,
       Paint()
-        ..shader = RadialGradient(colors: [
-          HcColors.gold.withValues(alpha: .22),
-          Colors.transparent,
-        ]).createShader(Rect.fromCircle(center: c, radius: size.width * .5)),
+        ..shader = RadialGradient(
+          colors: [HcColors.gold.withValues(alpha: .22), Colors.transparent],
+        ).createShader(Rect.fromCircle(center: c, radius: size.width * .5)),
     );
 
     // Orbit ring, split into back/front halves around the mesh.
@@ -177,17 +182,19 @@ class _PyramidPainter extends CustomPainter {
       final p = _rot(_V(math.cos(a) * 1.55, -0.62, math.sin(a) * 1.55));
       ring.add((p, _proj(p, size)));
     }
-    final ringPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * .012
-      ..strokeCap = StrokeCap.round;
+    final ringPaint =
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size.width * .012
+          ..strokeCap = StrokeCap.round;
     void drawRing(bool front) {
       for (var i = 0; i < ring.length - 1; i++) {
         final a = ring[i], b = ring[i + 1];
         final isFront = (a.$1.z + b.$1.z) / 2 > 0;
         if (isFront != front) continue;
-        ringPaint.color =
-            HcColors.goldLight.withValues(alpha: front ? .75 : .25);
+        ringPaint.color = HcColors.goldLight.withValues(
+          alpha: front ? .75 : .25,
+        );
         canvas.drawLine(a.$2, b.$2, ringPaint);
       }
     }
@@ -195,12 +202,20 @@ class _PyramidPainter extends CustomPainter {
     drawRing(false);
 
     const cam = _V(0, 0, _camDist);
-    final visible = <({List<Offset> pts, double depth, double light, _Face f, List<_V> world})>[];
+    final visible =
+        <
+          ({
+            List<Offset> pts,
+            double depth,
+            double light,
+            _Face f,
+            List<_V> world,
+          })
+        >[];
     for (final f in _mesh) {
       final w = f.pts.map(_rot).toList();
       final n = (w[1] - w[0]).cross(w[2] - w[0]).norm();
-      final centroid =
-          w.reduce((a, b) => a + b).scale(1 / w.length);
+      final centroid = w.reduce((a, b) => a + b).scale(1 / w.length);
       if (n.dot(cam - centroid) <= 0) continue; // back-face cull
       final lambert = math.max(0.0, n.dot(_light));
       visible.add((
@@ -213,11 +228,12 @@ class _PyramidPainter extends CustomPainter {
     }
     visible.sort((a, b) => a.depth.compareTo(b.depth)); // far → near
 
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * .008
-      ..strokeJoin = StrokeJoin.round
-      ..color = HcColors.goldLight.withValues(alpha: .55);
+    final edge =
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = size.width * .008
+          ..strokeJoin = StrokeJoin.round
+          ..color = HcColors.goldLight.withValues(alpha: .55);
 
     for (final v in visible) {
       final path = Path()..addPolygon(v.pts, true);
@@ -229,10 +245,11 @@ class _PyramidPainter extends CustomPainter {
       canvas.drawPath(path, Paint()..color = fill);
 
       if (v.f.courses > 0) {
-        final course = Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = size.width * .004
-          ..color = HcColors.night.withValues(alpha: .35);
+        final course =
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = size.width * .004
+              ..color = HcColors.night.withValues(alpha: .35);
         final w = v.world;
         for (var k = 1; k <= v.f.courses; k++) {
           final t = k / (v.f.courses + 1);

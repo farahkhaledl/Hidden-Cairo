@@ -8,10 +8,7 @@ import '../../../models/gamification/streak_info.dart';
 
 /// Displays current/longest streak metrics plus a 7-day explorer activity strip.
 class StreakFlameCard extends StatelessWidget {
-  const StreakFlameCard({
-    super.key,
-    required this.streak,
-  });
+  const StreakFlameCard({super.key, required this.streak});
 
   final StreakInfo streak;
 
@@ -21,7 +18,7 @@ class StreakFlameCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return HcCard(
       translucent: true,
-          blur: false,
+      blur: false,
       padding: const EdgeInsets.all(HcSpace.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,8 +52,8 @@ class StreakFlameCard extends StatelessWidget {
                       streak.checkedInToday
                           ? 'Active today · Best: ${streak.longestStreak} days'
                           : streak.atRisk
-                              ? 'Check in today to keep your streak alive!'
-                              : 'Best streak: ${streak.longestStreak} days',
+                          ? 'Check in today to keep your streak alive!'
+                          : 'Best streak: ${streak.longestStreak} days',
                       style: HcText.caption.copyWith(
                         color: streak.atRisk ? HcColors.warning : HcColors.sand,
                       ),
@@ -78,13 +75,13 @@ class StreakFlameCard extends StatelessWidget {
                       height: 34,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: day.isActive
-                            ? HcColors.gold
-                            : HcColors.plumRaised,
+                        color:
+                            day.isActive ? HcColors.gold : HcColors.plumRaised,
                         border: Border.all(
-                          color: day.isToday
-                              ? HcColors.goldLight
-                              : HcColors.goldHairline,
+                          color:
+                              day.isToday
+                                  ? HcColors.goldLight
+                                  : HcColors.goldHairline,
                           width: day.isToday ? 1.8 : 1,
                         ),
                       ),
@@ -93,9 +90,10 @@ class StreakFlameCard extends StatelessWidget {
                             ? Icons.check_rounded
                             : Icons.circle_outlined,
                         size: 16,
-                        color: day.isActive
-                            ? HcColors.plumDeep
-                            : HcColors.sandMuted,
+                        color:
+                            day.isActive
+                                ? HcColors.plumDeep
+                                : HcColors.sandMuted,
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -116,4 +114,3 @@ class StreakFlameCard extends StatelessWidget {
     );
   }
 }
-

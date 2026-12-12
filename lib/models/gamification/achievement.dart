@@ -57,7 +57,10 @@ class Achievement {
       description: (map['description'] as String?)?.trim() ?? '',
       category: AchievementCategory.fromDb(map['category']),
       iconKey: (map['icon_key'] as String?)?.trim() ?? 'star',
-      targetValue: ((map['target_value'] as num?)?.toInt() ?? 1).clamp(1, 1000000),
+      targetValue: ((map['target_value'] as num?)?.toInt() ?? 1).clamp(
+        1,
+        1000000,
+      ),
       xpReward: (map['xp_reward'] as num?)?.toInt() ?? 0,
       sortOrder: (map['sort_order'] as num?)?.toInt() ?? 0,
     );
@@ -76,21 +79,18 @@ class UserAchievement {
   final int progress;
   final DateTime? unlockedAt;
 
-  bool get isUnlocked => unlockedAt != null || progress >= achievement.targetValue;
+  bool get isUnlocked =>
+      unlockedAt != null || progress >= achievement.targetValue;
 
   double get progressFraction =>
       (progress / achievement.targetValue).clamp(0.0, 1.0);
 
   int get clampedProgress => progress.clamp(0, achievement.targetValue);
 
-  UserAchievement copyWith({
-    int? progress,
-    DateTime? unlockedAt,
-  }) =>
+  UserAchievement copyWith({int? progress, DateTime? unlockedAt}) =>
       UserAchievement(
         achievement: achievement,
         progress: progress ?? this.progress,
         unlockedAt: unlockedAt ?? this.unlockedAt,
       );
 }
-

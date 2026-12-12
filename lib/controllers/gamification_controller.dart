@@ -24,10 +24,10 @@ class GamificationController extends ChangeNotifier {
     required GamificationRepository repository,
     Future<void> Function()? onDataMutated,
     DateTime Function()? clock,
-  })  : _auth = auth,
-        _repo = repository,
-        _onDataMutated = onDataMutated,
-        _clock = clock ?? DateTime.now {
+  }) : _auth = auth,
+       _repo = repository,
+       _onDataMutated = onDataMutated,
+       _clock = clock ?? DateTime.now {
     _auth.addListener(_onAuthChanged);
     _onAuthChanged();
   }
@@ -72,30 +72,30 @@ class GamificationController extends ChangeNotifier {
 
   /// IDs of the 7 Cairo landmarks discovered by the signed-in user.
   Set<String> get discoveredLandmarkIds => {
-        for (final tx in _transactions)
-          if (tx.source == XpSource.landmarkDiscovery &&
-              tx.referenceId != null &&
-              tx.referenceId!.startsWith('landmark:'))
-            tx.referenceId!.substring('landmark:'.length),
-      };
+    for (final tx in _transactions)
+      if (tx.source == XpSource.landmarkDiscovery &&
+          tx.referenceId != null &&
+          tx.referenceId!.startsWith('landmark:'))
+        tx.referenceId!.substring('landmark:'.length),
+  };
 
   /// IDs of the 7 Cairo landmarks whose historical riddle has been solved.
   Set<String> get solvedRiddleIds => {
-        for (final tx in _transactions)
-          if (tx.source == XpSource.questCompletion &&
-              tx.referenceId != null &&
-              tx.referenceId!.startsWith('riddle:'))
-            tx.referenceId!.substring('riddle:'.length),
-      };
+    for (final tx in _transactions)
+      if (tx.source == XpSource.questCompletion &&
+          tx.referenceId != null &&
+          tx.referenceId!.startsWith('riddle:'))
+        tx.referenceId!.substring('riddle:'.length),
+  };
 
   /// IDs of landmarks that have awarded favorite XP.
   Set<String> get rewardedFavoriteIds => {
-        for (final tx in _transactions)
-          if (tx.source == XpSource.favoriteSaved &&
-              tx.referenceId != null &&
-              tx.referenceId!.startsWith('favorite:'))
-            tx.referenceId!.substring('favorite:'.length),
-      };
+    for (final tx in _transactions)
+      if (tx.source == XpSource.favoriteSaved &&
+          tx.referenceId != null &&
+          tx.referenceId!.startsWith('favorite:'))
+        tx.referenceId!.substring('favorite:'.length),
+  };
 
   bool isLandmarkDiscovered(String locationId) =>
       discoveredLandmarkIds.contains(locationId);
@@ -124,13 +124,14 @@ class GamificationController extends ChangeNotifier {
       }
     }
 
-    final effectiveCurrent = StreakCalculator.isStreakBroken(
-      currentStreak: current,
-      lastActiveDate: last,
-      now: now,
-    )
-        ? 0
-        : current;
+    final effectiveCurrent =
+        StreakCalculator.isStreakBroken(
+              currentStreak: current,
+              lastActiveDate: last,
+              now: now,
+            )
+            ? 0
+            : current;
 
     return StreakInfo(
       currentStreak: effectiveCurrent,
@@ -347,9 +348,10 @@ class GamificationController extends ChangeNotifier {
   /// Claims a completed monthly challenge reward once.
   Future<void> claimMonthlyChallenge(String challengeId) async {
     final uid = _requireUserId();
-    final match = _monthlyChallenges
-        .where((c) => c.challenge.id == challengeId)
-        .firstOrNull;
+    final match =
+        _monthlyChallenges
+            .where((c) => c.challenge.id == challengeId)
+            .firstOrNull;
     if (match != null) {
       if (match.isClaimed) {
         throw GamificationFailure(

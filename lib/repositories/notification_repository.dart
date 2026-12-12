@@ -27,7 +27,7 @@ abstract interface class NotificationRepository {
 /// Supabase-backed implementation of [NotificationRepository].
 class SupabaseNotificationRepository implements NotificationRepository {
   SupabaseNotificationRepository({SupabaseClient? client})
-      : _clientOverride = client;
+    : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
   SupabaseClient get _db => _clientOverride ?? SupabaseService.instance.client;
@@ -48,19 +48,18 @@ class SupabaseNotificationRepository implements NotificationRepository {
   Future<List<AppNotification>> fetchNotifications(
     String userId, {
     int limit = 50,
-  }) =>
-      _guard(() async {
-        final rows = await _db
-            .from(_table)
-            .select(_columns)
-            .eq('user_id', userId)
-            .order('created_at', ascending: false)
-            .limit(limit);
-        return [
-          for (final r in (rows as List))
-            AppNotification.fromMap(Map<String, dynamic>.from(r as Map)),
-        ];
-      });
+  }) => _guard(() async {
+    final rows = await _db
+        .from(_table)
+        .select(_columns)
+        .eq('user_id', userId)
+        .order('created_at', ascending: false)
+        .limit(limit);
+    return [
+      for (final r in (rows as List))
+        AppNotification.fromMap(Map<String, dynamic>.from(r as Map)),
+    ];
+  });
 
   @override
   Future<AppNotification> createNotification(
@@ -69,37 +68,36 @@ class SupabaseNotificationRepository implements NotificationRepository {
     required String title,
     required String body,
     Map<String, dynamic> payload = const {},
-  }) =>
-      _guard(() async {
-        final row = await _db.rpc(
-          'create_notification',
-          params: {
-            'p_type': type.dbValue,
-            'p_title': title,
-            'p_body': body,
-            'p_payload': payload,
-          },
-        );
-        return AppNotification.fromMap(Map<String, dynamic>.from(row as Map));
-      });
+  }) => _guard(() async {
+    final row = await _db.rpc(
+      'create_notification',
+      params: {
+        'p_type': type.dbValue,
+        'p_title': title,
+        'p_body': body,
+        'p_payload': payload,
+      },
+    );
+    return AppNotification.fromMap(Map<String, dynamic>.from(row as Map));
+  });
 
   @override
   Future<void> markAsRead(String userId, String notificationId) => _guard(
-        () => _db
-            .from(_table)
-            .update({'is_read': true})
-            .eq('id', notificationId)
-            .eq('user_id', userId),
-      );
+    () => _db
+        .from(_table)
+        .update({'is_read': true})
+        .eq('id', notificationId)
+        .eq('user_id', userId),
+  );
 
   @override
   Future<void> markAllAsRead(String userId) => _guard(
-        () => _db
-            .from(_table)
-            .update({'is_read': true})
-            .eq('user_id', userId)
-            .eq('is_read', false),
-      );
+    () => _db
+        .from(_table)
+        .update({'is_read': true})
+        .eq('user_id', userId)
+        .eq('is_read', false),
+  );
 
   @override
   Future<void> deleteNotification(String userId, String notificationId) =>
@@ -111,4 +109,3 @@ class SupabaseNotificationRepository implements NotificationRepository {
             .eq('user_id', userId),
       );
 }
-

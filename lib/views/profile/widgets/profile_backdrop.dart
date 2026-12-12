@@ -11,25 +11,26 @@ class ProfileBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.75),
-            radius: 1.1,
-            colors: [Color(0xFF3B2836), HcColors.plumDeep, HcColors.night],
-            stops: [0, .55, 1],
-          ),
-        ),
-        child: CustomPaint(painter: _FriezePainter(), child: child),
-      );
+    decoration: const BoxDecoration(
+      gradient: RadialGradient(
+        center: Alignment(0, -0.75),
+        radius: 1.1,
+        colors: [Color(0xFF3B2836), HcColors.plumDeep, HcColors.night],
+        stops: [0, .55, 1],
+      ),
+    ),
+    child: CustomPaint(painter: _FriezePainter(), child: child),
+  );
 }
 
 class _FriezePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = HcColors.gold.withValues(alpha: .07)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
+    final p =
+        Paint()
+          ..color = HcColors.gold.withValues(alpha: .07)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1;
     const inset = 10.0, step = 18.0;
     // stepped "Greek-key / pharaonic" border along the left & right edges
     for (final x in [inset, size.width - inset]) {

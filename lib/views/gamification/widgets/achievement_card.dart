@@ -10,10 +10,7 @@ import 'gamification_icons.dart';
 
 /// Card displaying an achievement's icon, description, progress bar, and XP reward.
 class AchievementCard extends StatelessWidget {
-  const AchievementCard({
-    super.key,
-    required this.item,
-  });
+  const AchievementCard({super.key, required this.item});
 
   final UserAchievement item;
 
@@ -24,7 +21,7 @@ class AchievementCard extends StatelessWidget {
 
     return HcCard(
       translucent: true,
-          blur: false,
+      blur: false,
       padding: const EdgeInsets.all(HcSpace.md),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,9 +31,10 @@ class AchievementCard extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: unlocked
-                  ? HcColors.gold.withValues(alpha: 0.2)
-                  : HcColors.plumRaised,
+              color:
+                  unlocked
+                      ? HcColors.gold.withValues(alpha: 0.2)
+                      : HcColors.plumRaised,
               border: Border.all(
                 color: unlocked ? HcColors.gold : HcColors.goldHairline,
               ),
@@ -53,29 +51,30 @@ class AchievementCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(ach.title, style: HcText.bodyStrong),
-                    ),
+                    Expanded(child: Text(ach.title, style: HcText.bodyStrong)),
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: unlocked
-                            ? HcColors.success.withValues(alpha: 0.18)
-                            : HcColors.gold.withValues(alpha: 0.15),
+                        color:
+                            unlocked
+                                ? HcColors.success.withValues(alpha: 0.18)
+                                : HcColors.gold.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
-                          color: unlocked
-                              ? HcColors.success.withValues(alpha: 0.5)
-                              : HcColors.goldHairline,
+                          color:
+                              unlocked
+                                  ? HcColors.success.withValues(alpha: 0.5)
+                                  : HcColors.goldHairline,
                         ),
                       ),
                       child: Text(
                         unlocked ? 'Unlocked' : '+${ach.xpReward} XP',
                         style: HcText.caption.copyWith(
-                          color: unlocked ? HcColors.success : HcColors.goldLight,
+                          color:
+                              unlocked ? HcColors.success : HcColors.goldLight,
                         ),
                       ),
                     ),
@@ -93,14 +92,15 @@ class AchievementCard extends StatelessWidget {
                       const Duration(milliseconds: 420),
                     ),
                     curve: HcMotion.emphasized,
-                    builder: (context, value, _) => LinearProgressIndicator(
-                      value: value,
-                      minHeight: 6,
-                      backgroundColor: HcColors.plumRaised,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        unlocked ? HcColors.success : HcColors.gold,
-                      ),
-                    ),
+                    builder:
+                        (context, value, _) => LinearProgressIndicator(
+                          value: value,
+                          minHeight: 6,
+                          backgroundColor: HcColors.plumRaised,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            unlocked ? HcColors.success : HcColors.gold,
+                          ),
+                        ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -125,4 +125,3 @@ class AchievementCard extends StatelessWidget {
     );
   }
 }
-

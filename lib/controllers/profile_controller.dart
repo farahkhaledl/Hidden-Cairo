@@ -21,9 +21,9 @@ class ProfileController extends ChangeNotifier {
     required AuthController auth,
     required ProfileRepository repository,
     required AvatarStorageService storage,
-  })  : _auth = auth,
-        _repo = repository,
-        _storage = storage {
+  }) : _auth = auth,
+       _repo = repository,
+       _storage = storage {
     _auth.addListener(_onAuthChanged);
     _onAuthChanged();
   }
@@ -110,7 +110,11 @@ class ProfileController extends ChangeNotifier {
   Future<void> save(ProfileUpdate update) async {
     final current = _requireProfile();
     if (!update.differsFrom(current)) return;
-    final updated = await _repo.update(current.id, update, email: current.email);
+    final updated = await _repo.update(
+      current.id,
+      update,
+      email: current.email,
+    );
     _profile = updated.copyWith(avatarUrl: current.avatarUrl);
     notifyListeners();
   }
@@ -141,12 +145,17 @@ class ProfileController extends ChangeNotifier {
         unawaited(_storage.remove([old]).catchError((_) {}));
       }
       final url = await _storage.signedUrl(newPath);
-      _profile = (_profile ?? current).copyWith(avatarPath: newPath, avatarUrl: url);
+      _profile = (_profile ?? current).copyWith(
+        avatarPath: newPath,
+        avatarUrl: url,
+      );
     } catch (e) {
       if (newPath != null) {
         unawaited(_storage.remove([newPath]).catchError((_) {}));
       }
-      throw e is AuthFailure ? e : AuthFailure(AuthFailureKind.uploadFailed, cause: e);
+      throw e is AuthFailure
+          ? e
+          : AuthFailure(AuthFailureKind.uploadFailed, cause: e);
     } finally {
       _setAvatarOp(AvatarOp.none);
     }

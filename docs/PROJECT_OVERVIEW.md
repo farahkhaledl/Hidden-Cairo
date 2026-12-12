@@ -13,7 +13,7 @@ This document describes the code as it is on `main`. For deeper detail on the ga
 | Authentication & profile | Member 1 | Implemented: screens, Supabase migration, security tests |
 | Exploration & map | Member 2 | Implemented, with static data for 7 landmarks; favorites are in memory only |
 | Quests & photo challenges | Member 3 | Implemented: 7 screens, 8 quests across all 7 areas, Supabase migration, tests |
-| Historical content / stories | Member 4 | Not started; gamification event and profile slot already exist |
+| Historical content / collection | Member 4 | Implemented: 7 screens, Supabase migration (`20261213120000_member4_collection.sql`), security test, tests |
 | Gamification & social | Member 5 | Implemented: 8 screens, Supabase migration, sandbox mode, security tests |
 
 ---
