@@ -23,6 +23,19 @@ abstract final class AppRoutes {
   static const String search = '/search';
   static const String locationDetails = '/location';
 
+  // Member 3 — Quests & Challenges
+  // `quests` takes an optional `Location` argument (Member 2's Location
+  // Details passes one) to show that area's quests; the others take a
+  // quest id `String`.
+  static const String quests = '/quests';
+  static const String questDetails = '/quests/details';
+  static const String questClue = '/quests/clue';
+  static const String questQuiz = '/quests/quiz';
+  static const String questPhoto = '/quests/photo';
+  static const String questPlay = '/quests/play';
+  static const String questChallengeComplete = '/quests/complete';
+  static const String questResults = '/quests/results';
+
   // Member 5 — Gamification & Social
   static const String explorerDashboard = '/gamification/dashboard';
   static const String xpLevelProgress = '/gamification/xp';

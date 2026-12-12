@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../controllers/gamification_scope.dart';
+import '../../controllers/quest_scope.dart';
 import '../../core/theme/hc_colors.dart';
 import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_typography.dart';
 import '../gamification/explorer_dashboard_screen.dart';
 import '../profile/profile_screen.dart';
+import '../quests/quest_list_screen.dart';
 import 'explore_map_screen.dart';
 
 /// Signed-in application shell whose primary Home tab is [ExploreMapScreen],
-/// with Member 5's [ExplorerDashboardScreen] and Member 1's [ProfileScreen].
+/// with Member 3's [QuestListScreen] (when the quest module is mounted),
+/// Member 5's [ExplorerDashboardScreen] and Member 1's [ProfileScreen].
 class ExploreShell extends StatefulWidget {
   const ExploreShell({super.key, this.initialIndex = 0});
 
@@ -22,7 +25,7 @@ class ExploreShell extends StatefulWidget {
 
 class _ExploreShellState extends State<ExploreShell>
     with SingleTickerProviderStateMixin {
-  late int _index = widget.initialIndex.clamp(0, 2);
+  late int _index = widget.initialIndex.clamp(0, 3);
   int _direction = 1;
 
   late final AnimationController _tabAnim = AnimationController(
@@ -63,6 +66,16 @@ class _ExploreShellState extends State<ExploreShell>
 
     final curved = CurvedAnimation(parent: _tabAnim, curve: HcMotion.enter);
 
+    // Member 3's Quests tab appears only when QuestScope is mounted.
+    final hasQuests = QuestScope.isMounted(context);
+    final tabCount = hasQuests ? 4 : 3;
+    if (_index >= tabCount) _index = tabCount - 1;
+    var t = 0;
+    final exploreTab = t++;
+    final questsTab = hasQuests ? t++ : -1;
+    final dashboardTab = t++;
+    final profileTab = t++;
+
     return Scaffold(
       backgroundColor: HcColors.night,
       body: FadeTransition(
@@ -76,17 +89,22 @@ class _ExploreShellState extends State<ExploreShell>
             index: _index,
             children: [
               TickerMode(
-                enabled: _index == 0,
+                enabled: _index == exploreTab,
                 child: const ExploreMapScreen(),
               ),
+              if (hasQuests)
+                TickerMode(
+                  enabled: _index == questsTab,
+                  child: const QuestListScreen(embedded: true),
+                ),
               TickerMode(
-                enabled: _index == 1,
+                enabled: _index == dashboardTab,
                 child: gamScope != null
                     ? const ExplorerDashboardScreen()
                     : const SizedBox.shrink(),
               ),
               TickerMode(
-                enabled: _index == 2,
+                enabled: _index == profileTab,
                 child: const ProfileScreen(embedded: true),
               ),
             ],
@@ -124,6 +142,13 @@ class _ExploreShellState extends State<ExploreShell>
                   Icon(Icons.explore_rounded, color: HcColors.goldLight),
               label: 'Explore',
             ),
+            if (hasQuests)
+              const NavigationDestination(
+                icon: Icon(Icons.map_outlined, color: HcColors.sandMuted),
+                selectedIcon:
+                    Icon(Icons.map_rounded, color: HcColors.goldLight),
+                label: 'Quests',
+              ),
             NavigationDestination(
               icon: _NavIconWithDot(
                 icon: Icons.emoji_events_outlined,

@@ -133,3 +133,52 @@ final class GamificationFailure extends AppException {
   String toString() =>
       'GamificationFailure($kind${debugCode == null ? '' : ', $debugCode'})';
 }
+
+/// Categories of quest & challenge failures (Member 3 module).
+enum QuestFailureKind {
+  unauthenticated,
+  questLocked,
+  notFound,
+  stepNotReady,
+  invalidAnswer,
+  invalidImage,
+  imageTooLarge,
+  uploadFailed,
+  network,
+  unknown,
+}
+
+/// Typed, user-safe failure thrown by Member 3 repositories and controllers.
+final class QuestFailure extends AppException {
+  QuestFailure(this.kind, {this.debugCode, String? message, super.cause})
+      : super(message ?? defaultMessage(kind));
+
+  final QuestFailureKind kind;
+  final String? debugCode;
+
+  static String defaultMessage(QuestFailureKind kind) => switch (kind) {
+        QuestFailureKind.unauthenticated =>
+          'Please log in to start and save quests.',
+        QuestFailureKind.questLocked =>
+          'Complete the earlier quest first to unlock this one.',
+        QuestFailureKind.notFound =>
+          'We couldn’t find that quest. Go back and try again.',
+        QuestFailureKind.stepNotReady =>
+          'Finish the current step before moving on.',
+        QuestFailureKind.invalidAnswer => 'Choose an answer first.',
+        QuestFailureKind.invalidImage =>
+          'Please choose a JPG, PNG or WebP photo.',
+        QuestFailureKind.imageTooLarge =>
+          'That photo is too large. Please choose one under 5 MB.',
+        QuestFailureKind.uploadFailed =>
+          'We couldn’t send your photo. Please try again.',
+        QuestFailureKind.network =>
+          'No connection. Check your internet and try again.',
+        QuestFailureKind.unknown =>
+          'Something went wrong with this quest. Please try again.',
+      };
+
+  @override
+  String toString() =>
+      'QuestFailure($kind${debugCode == null ? '' : ', $debugCode'})';
+}
