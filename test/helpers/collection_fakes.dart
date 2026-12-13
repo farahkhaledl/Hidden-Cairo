@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hidden_cairo/controllers/auth_scope.dart';
 import 'package:hidden_cairo/controllers/collection_controller.dart';
 import 'package:hidden_cairo/controllers/collection_scope.dart';
@@ -48,7 +49,8 @@ class CollectionTestHarness extends QuestTestHarness {
     registerQuestRoutes();
     registerExploreRoutes();
     registerCollectionRoutes();
-    return AuthScope(
+    return ProviderScope(
+      child: AuthScope(
       auth: authController,
       profile: profileController,
       child: QuestScope(
@@ -70,6 +72,7 @@ class CollectionTestHarness extends QuestTestHarness {
             ),
           ),
         ),
+      ),
       ),
     );
   }

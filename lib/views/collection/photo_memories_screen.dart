@@ -553,8 +553,17 @@ class _AddPhotoSheetState extends State<_AddPhotoSheet> {
               ],
             ),
             const SizedBox(height: HcSpace.md),
-            TextField(
+            TextFormField(
               controller: _caption,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator:
+                  (v) =>
+                      (v ?? '').trim().length >
+                              PhotoMemoryValidator.maxCaptionLength
+                          ? 'Keep the caption under '
+                              '${PhotoMemoryValidator.maxCaptionLength} '
+                              'characters.'
+                          : null,
               enabled: !_saving,
               maxLength: PhotoMemoryValidator.maxCaptionLength,
               maxLines: 2,

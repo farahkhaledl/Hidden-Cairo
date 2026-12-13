@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../controllers/collection_controller.dart';
 import '../../controllers/collection_scope.dart';
@@ -8,6 +9,7 @@ import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/widgets/hc_surfaces.dart';
+import '../../providers/collection_view_providers.dart';
 import '../quests/quest_list_screen.dart' show QuestScaffoldBody;
 import 'widgets/collection_widgets.dart';
 
@@ -15,7 +17,7 @@ import 'widgets/collection_widgets.dart';
 ///
 /// Progress, filters and sorting all read the live [CollectionController],
 /// so a finished quest or a saved landmark shows up immediately.
-class MyCairoCollectionScreen extends StatefulWidget {
+class MyCairoCollectionScreen extends ConsumerStatefulWidget {
   const MyCairoCollectionScreen({
     super.key,
     this.embedded = false,
@@ -27,18 +29,31 @@ class MyCairoCollectionScreen extends StatefulWidget {
   final CollectionFilter initialFilter;
 
   @override
-  State<MyCairoCollectionScreen> createState() =>
+  ConsumerState<MyCairoCollectionScreen> createState() =>
       _MyCairoCollectionScreenState();
 }
 
-class _MyCairoCollectionScreenState extends State<MyCairoCollectionScreen> {
-  late CollectionFilter _filter = widget.initialFilter;
-  CollectionSort _sort = CollectionSort.mapOrder;
+class _MyCairoCollectionScreenState
+    extends ConsumerState<MyCairoCollectionScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // A caller (e.g. the Discovered tile) can open a specific filter.
+    if (widget.initialFilter != CollectionFilter.all) {
+      Future.microtask(
+        () => ref
+            .read(collectionFilterProvider.notifier)
+            .select(widget.initialFilter),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.collection;
-    final visible = c.visibleLocations(_filter, _sort);
+    final filter = ref.watch(collectionFilterProvider);
+    final sort = ref.watch(collectionSortProvider);
+    final visible = c.visibleLocations(filter, sort);
 
     final Widget content;
     if (!c.hasLoaded && c.isLoading) {
@@ -62,16 +77,19 @@ class _MyCairoCollectionScreenState extends State<MyCairoCollectionScreen> {
             if (i == 0) {
               return _Header(
                 controller: c,
-                filter: _filter,
-                sort: _sort,
-                onFilter: (f) => setState(() => _filter = f),
-                onSort: (s) => setState(() => _sort = s),
+                filter: filter,
+                sort: sort,
+                onFilter: ref.read(collectionFilterProvider.notifier).select,
+                onSort: ref.read(collectionSortProvider.notifier).select,
               );
             }
             if (visible.isEmpty) {
               return _EmptyFilter(
-                filter: _filter,
-                onShowAll: () => setState(() => _filter = CollectionFilter.all),
+                filter: filter,
+                onShowAll:
+                    () => ref
+                        .read(collectionFilterProvider.notifier)
+                        .select(CollectionFilter.all),
               );
             }
             final location = visible[i - 1];

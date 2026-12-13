@@ -7,6 +7,7 @@ import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
 import '../../core/utils/date_format.dart';
 import '../../core/widgets/hc_button.dart';
+import '../../models/location.dart';
 import '../quests/widgets/quest_widgets.dart';
 import 'widgets/collection_widgets.dart';
 
@@ -57,7 +58,14 @@ class SavedLocationsScreen extends StatelessWidget {
                 if (i > 0) const SizedBox(height: HcSpace.md),
                 HcEntrance(
                   index: i,
-                  child: _SavedCard(locationId: locations[i].id),
+                  // Swipe a saved landmark away to remove it (undo available).
+                  child: Dismissible(
+                    key: ValueKey('saved-${locations[i].id}'),
+                    direction: DismissDirection.endToStart,
+                    background: const _SwipeDeleteBackground(),
+                    onDismissed: (_) => _remove(context, locations[i]),
+                    child: _SavedCard(locationId: locations[i].id),
+                  ),
                 ),
               ],
           ],
@@ -71,6 +79,43 @@ class SavedLocationsScreen extends StatelessWidget {
       body: body,
     );
   }
+}
+
+Future<void> _remove(BuildContext context, Location location) async {
+  final c = CollectionScope.read(context);
+  try {
+    await c.toggleSaved(location.id);
+  } catch (_) {
+    // The controller rolls back and exposes the error banner.
+    return;
+  }
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text('${location.name} removed from saved.'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => c.toggleSaved(location.id),
+        ),
+      ),
+    );
+}
+
+class _SwipeDeleteBackground extends StatelessWidget {
+  const _SwipeDeleteBackground();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    alignment: Alignment.centerRight,
+    padding: const EdgeInsets.only(right: HcSpace.lg),
+    decoration: BoxDecoration(
+      color: HcColors.error.withValues(alpha: 0.25),
+      borderRadius: BorderRadius.circular(HcRadii.card),
+    ),
+    child: const Icon(Icons.delete_outline_rounded, color: HcColors.error),
+  );
 }
 
 class _SavedCard extends StatelessWidget {

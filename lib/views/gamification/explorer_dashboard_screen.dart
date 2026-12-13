@@ -212,15 +212,6 @@ class ExplorerDashboardScreen extends StatelessWidget {
                     Column(
                       children: [
                         _NavRow(
-                          icon: Icons.trending_up_rounded,
-                          title: 'XP & Levels',
-                          subtitle: '${levelInfo.totalXp} XP',
-                          onTap:
-                              () => Navigator.of(
-                                context,
-                              ).pushNamed(AppRoutes.xpLevelProgress),
-                        ),
-                        _NavRow(
                           icon: Icons.emoji_events_outlined,
                           title: 'Achievements',
                           subtitle:
@@ -229,27 +220,6 @@ class ExplorerDashboardScreen extends StatelessWidget {
                               () => Navigator.of(
                                 context,
                               ).pushNamed(AppRoutes.achievements),
-                        ),
-                        _NavRow(
-                          icon: Icons.military_tech_outlined,
-                          title: 'Badges',
-                          subtitle: '${gamification.earnedBadgesCount} earned',
-                          onTap:
-                              () => Navigator.of(
-                                context,
-                              ).pushNamed(AppRoutes.badges),
-                        ),
-                        _NavRow(
-                          icon: Icons.leaderboard_outlined,
-                          title: 'Leaderboard',
-                          subtitle:
-                              myRank == null
-                                  ? 'See rankings'
-                                  : 'Ranked #$myRank',
-                          onTap:
-                              () => Navigator.of(
-                                context,
-                              ).pushNamed(AppRoutes.leaderboard),
                         ),
                         _NavRow(
                           icon: Icons.task_alt_rounded,
@@ -263,19 +233,6 @@ class ExplorerDashboardScreen extends StatelessWidget {
                               () => Navigator.of(
                                 context,
                               ).pushNamed(AppRoutes.monthlyChallenges),
-                        ),
-                        _NavRow(
-                          icon: Icons.local_fire_department_outlined,
-                          title: 'Streaks',
-                          subtitle:
-                              streak.checkedInToday
-                                  ? 'Checked in today'
-                                  : 'Check in now',
-                          highlight: !streak.checkedInToday,
-                          onTap:
-                              () => Navigator.of(
-                                context,
-                              ).pushNamed(AppRoutes.streaks),
                         ),
                       ],
                     ),

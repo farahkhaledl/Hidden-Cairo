@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'controllers/auth_controller.dart';
 import 'controllers/auth_scope.dart';
@@ -194,7 +195,8 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
           child: CollectionScope(
             controller: _collection,
             photoPicker: _questPhotoPicker,
-            child: MaterialApp(
+            child: ProviderScope(
+             child: MaterialApp(
               title: 'Hidden Cairo',
               debugShowCheckedModeBanner: false,
               theme: HcTheme.dark(),
@@ -207,6 +209,7 @@ class _HiddenCairoAppState extends State<HiddenCairoApp> {
                     auth: _auth,
                     loginRoute: AppRoutes.login,
                   ),
+            ),
             ),
           ),
         ),
