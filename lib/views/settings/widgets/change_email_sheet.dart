@@ -52,8 +52,9 @@ class _ChangeEmailFormState extends State<_ChangeEmailForm> {
     });
     try {
       await AuthScope.read(context).auth.requestEmailChange(_email.text);
-      if (mounted)
+      if (mounted) {
         Navigator.of(context).pop(Validators.normaliseEmail(_email.text));
+      }
     } on AuthFailure catch (f) {
       if (mounted) setState(() => _error = f.message);
     } finally {

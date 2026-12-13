@@ -113,8 +113,9 @@ class _ChangePasswordFormState extends State<_ChangePasswordForm> {
               validator: (v) {
                 final e = Validators.newPassword(v);
                 if (e != null) return e;
-                if (v == _current.text)
+                if (v == _current.text) {
                   return 'Choose a password different from your current one.';
+                }
                 return null;
               },
               enabled: !_busy,

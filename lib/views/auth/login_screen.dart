@@ -79,11 +79,12 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _resend() async {
     try {
       await AuthScope.read(context).auth.resendConfirmation(_email.text);
-      if (mounted)
+      if (mounted) {
         HcFeedback.success(
           context,
           'Confirmation email sent. Check your inbox.',
         );
+      }
     } on AuthFailure catch (f) {
       if (mounted) HcFeedback.error(context, f.message);
     }

@@ -22,7 +22,7 @@ class SupabaseService {
     try {
       await Supabase.initialize(
         url: SupabaseConfig.url,
-        anonKey: SupabaseConfig.publishableKey,
+        publishableKey: SupabaseConfig.publishableKey,
         authOptions: FlutterAuthClientOptions(
           // PKCE: deep-link callbacks carry a one-time code, not tokens.
           authFlowType: AuthFlowType.pkce,

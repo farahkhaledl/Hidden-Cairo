@@ -129,8 +129,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       if (!mounted) return;
       setState(() {
         _formError = f.message;
-        if (f.kind == AuthFailureKind.usernameTaken)
+        if (f.kind == AuthFailureKind.usernameTaken) {
           _usernameCheck = _UsernameCheck.taken;
+        }
       });
       _shakeKey.currentState?.shake();
     } finally {
@@ -436,8 +437,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   validator: (v) {
                     final err = Validators.optionalUsername(v);
                     if (err != null) return err;
-                    if (_usernameCheck == _UsernameCheck.taken)
+                    if (_usernameCheck == _UsernameCheck.taken) {
                       return 'That username is already taken.';
+                    }
                     return null;
                   },
                   enabled: !_saving,

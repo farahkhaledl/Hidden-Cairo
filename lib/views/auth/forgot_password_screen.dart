@@ -58,8 +58,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     setState(() => _submitting = true);
     try {
       await AuthScope.read(context).auth.sendPasswordReset(_email.text);
-      if (mounted)
+      if (mounted) {
         setState(() => _sentTo = Validators.normaliseEmail(_email.text));
+      }
     } on AuthFailure catch (f) {
       if (mounted) setState(() => _error = f);
     } finally {

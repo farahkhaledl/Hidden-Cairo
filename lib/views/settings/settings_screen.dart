@@ -177,11 +177,12 @@ class SettingsScreen extends StatelessWidget {
                                             context,
                                           ).profile.setReduceMotion(v);
                                         } on AuthFailure catch (f) {
-                                          if (context.mounted)
+                                          if (context.mounted) {
                                             HcFeedback.error(
                                               context,
                                               f.message,
                                             );
+                                          }
                                         }
                                       },
                             ),

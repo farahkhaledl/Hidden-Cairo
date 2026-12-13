@@ -60,8 +60,9 @@ class _AuthGateState extends State<AuthGate> {
       nav.popUntil((r) => r.isFirst);
       if (s == AuthStatus.signedIn) {
         final pending = _auth!.takePendingRoute();
-        if (pending != null)
+        if (pending != null) {
           nav.pushNamed(pending.name, arguments: pending.arguments);
+        }
       }
     });
   }
