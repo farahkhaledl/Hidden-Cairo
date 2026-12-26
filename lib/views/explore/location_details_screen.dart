@@ -10,6 +10,10 @@ import '../../core/theme/hc_typography.dart';
 import '../../core/widgets/hc_button.dart';
 import '../../core/widgets/hc_surfaces.dart';
 import '../../models/location.dart';
+import '../../models/planned_visit.dart';
+import '../../services/local_database.dart';
+import '../planner/planned_visits_screen.dart';
+import 'widgets/ai_guide_sheet.dart';
 import '../../core/routing/app_routes.dart';
 import '../profile/widgets/profile_backdrop.dart';
 import '../gamification/widgets/landmark_challenge_card.dart';
@@ -217,6 +221,25 @@ class LocationDetailsScreen extends StatelessWidget {
                             ),
                           ],
                           const SizedBox(height: HcSpace.lg),
+                          enter(
+                            HcButton(
+                              label: 'Ask the AI Guide',
+                              icon: Icons.auto_awesome,
+                              variant: HcButtonVariant.outline,
+                              onPressed:
+                                  () => showAiGuideSheet(context, location),
+                            ),
+                          ),
+                          const SizedBox(height: HcSpace.sm),
+                          enter(
+                            HcButton(
+                              label: 'Plan a Visit',
+                              icon: Icons.event_outlined,
+                              variant: HcButtonVariant.outline,
+                              onPressed: () => _planVisit(context, location),
+                            ),
+                          ),
+                          const SizedBox(height: HcSpace.lg),
                           enter(LandmarkChallengeCard(location: location)),
                           if (hasQuestPage) ...[
                             const SizedBox(height: HcSpace.lg),
@@ -244,6 +267,63 @@ class LocationDetailsScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// Picks a date with showDatePicker and saves the visit in SQLite.
+Future<void> _planVisit(BuildContext context, Location location) async {
+  final db = LocalDatabase.instance;
+  final today = DateTime.now();
+  final existing = await db.getVisitFor(location.id);
+  if (!context.mounted) return;
+
+  final picked = await showDatePicker(
+    context: context,
+    helpText: 'When will you visit?',
+    initialDate:
+        existing != null && !existing.visitDate.isBefore(today)
+            ? existing.visitDate
+            : today,
+    firstDate: today,
+    lastDate: today.add(const Duration(days: 365)),
+  );
+  if (picked == null || !context.mounted) return;
+
+  try {
+    await db.saveVisit(
+      PlannedVisit(
+        locationId: location.id,
+        locationName: location.name,
+        visitDate: picked,
+      ),
+    );
+  } catch (e) {
+    debugPrint('Plan a visit failed: $e');
+    if (context.mounted) {
+      HcFeedback.show(
+        context,
+        'Could not save your visit.',
+        kind: HcFeedbackKind.error,
+      );
+    }
+    return;
+  }
+  if (!context.mounted) return;
+
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text('Visit to ${location.name} planned.'),
+        action: SnackBarAction(
+          label: 'View',
+          onPressed:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PlannedVisitsScreen()),
+              ),
+        ),
+      ),
+    );
 }
 
 class _HeroImage extends StatelessWidget {

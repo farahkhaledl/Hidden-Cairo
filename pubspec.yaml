@@ -21,6 +21,12 @@ dependencies:
   # plain SharedPreferences.
   flutter_secure_storage: ^9.2.4
   flutter_riverpod: ^3.5.0
+  sqflite: ^2.4.8
+  sqflite_common_ffi_web: ^1.3.2
+  path: ^1.9.1
+  http: ^1.7.0
+  flutter_tts: ^4.2.5
+  transparent_image: ^2.0.1
 
 dev_dependencies:
   flutter_test:

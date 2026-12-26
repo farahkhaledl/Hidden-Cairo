@@ -10,6 +10,7 @@ import '../../core/utils/date_format.dart';
 import '../../core/widgets/hc_button.dart';
 import '../../core/widgets/hc_surfaces.dart';
 import '../../core/widgets/winged_avatar.dart';
+import '../planner/planned_visits_screen.dart';
 import '../profile/widgets/profile_backdrop.dart';
 import 'widgets/change_email_sheet.dart';
 import 'widgets/change_password_sheet.dart';
@@ -151,6 +152,18 @@ class SettingsScreen extends StatelessWidget {
                       const HcSectionLabel('Preferences'),
                       _Group(
                         children: [
+                          _Tile(
+                            icon: Icons.event_note_outlined,
+                            title: 'Planned visits',
+                            subtitle: 'Saved on this device, works offline',
+                            onTap:
+                                () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const PlannedVisitsScreen(),
+                                  ),
+                                ),
+                          ),
                           MergeSemantics(
                             child: SwitchListTile(
                               secondary: const Icon(
@@ -242,13 +255,18 @@ class _Group extends StatelessWidget {
   @override
   Widget build(BuildContext context) => HcCard(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Column(
-      children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const Divider(indent: 56),
-          children[i],
+    // A transparent Material gives the tiles their own ink surface, so taps
+    // show a ripple instead of being hidden by the card's coloured box.
+    child: Material(
+      type: MaterialType.transparency,
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(indent: 56),
+            children[i],
+          ],
         ],
-      ],
+      ),
     ),
   );
 }

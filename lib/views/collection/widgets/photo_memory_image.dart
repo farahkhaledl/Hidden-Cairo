@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:transparent_image/transparent_image.dart';
 
 import '../../../controllers/collection_scope.dart';
 import '../../../core/theme/hc_colors.dart';
@@ -6,7 +7,7 @@ import '../../../core/theme/hc_theme.dart';
 import '../../../models/collection/collection_models.dart';
 
 /// A user's private photo memory, loaded through a short-lived signed URL.
-/// Shows a spinner while loading and a quiet icon if the photo can't load,
+/// Fades the photo in when it arrives and shows a quiet icon if it can't load,
 /// so one bad photo never breaks a page.
 class PhotoMemoryImage extends StatelessWidget {
   const PhotoMemoryImage({
@@ -30,26 +31,15 @@ class PhotoMemoryImage extends StatelessWidget {
         child:
             url == null || url.isEmpty
                 ? const _Placeholder()
-                : Image.network(
-                  url,
+                // Starts as a transparent image (showing the plum background),
+                // then the photo fades in once downloaded.
+                : FadeInImage.memoryNetwork(
+                  placeholder: kTransparentImage,
+                  image: url,
                   fit: fit,
                   width: double.infinity,
                   height: double.infinity,
-                  loadingBuilder:
-                      (context, child, progress) =>
-                          progress == null
-                              ? child
-                              : const Center(
-                                child: SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: HcColors.gold,
-                                  ),
-                                ),
-                              ),
-                  errorBuilder: (_, __, ___) => const _Placeholder(),
+                  imageErrorBuilder: (_, __, ___) => const _Placeholder(),
                 ),
       ),
     );
