@@ -13,7 +13,6 @@ import '../../models/location.dart';
 import '../../models/planned_visit.dart';
 import '../../services/local_database.dart';
 import '../planner/planned_visits_screen.dart';
-import 'widgets/ai_guide_sheet.dart';
 import '../../core/routing/app_routes.dart';
 import '../profile/widgets/profile_backdrop.dart';
 import '../gamification/widgets/landmark_challenge_card.dart';
@@ -225,16 +224,6 @@ class LocationDetailsScreen extends StatelessWidget {
                             ),
                           ],
                           const SizedBox(height: HcSpace.lg),
-                          enter(
-                            HcButton(
-                              label: 'Ask the AI Guide',
-                              icon: Icons.auto_awesome,
-                              variant: HcButtonVariant.outline,
-                              onPressed:
-                                  () => showAiGuideSheet(context, location),
-                            ),
-                          ),
-                          const SizedBox(height: HcSpace.sm),
                           enter(
                             HcButton(
                               label: 'Plan a Visit',
