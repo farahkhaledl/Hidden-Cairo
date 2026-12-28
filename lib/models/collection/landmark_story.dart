@@ -1,46 +1,30 @@
-/// One titled passage of a landmark's historical story.
-class StorySection {
-  const StorySection({required this.title, required this.body});
-
-  final String title;
-  final String body;
-}
-
-/// Member 4's historical content for one landmark. The landmark's name,
-/// image, address and short facts come from Member 2's `Location`.
+/// Member 4's historical story for one landmark, as plain text.
+///
+/// The landmark's name, image, address and short facts come from
+/// Member 2's `Location`.
 class LandmarkStory {
   const LandmarkStory({
     required this.locationId,
     required this.era,
     required this.period,
-    required this.sortYear,
-    required this.intro,
-    required this.sections,
-    required this.significance,
-    required this.highlights,
+    required this.text,
   });
 
-  /// Member 2's canonical location id.
+  /// Member 2's location id.
   final String locationId;
 
-  /// Dynasty or era label, e.g. "Bahri Mamluk Era".
+  /// Dynasty or era, e.g. "Mamluk Era".
   final String era;
 
-  /// Construction period or relevant date, e.g. "1356 – 1363 CE".
+  /// When it was built, e.g. "1356 – 1363 CE".
   final String period;
 
-  /// Year used to order landmarks chronologically.
-  final int sortYear;
+  /// The story: short paragraphs separated by a blank line.
+  final String text;
 
-  /// Short introductory paragraph.
-  final String intro;
+  /// The story split into its paragraphs.
+  List<String> get paragraphs => text.split('\n\n');
 
-  /// The full story, split into readable passages.
-  final List<StorySection> sections;
-
-  /// Historical and cultural significance.
-  final String significance;
-
-  /// Interesting facts.
-  final List<String> highlights;
+  /// The first paragraph, used as a short summary.
+  String get summary => paragraphs.first;
 }

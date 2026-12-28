@@ -17,8 +17,8 @@ import '../../quests/widgets/quest_widgets.dart';
 
 /// Accepts what Member 2's routes accept: a [Location] or a location id.
 Location? resolveLocationArg(Object? args) => switch (args) {
-  Location loc => loc,
-  String id => CairoLocations.byId(id),
+  final Location loc => loc,
+  final String id => CairoLocations.byId(id),
   _ => null,
 };
 

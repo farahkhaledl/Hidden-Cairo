@@ -31,7 +31,7 @@ class UserDiscovery {
   final String? questId;
   final DiscoverySource source;
 
-  factory UserDiscovery.fromRow(Map<String, dynamic> r) => UserDiscovery(
+  factory UserDiscovery.fromMap(Map<String, dynamic> r) => UserDiscovery(
     locationId: r['location_id'] as String,
     discoveredAt:
         DateTime.tryParse(r['discovered_at'] as String? ?? '')?.toLocal() ??
@@ -39,6 +39,15 @@ class UserDiscovery {
     questId: r['quest_id'] as String?,
     source: DiscoverySource.fromDb(r['source']),
   );
+
+  /// The row to save in `public.user_discoveries` for [userId].
+  Map<String, dynamic> toMap(String userId) => {
+    'user_id': userId,
+    'location_id': locationId,
+    if (questId != null) 'quest_id': questId,
+    'source': source.dbValue,
+    'discovered_at': discoveredAt.toUtc().toIso8601String(),
+  };
 }
 
 /// One row of `public.saved_locations`.
@@ -48,7 +57,7 @@ class SavedLocation {
   final String locationId;
   final DateTime savedAt;
 
-  factory SavedLocation.fromRow(Map<String, dynamic> r) => SavedLocation(
+  factory SavedLocation.fromMap(Map<String, dynamic> r) => SavedLocation(
     locationId: r['location_id'] as String,
     savedAt:
         DateTime.tryParse(r['saved_at'] as String? ?? '')?.toLocal() ??
@@ -76,7 +85,7 @@ class PhotoMemory {
   final DateTime createdAt;
   final String? caption;
 
-  factory PhotoMemory.fromRow(Map<String, dynamic> r) => PhotoMemory(
+  factory PhotoMemory.fromMap(Map<String, dynamic> r) => PhotoMemory(
     id: r['id'] as String,
     userId: r['user_id'] as String,
     locationId: r['location_id'] as String,

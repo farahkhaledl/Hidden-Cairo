@@ -8,25 +8,27 @@ import 'package:hidden_cairo/views/explore/widgets/map_location_marker.dart';
 import '../helpers/test_app.dart';
 
 void main() {
-  testWidgets('ExploreShell opens on Interactive Map with 7 markers and 4 tabs',
-      (tester) async {
-    usePhoneSize(tester);
-    final h = TestHarness(signedIn: true);
-    addTearDown(h.dispose);
+  testWidgets(
+    'ExploreShell opens on Interactive Map with 7 markers and 4 tabs',
+    (tester) async {
+      usePhoneSize(tester);
+      final h = TestHarness(signedIn: true);
+      addTearDown(h.dispose);
 
-    await tester.pumpWidget(h.app(home: (_) => const ExploreShell()));
-    registerExploreRoutes();
-    await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpWidget(h.app(home: (_) => const ExploreShell()));
+      registerExploreRoutes();
+      await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('Hidden Cairo'), findsOneWidget);
-    expect(find.byType(MapLocationMarker), findsNWidgets(7));
-    expect(find.text('Explore Categories'), findsOneWidget);
-    expect(find.text('Nearby Locations'), findsOneWidget);
+      expect(find.text('Hidden Cairo'), findsOneWidget);
+      expect(find.byType(MapLocationMarker), findsNWidgets(7));
+      expect(find.text('Explore Categories'), findsOneWidget);
+      expect(find.text('Nearby Locations'), findsOneWidget);
 
-    // Bottom navigation tabs
-    expect(find.text('Explore'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
-  });
+      // Bottom navigation tabs
+      expect(find.text('Explore'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
+    },
+  );
 
   testWidgets('Tapping a marker opens LocationDetailsScreen', (tester) async {
     usePhoneSize(tester);
@@ -90,12 +92,21 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Explore Categories'), findsWidgets);
 
-    // Select a category and open a location
+    // Select a category and open a location (scroll to it first: it sits
+    // below the fold on a phone-sized screen).
+    await tester.ensureVisible(find.text('Architectural'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('Architectural'));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Sultan Hassan Mosque'), findsOneWidget);
     expect(find.text('Saladin Citadel'), findsNothing);
 
+    // The category's back arrow returns to all categories, then the normal
+    // back button returns to the map.
+    await tester.tap(find.byTooltip('All Categories'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pageBack();
     await tester.pump(const Duration(milliseconds: 400));
 

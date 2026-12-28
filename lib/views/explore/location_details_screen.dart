@@ -106,7 +106,11 @@ class LocationDetailsScreen extends StatelessWidget {
                           enter(
                             Row(
                               children: [
-                                _CategoryBadge(label: location.category.label),
+                                Flexible(
+                                  child: _CategoryBadge(
+                                    label: location.category.label,
+                                  ),
+                                ),
                                 const Spacer(),
                                 _FavoriteButton(
                                   isFavorite: isFav,
@@ -409,7 +413,12 @@ class _CategoryBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(HcRadii.button),
         border: Border.all(color: HcColors.goldBorder),
       ),
-      child: Text(label.toUpperCase(), style: HcText.eyebrow),
+      child: Text(
+        label.toUpperCase(),
+        style: HcText.eyebrow,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
     );
   }
 }

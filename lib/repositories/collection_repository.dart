@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -142,15 +140,15 @@ class SupabaseCollectionRepository implements CollectionRepository {
     return CollectionSnapshot(
       discoveries: [
         for (final r in results[0])
-          UserDiscovery.fromRow(Map<String, dynamic>.from(r)),
+          UserDiscovery.fromMap(Map<String, dynamic>.from(r)),
       ],
       saved: [
         for (final r in results[1])
-          SavedLocation.fromRow(Map<String, dynamic>.from(r)),
+          SavedLocation.fromMap(Map<String, dynamic>.from(r)),
       ],
       photos: [
         for (final r in results[2])
-          PhotoMemory.fromRow(Map<String, dynamic>.from(r)),
+          PhotoMemory.fromMap(Map<String, dynamic>.from(r)),
       ],
     );
   });
@@ -162,16 +160,7 @@ class SupabaseCollectionRepository implements CollectionRepository {
       await _db
           .from('user_discoveries')
           .upsert(
-            [
-              for (final d in items)
-                {
-                  'user_id': userId,
-                  'location_id': d.locationId,
-                  if (d.questId != null) 'quest_id': d.questId,
-                  'source': d.source.dbValue,
-                  'discovered_at': d.discoveredAt.toUtc().toIso8601String(),
-                },
-            ],
+            [for (final d in items) d.toMap(userId)],
             onConflict: 'user_id,location_id',
             ignoreDuplicates: true,
           );
@@ -248,7 +237,7 @@ class SupabaseCollectionRepository implements CollectionRepository {
                     'id, user_id, location_id, storage_path, caption, created_at',
                   )
                   .single();
-          return PhotoMemory.fromRow(Map<String, dynamic>.from(row));
+          return PhotoMemory.fromMap(Map<String, dynamic>.from(row));
         } catch (_) {
           // Don't leave an orphaned upload behind if the row failed.
           try {

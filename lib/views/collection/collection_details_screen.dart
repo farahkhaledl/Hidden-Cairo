@@ -96,7 +96,7 @@ class CollectionDetailsScreen extends StatelessWidget {
                   Text('HISTORICAL SUMMARY', style: HcText.eyebrow),
                   const SizedBox(height: HcSpace.sm),
                   Text(
-                    story?.intro ?? location.description,
+                    story?.summary ?? location.description,
                     style: HcText.body,
                   ),
                 ],

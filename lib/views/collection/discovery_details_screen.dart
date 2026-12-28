@@ -40,7 +40,10 @@ class DiscoveryDetailsScreen extends StatelessWidget {
 
     return QuestScaffold(
       title: 'Discovery Details',
-      actions: [SaveHeartButton(location: location), const CollectionHomeButton()],
+      actions: [
+        SaveHeartButton(location: location),
+        const CollectionHomeButton(),
+      ],
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           HcSpace.lg,
@@ -198,42 +201,21 @@ class DiscoveryDetailsScreen extends StatelessWidget {
               ),
             ),
           ),
-          if (story != null) ...[
-            const HcSectionLabel('Historical highlights'),
-            enter(
-              HcCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var idx = 0; idx < story.highlights.length; idx++) ...[
-                      if (idx > 0) const SizedBox(height: HcSpace.sm),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.only(top: 7),
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: HcColors.gold,
-                            ),
-                          ),
-                          const SizedBox(width: HcSpace.sm),
-                          Expanded(
-                            child: Text(
-                              story.highlights[idx],
-                              style: HcText.body,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
+          const HcSectionLabel('Historical facts'),
+          enter(
+            HcCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final fact in location.historicalFacts)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: HcSpace.sm),
+                      child: Text('•  $fact', style: HcText.body),
+                    ),
+                ],
               ),
             ),
-          ],
+          ),
           const SizedBox(height: HcSpace.lg),
           if (!discovered && openQuests.isNotEmpty) ...[
             enter(
@@ -291,8 +273,7 @@ class DiscoveryDetailsScreen extends StatelessWidget {
               label: 'Back to Home',
               icon: Icons.home_rounded,
               variant: HcButtonVariant.outline,
-              onPressed: () =>
-                  Navigator.of(context).popUntil((r) => r.isFirst),
+              onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
             ),
           ),
         ],

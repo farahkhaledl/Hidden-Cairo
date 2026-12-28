@@ -60,7 +60,7 @@ class LocalDatabase {
     }
   }
 
-  /// Create or update. A landmark has one plan, so saving it again replaces
+  /// Create. A landmark has one plan, so saving it again replaces
   /// the old date (ConflictAlgorithm.replace on the UNIQUE location_id).
   Future<void> saveVisit(PlannedVisit visit) async {
     final db = await database;
@@ -90,6 +90,17 @@ class LocalDatabase {
     );
     if (rows.isEmpty) return null;
     return PlannedVisit.fromMap(rows.first);
+  }
+
+  /// Update one: changes the date of a saved visit.
+  Future<void> updateVisit(PlannedVisit visit) async {
+    final db = await database;
+    await db.update(
+      _table,
+      visit.toMap(),
+      where: 'id = ?',
+      whereArgs: [visit.id],
+    );
   }
 
   /// Delete one.

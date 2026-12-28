@@ -28,14 +28,17 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Trigger a quest completion and 3 landmark discoveries to earn XP,
-      //    level up, unlock an achievement & badge, and complete daily challenges.
-      await h.gamificationController.trackEvent(
-        GamificationEvent.questCompleted(
-          questId: 'journey-q1',
-          questTitle: 'Citadel Secrets',
-        ),
-      );
+      // 1. Complete 3 quests and discover 3 landmarks to earn XP, level up,
+      //    unlock an achievement & badge, and complete monthly challenges
+      //    ("Whispers of the Minarets" needs 3 quests).
+      for (var i = 1; i <= 3; i++) {
+        await h.gamificationController.trackEvent(
+          GamificationEvent.questCompleted(
+            questId: 'journey-q$i',
+            questTitle: 'Citadel Secrets $i',
+          ),
+        );
+      }
       for (var i = 1; i <= 3; i++) {
         await h.gamificationController.trackEvent(
           GamificationEvent.landmarkDiscovered(
@@ -76,7 +79,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Pin to Profile'));
       await tester.pumpAndSettle();
-      expect(h.gamificationController.pinnedBadge?.badge.code, 'bab_zuweila_sentry');
+      expect(
+        h.gamificationController.pinnedBadge?.badge.code,
+        'bab_zuweila_sentry',
+      );
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -100,6 +106,12 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.tap(find.text('Monthly Challenges'));
+      await tester.pumpAndSettle();
+      // Let the "pinned to your profile" notice from step 5 disappear first:
+      // it covers the bottom of the screen, where the Claim button is.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Claim +180 XP'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Claim +180 XP'));
       await tester.pumpAndSettle();

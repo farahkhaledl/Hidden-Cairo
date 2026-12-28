@@ -237,7 +237,15 @@ class _MonthlyChallengeCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(c.type.label, style: HcText.caption),
+              Expanded(
+                child: Text(
+                  c.type.label,
+                  style: HcText.caption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: HcSpace.sm),
               Text(
                 '${item.clampedProgress} / ${c.targetValue}',
                 style: HcText.caption,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hidden_cairo/core/constants/cairo_history.dart';
 import 'package:hidden_cairo/core/constants/cairo_locations.dart';
 import 'package:hidden_cairo/services/quest_photo_picker.dart';
 import 'package:hidden_cairo/views/collection/collection_details_screen.dart';
@@ -117,7 +118,10 @@ void main() {
       (t) async {
     await show(t, HistoricalStoryScreen(location: sultan));
     expect(find.text('Historical Story'), findsOneWidget);
-    expect(find.text("A king with a big plan"), findsOneWidget);
+    // The story is plain text: its first paragraph is shown.
+    final story = CairoHistory.byLocationId(sultan.id)!;
+    expect(find.text(story.paragraphs.first), findsOneWidget);
+    expect(find.text('${story.era} · ${story.period}'), findsOneWidget);
     await t.scrollUntilVisible(find.text('Discovery Details'), 300);
     await t.tap(find.text('Discovery Details'));
     await t.pumpAndSettle();

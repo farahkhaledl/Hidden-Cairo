@@ -17,6 +17,17 @@ class PlannedVisit {
   final DateTime visitDate;
   final String note;
 
+  /// A copy with a new date (used when editing a visit).
+  PlannedVisit copyWith({DateTime? visitDate}) {
+    return PlannedVisit(
+      id: id,
+      locationId: locationId,
+      locationName: locationName,
+      visitDate: visitDate ?? this.visitDate,
+      note: note,
+    );
+  }
+
   /// Converts the object to a row for SQLite.
   Map<String, Object?> toMap() {
     return {

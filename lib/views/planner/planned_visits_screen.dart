@@ -11,8 +11,8 @@ enum _SortBy { date, name }
 
 /// Lists the visits saved on this device (SQLite).
 ///
-/// Swipe a visit to delete it, pull down to reload, and use the dropdown to
-/// change the order. Opened with Navigator.push + MaterialPageRoute.
+/// Tap a visit to change its date, swipe it to delete it, pull down to
+/// reload, and use the dropdown to change the order. Opened with Navigator.push + MaterialPageRoute.
 class PlannedVisitsScreen extends StatefulWidget {
   const PlannedVisitsScreen({super.key});
 
@@ -78,6 +78,23 @@ class _PlannedVisitsScreenState extends State<PlannedVisitsScreen> {
         },
       ),
     );
+  }
+
+  /// Edit: pick a new date and update the row.
+  Future<void> _changeDate(PlannedVisit visit) async {
+    final today = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      helpText: 'Change visit date',
+      initialDate: visit.visitDate.isBefore(today) ? today : visit.visitDate,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365)),
+    );
+    if (picked == null) return;
+    await _db.updateVisit(visit.copyWith(visitDate: picked));
+    await _load();
+    if (!mounted) return;
+    _showMessage('Visit to ${visit.locationName} moved.');
   }
 
   Future<void> _clearAll() async {
@@ -221,6 +238,8 @@ class _PlannedVisitsScreenState extends State<PlannedVisitsScreen> {
             HcDateFormat.long(visit.visitDate),
             style: HcText.caption,
           ),
+          trailing: const Icon(Icons.edit_calendar, color: HcColors.gold),
+          onTap: () => _changeDate(visit),
         ),
       ),
     );

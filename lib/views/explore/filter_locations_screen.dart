@@ -30,7 +30,7 @@ class FilterLocationsScreen extends StatefulWidget {
 }
 
 class _FilterLocationsScreenState extends State<FilterLocationsScreen> {
-  late Set<LocationCategory> _draftCategories = Set<LocationCategory>.from(
+  late final Set<LocationCategory> _draftCategories = Set<LocationCategory>.from(
     widget.initialCategories,
   );
   late Set<LocationCategory> _appliedCategories = Set<LocationCategory>.from(

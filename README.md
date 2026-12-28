@@ -63,7 +63,7 @@ with results returned as `Model`s and errors as `AppException`s.
 | Media | `Image.asset` (bundled) | `views/explore/location_details_screen.dart` |
 | Media | `FadeInImage` + `transparent_image` (network) | `views/collection/widgets/photo_memory_image.dart` |
 | Media | `image_picker` + `Image.memory` | `views/quests/photo_challenge_screen.dart` |
-| AI | Cloud AI by direct REST call (`http`) + text-to-speech (`flutter_tts`) | `services/ai_guide_service.dart`, `views/explore/widgets/ai_guide_sheet.dart` |
+| AI | Cloud AI by direct REST call (`http`), JSON parsing, loading + error states | `services/ai_guide_service.dart`, `views/explore/widgets/ai_guide_sheet.dart` |
 | UI | Material 3 theme, bundled fonts | `core/theme/hc_theme.dart` |
 | UI | `showDatePicker`, `SnackBar`, `showDialog`, `DropdownButton`, `Dismissible`, `RefreshIndicator`, `ListView.builder` | `views/explore/location_details_screen.dart`, `views/planner/planned_visits_screen.dart` |
 | UI | `MediaQuery` (`viewInsetsOf`), `LayoutBuilder` | `views/explore/widgets/ai_guide_sheet.dart`, `views/explore/explore_map_screen.dart` |

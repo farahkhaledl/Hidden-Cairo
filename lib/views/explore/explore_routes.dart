@@ -32,8 +32,8 @@ void registerExploreRoutes() {
   );
   AppRouter.register(AppRoutes.locationDetails, (_, args) {
     final location = switch (args) {
-      Location loc => loc,
-      String id => CairoLocations.byId(id) ?? CairoLocations.all.first,
+      final Location loc => loc,
+      final String id => CairoLocations.byId(id) ?? CairoLocations.all.first,
       _ => CairoLocations.all.first,
     };
     return LocationDetailsScreen(location: location);

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../../core/theme/hc_colors.dart';
 import '../../../core/theme/hc_theme.dart';
@@ -18,7 +17,7 @@ Future<void> showAiGuideSheet(BuildContext context, Location location) {
   );
 }
 
-/// Ask a question about a landmark, then read the answer aloud.
+/// Ask a question about a landmark and show the AI's answer.
 class AiGuideSheet extends StatefulWidget {
   const AiGuideSheet({super.key, required this.location});
 
@@ -30,30 +29,24 @@ class AiGuideSheet extends StatefulWidget {
 
 class _AiGuideSheetState extends State<AiGuideSheet> {
   final AiGuideService _ai = AiGuideService();
-  final FlutterTts _tts = FlutterTts();
   final TextEditingController _question = TextEditingController();
 
   // Small pieces of state, each rebuilt by a ValueListenableBuilder.
   final ValueNotifier<bool> _loading = ValueNotifier(false);
   final ValueNotifier<String?> _answer = ValueNotifier(null);
-  final ValueNotifier<bool> _speaking = ValueNotifier(false);
   final ValueNotifier<String?> _error = ValueNotifier(null);
 
   @override
   void initState() {
     super.initState();
     _question.text = 'What is the story behind this place?';
-    _tts.setCompletionHandler(() => _speaking.value = false);
-    _tts.setCancelHandler(() => _speaking.value = false);
   }
 
   @override
   void dispose() {
-    _tts.stop();
     _question.dispose();
     _loading.dispose();
     _answer.dispose();
-    _speaking.dispose();
     _error.dispose();
     super.dispose();
   }
@@ -62,8 +55,6 @@ class _AiGuideSheetState extends State<AiGuideSheet> {
     final question = _question.text.trim();
     if (question.isEmpty) return;
     FocusScope.of(context).unfocus();
-    await _tts.stop();
-    _speaking.value = false;
     _loading.value = true;
     _error.value = null;
     try {
@@ -77,16 +68,6 @@ class _AiGuideSheetState extends State<AiGuideSheet> {
       _error.value = e.toString().replaceFirst('Exception: ', '');
     } finally {
       _loading.value = false;
-    }
-  }
-
-  Future<void> _toggleSpeak(String text) async {
-    if (_speaking.value) {
-      await _tts.stop();
-      _speaking.value = false;
-    } else {
-      _speaking.value = true;
-      await _tts.speak(text);
     }
   }
 
@@ -158,26 +139,7 @@ class _AiGuideSheetState extends State<AiGuideSheet> {
                 if (answer == null) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.only(top: HcSpace.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(answer, style: HcText.body),
-                      const SizedBox(height: HcSpace.sm),
-                      ValueListenableBuilder<bool>(
-                        valueListenable: _speaking,
-                        builder:
-                            (context, speaking, _) => TextButton.icon(
-                              onPressed: () => _toggleSpeak(answer),
-                              icon: Icon(
-                                speaking
-                                    ? Icons.stop_circle_outlined
-                                    : Icons.volume_up_outlined,
-                              ),
-                              label: Text(speaking ? 'Stop' : 'Listen'),
-                            ),
-                      ),
-                    ],
-                  ),
+                  child: Text(answer, style: HcText.body),
                 );
               },
             ),

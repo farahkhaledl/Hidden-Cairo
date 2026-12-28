@@ -27,10 +27,9 @@ void main() {
       for (final l in CairoLocations.all) {
         final s = CairoHistory.byLocationId(l.id);
         expect(s, isNotNull, reason: l.id);
-        expect(s!.sections.length, greaterThanOrEqualTo(3));
-        expect(s.highlights, isNotEmpty);
+        expect(s!.paragraphs.length, greaterThanOrEqualTo(3));
         expect(s.period, isNotEmpty);
-        intros.add(s.intro);
+        intros.add(s.summary);
       }
       expect(intros, hasLength(7), reason: 'no repeated descriptions');
     });
