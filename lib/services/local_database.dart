@@ -22,6 +22,10 @@ class LocalDatabase {
 
   Database? _db;
 
+  /// Goes up by one after every write, so a screen that is already open
+  /// (the dashboard) knows it should read the visits again.
+  final ValueNotifier<int> changes = ValueNotifier<int>(0);
+
   /// Opens the database the first time it is needed.
   Future<Database> get database async {
     if (_db != null) return _db!;
@@ -70,6 +74,7 @@ class LocalDatabase {
       map,
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
+    changes.value++;
   }
 
   /// Read all, soonest visit first.
@@ -101,12 +106,14 @@ class LocalDatabase {
       where: 'id = ?',
       whereArgs: [visit.id],
     );
+    changes.value++;
   }
 
   /// Delete one.
   Future<void> deleteVisit(int id) async {
     final db = await database;
     await db.delete(_table, where: 'id = ?', whereArgs: [id]);
+    changes.value++;
   }
 
   /// Puts back several visits in one go (a batch), used by "Undo" after
@@ -122,6 +129,7 @@ class LocalDatabase {
       );
     }
     await batch.commit(noResult: true);
+    changes.value++;
   }
 
   /// Delete all, inside a transaction (all or nothing).
@@ -130,5 +138,6 @@ class LocalDatabase {
     await db.transaction((txn) async {
       await txn.delete(_table);
     });
+    changes.value++;
   }
 }

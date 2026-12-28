@@ -10,9 +10,13 @@ import '../../core/theme/hc_colors.dart';
 import '../../core/theme/hc_motion.dart';
 import '../../core/theme/hc_theme.dart';
 import '../../core/theme/hc_typography.dart';
+import '../../core/utils/date_format.dart';
 import '../../core/widgets/cairo_backdrop.dart';
 import '../../core/widgets/hc_button.dart';
 import '../../core/widgets/hc_surfaces.dart';
+import '../../models/planned_visit.dart';
+import '../../services/local_database.dart';
+import '../planner/planned_visits_screen.dart';
 import 'widgets/gamification_icons.dart';
 import 'widgets/level_progress_card.dart';
 import 'widgets/notification_bell_button.dart';
@@ -234,6 +238,7 @@ class ExplorerDashboardScreen extends StatelessWidget {
                                 context,
                               ).pushNamed(AppRoutes.monthlyChallenges),
                         ),
+                        const _PlannedVisitsRow(),
                       ],
                     ),
                   ),
@@ -340,6 +345,83 @@ class _JourneyCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Shows the next planned visit (SQLite) and opens the Planned Visits page.
+class _PlannedVisitsRow extends StatefulWidget {
+  const _PlannedVisitsRow();
+
+  @override
+  State<_PlannedVisitsRow> createState() => _PlannedVisitsRowState();
+}
+
+class _PlannedVisitsRowState extends State<_PlannedVisitsRow> {
+  final LocalDatabase _db = LocalDatabase.instance;
+
+  List<PlannedVisit> _visits = [];
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The dashboard tab stays open in the background, so it listens for
+    // visits that are added, moved or deleted on other pages.
+    _db.changes.addListener(_load);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _db.changes.removeListener(_load);
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final visits = await _db.getVisits();
+      if (!mounted) return;
+      setState(() {
+        _visits = visits;
+        _failed = false;
+      });
+    } catch (e) {
+      debugPrint('Dashboard: could not load planned visits: $e');
+      if (!mounted) return;
+      setState(() => _failed = true);
+    }
+  }
+
+  String get _subtitle {
+    if (_failed) return 'Could not load your visits';
+    if (_visits.isEmpty) return 'No visits planned yet';
+
+    // Visits are sorted soonest first; skip the ones before today.
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final upcoming =
+        _visits.where((v) => !v.visitDate.isBefore(today)).toList();
+    if (upcoming.isEmpty) return 'No upcoming visits';
+
+    final next = upcoming.first;
+    return 'Next: ${next.locationName}, ${HcDateFormat.long(next.visitDate)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _NavRow(
+      icon: Icons.event_note_outlined,
+      title:
+          _visits.isEmpty
+              ? 'Planned Visits'
+              : 'Planned Visits (${_visits.length})',
+      subtitle: _subtitle,
+      onTap:
+          () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const PlannedVisitsScreen()),
+          ),
     );
   }
 }
